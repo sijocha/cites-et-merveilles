@@ -1,52 +1,68 @@
-// La merveille dessinée en blocs : du socle (en bas) au couronnement (en haut).
-// L'étape en cours montre sa recette et les matériaux déjà posés sur le chantier.
+// La merveille dessinée comme un plan : chaque étape a sa place (pied gauche, pied droit, buste…).
+// Les étapes ouvertes montrent leur recette et les matériaux déjà posés ; on touche un bloc pour le viser.
 import { getWonder } from '../data/wonders';
-import { awaitingSacrifice, remainingNeed } from '../engine/gameEngine';
+import { availableSteps, remainingNeed } from '../engine/gameEngine';
 import { RES_ICON, RES_LABEL } from '../ui/labels';
 import { RESOURCES, type PlayerState } from '../types/game';
 
-export function WonderView({ player, compact = false }: { player: PlayerState; compact?: boolean }) {
+interface Props {
+  player: PlayerState;
+  focus?: number | null;
+  waiting?: number | null;
+  onFocus?: (step: number) => void;
+}
+
+export function WonderView({ player, focus = null, waiting = null, onFocus }: Props) {
   if (!player.wonderId) return null;
   const wonder = getWonder(player.wonderId);
-  const n = wonder.steps.length;
-  const need = remainingNeed(player);
-  const waiting = awaitingSacrifice(player);
+  const open = availableSteps(player);
+  const rows = Math.max(...wonder.steps.map((s) => s.cell[1])) + 1;
   return (
-    <div className={`wonder-view ${compact ? 'compact' : ''}`} aria-label={`${wonder.name} : ${player.steps} étapes sur ${n}`}>
-      <div className="tower">
+    <div className="wonder-view" aria-label={`${wonder.name} : ${player.doneSteps.length} étapes sur ${wonder.steps.length}`}>
+      <div className="plan" style={{ gridTemplateRows: `repeat(${rows}, auto)` }}>
         {wonder.steps.map((step, i) => {
-          const state = i < player.steps ? 'built' : i === player.steps ? 'current' : 'future';
-          // Plus on monte, plus le bloc est étroit : silhouette de monument.
-          const width = 100 - (i * 46) / Math.max(1, n - 1);
+          const done = player.doneSteps.includes(i);
+          const isOpen = open.includes(i);
+          const state = done ? 'built' : isOpen ? 'open' : 'locked';
+          const [col, row, span] = step.cell;
+          const style = { gridColumn: `${col + 1} / span ${span}`, gridRow: rows - row };
+          const site = player.sites[i];
           return (
-            <div key={i} className={`block ${state} ${step.major ? 'major' : ''}`} style={{ width: `${width}%` }}>
-              {!compact && <span className="block-name">{step.major && '✦ '}{step.name}</span>}
-              {!compact && state === 'current' && (
+            <button
+              key={i}
+              type="button"
+              className={`block ${state} ${step.major ? 'major' : ''} ${focus === i ? 'focus' : ''} ${waiting === i ? 'waiting' : ''}`}
+              style={style}
+              disabled={!isOpen || !onFocus}
+              onClick={() => onFocus?.(i)}
+            >
+              <span className="block-name">{step.major && '✦ '}{step.name}</span>
+              {state === 'open' && (
                 <span className="slots">
                   {RESOURCES.flatMap((r) =>
                     Array.from({ length: step.recipe[r] ?? 0 }, (_, k) => (
-                      <span key={r + k} className={`slot ${k < player.site[r] ? 'full' : ''}`} title={RES_LABEL[r]}>
+                      <span key={r + k} className={`slot ${k < site[r] ? 'full' : ''}`} title={RES_LABEL[r]}>
                         {RES_ICON[r]}
                       </span>
                     )),
                   )}
                 </span>
               )}
-              {!compact && state === 'future' && (
-                <span className="recipe">
-                  {RESOURCES.filter((r) => step.recipe[r]).map((r) => `${step.recipe[r]}${RES_ICON[r]}`).join(' ')}
-                </span>
+              {state === 'locked' && (
+                <span className="recipe">{RESOURCES.filter((r) => step.recipe[r]).map((r) => `${step.recipe[r]}${RES_ICON[r]}`).join(' ')}</span>
               )}
-              {!compact && <span className="block-pv">{step.pv} PV</span>}
-            </div>
+              <span className="block-pv">{step.pv} PV</span>
+            </button>
           );
         })}
       </div>
-      {!compact && player.steps < n && (
+      {onFocus && focus !== null && !player.wonderDone && (
         <div className="site-hint">
-          {waiting
-            ? '✦ Grande étape remplie : sacrifie une carte du marché pour l’achever'
-            : `Il manque ${RESOURCES.filter((r) => need[r]).map((r) => `${need[r]} ${RES_ICON[r]}`).join(' ')}${wonder.steps[player.steps].major ? ' puis un sacrifice ✦' : ''}`}
+          {waiting === focus
+            ? `✦ « ${wonder.steps[focus].name} » est remplie : sacrifie une carte du marché pour l'achever`
+            : `Chantier visé : « ${wonder.steps[focus].name} », il manque ${RESOURCES.filter((r) => remainingNeed(player, focus)[r])
+                .map((r) => `${remainingNeed(player, focus)[r]} ${RES_ICON[r]}`)
+                .join(' ')}${wonder.steps[focus].major ? ' puis un sacrifice ✦' : ''}. Touche un autre bloc ouvert pour changer.`}
         </div>
       )}
     </div>

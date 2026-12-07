@@ -1,66 +1,72 @@
-// Gabarit commun : 6 à 9 étapes, 22 PV au total, 3 grandes étapes (sacrifice d'une carte).
-// Le Verre n'apparaît qu'à partir de l'Âge II et le Marbre à l'Âge III : la fin d'une merveille se joue en Âge III.
+// Les merveilles se bâtissent comme un plan, pas comme une pile : chaque étape a ses prérequis.
+// On peut monter un côté puis l'autre (pied gauche, pied droit, jambe…), et une étape ne s'ouvre
+// que lorsque celles qui la portent sont achevées.
+// Gabarit : 7 à 9 étapes, 24 PV, 2 ou 3 grandes étapes ✦ (sacrifice d'une carte).
+// Le Verre n'existe qu'à partir de l'Âge II et le Marbre à l'Âge III : la fin d'une merveille se joue en Âge III.
+// cell = [colonne 0–2, rangée depuis le bas, largeur en colonnes] pour le dessin.
 import type { WonderDef } from '../types/game';
 
-export const WONDER_BUDGET = { pv: 22, minSteps: 6, maxSteps: 9, majorSteps: 3 } as const;
+export const WONDER_BUDGET = { pv: 24, minSteps: 7, maxSteps: 9, minMajor: 2, maxMajor: 3 } as const;
 
 export const WONDERS: WonderDef[] = [
   {
     id: 'colosse',
     name: 'Le Colosse de Granit',
-    description: 'Peu d’étapes, mais lourdes en Pierre et en Marbre.',
+    description: 'Un géant de pierre : deux pieds, deux jambes, le buste, les bras, la tête.',
     steps: [
-      { name: 'Fondations', recipe: { pierre: 3, bois: 1 }, pv: 2, major: true },
-      { name: 'Socle', recipe: { pierre: 2, argile: 2 }, pv: 2 },
-      { name: 'Jambes', recipe: { pierre: 3, verre: 1 }, pv: 3 },
-      { name: 'Cœur de bronze', recipe: { verre: 2, pierre: 2, bois: 1 }, pv: 4, major: true },
-      { name: 'Épaules', recipe: { pierre: 3, marbre: 1 }, pv: 4 },
-      { name: 'Couronnement', recipe: { marbre: 3, verre: 2 }, pv: 7, major: true },
+      { name: 'Pied gauche', recipe: { pierre: 3, bois: 1 }, pv: 1, requires: [], cell: [0, 0, 1] },
+      { name: 'Pied droit', recipe: { pierre: 3, argile: 1 }, pv: 1, requires: [], cell: [2, 0, 1] },
+      { name: 'Jambe gauche', recipe: { pierre: 3, argile: 1 }, pv: 2, requires: [0], cell: [0, 1, 1] },
+      { name: 'Jambe droite', recipe: { pierre: 3, bois: 1 }, pv: 2, requires: [1], cell: [2, 1, 1] },
+      { name: 'Buste de bronze', recipe: { verre: 2, pierre: 3, bois: 1 }, pv: 4, major: true, requires: [2, 3], cell: [0, 2, 3] },
+      { name: 'Bras gauche', recipe: { pierre: 2, verre: 1, argile: 1 }, pv: 3, requires: [4], cell: [0, 3, 1] },
+      { name: 'Bras droit', recipe: { pierre: 2, marbre: 1, bois: 1 }, pv: 3, requires: [4], cell: [2, 3, 1] },
+      { name: 'Tête couronnée', recipe: { marbre: 3, verre: 2 }, pv: 8, major: true, requires: [5, 6], cell: [1, 4, 1] },
     ],
   },
   {
     id: 'jardins',
     name: 'Les Jardins Suspendus',
-    description: 'Beaucoup de petites étapes de Bois et d’Argile.',
+    description: 'Des terrasses de Bois et d’Argile, de part et d’autre des canaux.',
     steps: [
-      { name: 'Fondations', recipe: { bois: 2, argile: 1 }, pv: 1, major: true },
-      { name: 'Terrasse basse', recipe: { argile: 2, bois: 1 }, pv: 2 },
-      { name: 'Canaux', recipe: { bois: 2, pierre: 1 }, pv: 2 },
-      { name: 'Cœur des jardins', recipe: { argile: 2, verre: 1, bois: 1 }, pv: 3, major: true },
-      { name: 'Serres', recipe: { verre: 2, argile: 1 }, pv: 2 },
-      { name: 'Terrasse haute', recipe: { bois: 2, argile: 2 }, pv: 3 },
-      { name: 'Fontaine', recipe: { marbre: 1, verre: 2 }, pv: 3 },
-      { name: 'Couronnement', recipe: { marbre: 2, argile: 2, bois: 1 }, pv: 6, major: true },
+      { name: 'Terrasse basse ouest', recipe: { argile: 3, bois: 1 }, pv: 1, requires: [], cell: [0, 0, 1] },
+      { name: 'Terrasse basse est', recipe: { bois: 3, argile: 1 }, pv: 1, requires: [], cell: [2, 0, 1] },
+      { name: 'Canaux', recipe: { bois: 2, pierre: 2, argile: 1 }, pv: 3, major: true, requires: [0, 1], cell: [0, 1, 3] },
+      { name: 'Terrasse haute ouest', recipe: { argile: 3, verre: 1 }, pv: 2, requires: [2], cell: [0, 2, 1] },
+      { name: 'Terrasse haute est', recipe: { bois: 3, verre: 1 }, pv: 2, requires: [2], cell: [2, 2, 1] },
+      { name: 'Serres', recipe: { verre: 2, argile: 2 }, pv: 3, requires: [3], cell: [0, 3, 1] },
+      { name: 'Fontaine', recipe: { marbre: 1, verre: 1, bois: 2 }, pv: 3, requires: [4], cell: [2, 3, 1] },
+      { name: 'Couronnement', recipe: { marbre: 2, argile: 2, bois: 2 }, pv: 9, major: true, requires: [5, 6], cell: [1, 4, 1] },
     ],
   },
   {
     id: 'necropole',
     name: 'La Nécropole Astrale',
-    description: 'Avide de Verre et de Pierre, peu de Bois.',
+    description: 'Deux allées de tombeaux mènent au cœur astral, gardé par deux obélisques.',
     steps: [
-      { name: 'Fondations', recipe: { pierre: 2, argile: 1 }, pv: 2, major: true },
-      { name: 'Allée des tombeaux', recipe: { pierre: 2, bois: 1 }, pv: 2 },
-      { name: 'Coupole', recipe: { verre: 1, pierre: 2 }, pv: 3 },
-      { name: 'Cœur astral', recipe: { verre: 2, pierre: 2 }, pv: 3, major: true },
-      { name: 'Observatoire', recipe: { verre: 1, argile: 2 }, pv: 3 },
-      { name: 'Obélisque', recipe: { marbre: 2, verre: 1 }, pv: 3 },
-      { name: 'Couronnement', recipe: { marbre: 2, pierre: 2, verre: 1 }, pv: 6, major: true },
+      { name: 'Fondations', recipe: { pierre: 3, argile: 2 }, pv: 2, major: true, requires: [], cell: [0, 0, 3] },
+      { name: 'Allée nord', recipe: { pierre: 3, bois: 1 }, pv: 2, requires: [0], cell: [0, 1, 1] },
+      { name: 'Allée sud', recipe: { pierre: 2, argile: 2 }, pv: 2, requires: [0], cell: [2, 1, 1] },
+      { name: 'Cœur astral', recipe: { verre: 2, pierre: 3 }, pv: 4, requires: [1, 2], cell: [0, 2, 3] },
+      { name: 'Obélisque est', recipe: { verre: 1, pierre: 2, marbre: 1 }, pv: 3, requires: [3], cell: [0, 3, 1] },
+      { name: 'Obélisque ouest', recipe: { verre: 2, argile: 2 }, pv: 3, requires: [3], cell: [2, 3, 1] },
+      { name: 'Couronnement', recipe: { marbre: 2, pierre: 2, verre: 1 }, pv: 8, major: true, requires: [4, 5], cell: [1, 4, 1] },
     ],
   },
   {
     id: 'phare',
     name: 'Le Grand Phare Éternel',
-    description: 'Neuf petites étapes, tous les matériaux.',
+    description: 'Un quai, deux môles, puis la tour, ses galeries et la lanterne.',
     steps: [
-      { name: 'Fondations', recipe: { bois: 2, pierre: 1 }, pv: 1, major: true },
-      { name: 'Quai', recipe: { argile: 1, pierre: 1, bois: 1 }, pv: 2 },
-      { name: 'Base', recipe: { pierre: 2, argile: 1 }, pv: 2 },
-      { name: 'Escalier', recipe: { argile: 2, bois: 1 }, pv: 2 },
-      { name: 'Cœur du phare', recipe: { verre: 1, pierre: 2, bois: 1 }, pv: 3, major: true },
-      { name: 'Lanterne', recipe: { verre: 2, argile: 1 }, pv: 3 },
-      { name: 'Galerie', recipe: { verre: 1, bois: 2 }, pv: 2 },
-      { name: 'Miroir', recipe: { marbre: 1, pierre: 2 }, pv: 3 },
-      { name: 'Couronnement', recipe: { marbre: 2, verre: 1, argile: 1, bois: 1 }, pv: 4, major: true },
+      { name: 'Quai', recipe: { bois: 3, pierre: 2 }, pv: 1, major: true, requires: [], cell: [0, 0, 3] },
+      { name: 'Môle est', recipe: { pierre: 3, argile: 1 }, pv: 1, requires: [0], cell: [0, 1, 1] },
+      { name: 'Môle ouest', recipe: { argile: 3, bois: 1 }, pv: 1, requires: [0], cell: [2, 1, 1] },
+      { name: 'Base de la tour', recipe: { pierre: 3, argile: 2 }, pv: 2, requires: [1, 2], cell: [1, 2, 1] },
+      { name: 'Escalier', recipe: { bois: 2, argile: 1, verre: 1 }, pv: 2, requires: [3], cell: [1, 3, 1] },
+      { name: 'Cœur du phare', recipe: { verre: 2, pierre: 2, bois: 1 }, pv: 4, major: true, requires: [4], cell: [1, 4, 1] },
+      { name: 'Galerie est', recipe: { verre: 2, bois: 2 }, pv: 2, requires: [5], cell: [0, 5, 1] },
+      { name: 'Galerie ouest', recipe: { marbre: 1, pierre: 2, verre: 1 }, pv: 3, requires: [5], cell: [2, 5, 1] },
+      { name: 'Lanterne', recipe: { marbre: 2, verre: 2, argile: 1 }, pv: 8, major: true, requires: [6, 7], cell: [1, 6, 1] },
     ],
   },
 ];

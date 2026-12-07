@@ -1,13 +1,17 @@
 // Panneau d'action : acheter un matériau, choisir quoi faire de la carte, poser sur le chantier, saboter.
 import { useMemo, useState } from 'react';
 import { getCard } from '../data/cards';
+import { getWonder } from '../data/wonders';
+import { DiscoveryList } from './Discoveries';
 import {
   autoPlace,
+  awaitingSacrifice,
   bagTotal,
   buyPrice,
   canSabotage,
   cardCost,
   getSlot,
+  grantsDiscovery,
   isUnlocked,
   other,
   sellCoins,
@@ -22,6 +26,8 @@ interface Props {
   game: GameState;
   p: PlayerIndex;
   slot: number;
+  /** Étape de la merveille visée par la pose. */
+  focus: number | null;
   onPlay: (a: TurnAction) => void;
   onClose: () => void;
 }
@@ -38,7 +44,7 @@ const stockAfter = (stock: ResourceBag, buy: Resource | undefined, card: CardDef
   return s;
 };
 
-export function ActionSheet({ game, p, slot, onPlay, onClose }: Props) {
+export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
   const me = game.players[p];
   const opp = game.players[other(p)];
   const card = getCard(getSlot(game, slot)!.cardId);
@@ -47,6 +53,9 @@ export function ActionSheet({ game, p, slot, onPlay, onClose }: Props) {
   const [place, setPlace] = useState(true);
   const [sabotage, setSabotage] = useState(false);
   const [sellReserved, setSellReserved] = useState(false);
+  const [discovery, setDiscovery] = useState<string | undefined>(undefined);
+  const waiting = awaitingSacrifice(game, me);
+  const needsDiscovery = (c: CardDef | null) => !!c && grantsDiscovery(game, me, c);
   const hasRaid = (c: CardDef | null) => !!c?.effects.some((e) => e.kind === 'raid');
   const defaultRaid = RESOURCES.reduce((best, r) => (opp.stock[r] > opp.stock[best] ? r : best), 'bois' as Resource);
   const [raidTarget, setRaidTarget] = useState<Resource>(defaultRaid);
@@ -56,8 +65,11 @@ export function ActionSheet({ game, p, slot, onPlay, onClose }: Props) {
     const make = (action: CardAction, built: CardDef | null): TurnAction => {
       const a: TurnAction = { slot, action, buy, sabotage: sabotage || undefined, sellReserved: sellReserved || undefined };
       if (hasRaid(built)) a.raidTarget = raidTarget;
-      if (place || action === 'sacrifice') {
-        const bag = autoPlace(me, stockAfter(me.stock, buy, built));
+      if (needsDiscovery(built)) a.discovery = discovery;
+      const step = action === 'sacrifice' && waiting !== null ? waiting : focus;
+      if (step !== null && (place || action === 'sacrifice')) {
+        a.placeStep = step;
+        const bag = autoPlace(me, step, stockAfter(me.stock, buy, built));
         if (bagTotal(bag) > 0) a.place = bag;
       }
       return a;
@@ -82,7 +94,7 @@ export function ActionSheet({ game, p, slot, onPlay, onClose }: Props) {
       out.unshift({ action: 'sacrifice', label: '✦ Sacrifier sous la merveille', detail: 'Achève la grande étape. La carte est perdue.', a: sac, error: null });
     }
     return out;
-  }, [game, p, slot, buy, place, sabotage, sellReserved, raidTarget]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [game, p, slot, focus, buy, place, sabotage, sellReserved, raidTarget, discovery]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const placeBag = options.find((o) => o.action === 'sell')?.a.place ?? {};
   const full = bagTotal(me.stock) >= stockCap(game, me);
@@ -121,12 +133,19 @@ export function ActionSheet({ game, p, slot, onPlay, onClose }: Props) {
           <label className="check">
             <input type="checkbox" checked={place} onChange={(e) => setPlace(e.target.checked)} />
             <span>
-              2. Poser sur le chantier ce qui sert : <b>{bagTotal(placeBag) ? fmtBag(placeBag).replaceAll('+', '') : 'rien pour l’instant'}</b>
+              2. Poser sur « {focus !== null ? getWonder(me.wonderId).steps[focus].name : '—'} » ce qui sert : <b>{bagTotal(placeBag) ? fmtBag(placeBag).replaceAll('+', '') : 'rien pour l’instant'}</b>
               <br />
               <small>Posés, les matériaux ne craignent plus les raids ni le pillage. Seul un sabotage peut les détruire.</small>
             </span>
           </label>
         </div>
+
+        {(needsDiscovery(card) || needsDiscovery(reserved)) && (
+          <div className="sheet-section">
+            <span className="sheet-title">💡 Symbole en double : choisis ta découverte</span>
+            <DiscoveryList ids={game.discoveryOffer} selected={discovery} onSelect={setDiscovery} />
+          </div>
+        )}
 
         <div className="sheet-actions">
           <span className="sheet-title">3. Que fais-tu de la carte ?</span>

@@ -14,7 +14,7 @@ const ROWS = [
 export function EndGameModal({ game, onRestart }: { game: GameState; onRestart: () => void }) {
   const result = game.result!;
   const kind = {
-    military: `Suprématie militaire : ${RULES.militaryVictory} de Force`,
+    military: `Suprématie militaire : ${RULES.militaryVictory} cases d’avance sur la piste`,
     science: `Découverte scientifique : ${RULES.scienceVictory} symboles`,
     points: 'Décompte aux points',
   }[result.kind];

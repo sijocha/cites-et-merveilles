@@ -4,18 +4,21 @@ import { getCard } from '../data/cards';
 import { getWonder } from '../data/wonders';
 import {
   autoPlace,
+  availableSteps,
   bagTotal,
   buyPrice,
   canAfford,
   canSabotage,
   cardCost,
   distinctSymbols,
+  grantsDiscovery,
 
   isUnlocked,
   other,
   remainingNeed,
   sellCoins,
   stockCap,
+  suggestedStep,
   takableSlots,
   validateAction,
 } from '../engine/gameEngine';
@@ -47,24 +50,37 @@ const WEIGHTS: Record<AIStrategy, { infra: number; military: number; science: nu
   balanced: { infra: 1.6, military: 1.2, science: 1.2, prestige: 1.2 },
 };
 
-const TOTAL_TURNS = 30;
+const TOTAL_TURNS = 36;
 
 /** Tout ce qu'il reste à poser pour finir la merveille. */
 const wonderNeed = (player: PlayerState): ResourceBag => {
-  const need = remainingNeed(player);
-  const steps = getWonder(player.wonderId).steps;
-  for (let i = player.steps + 1; i < steps.length; i++) for (const r of RESOURCES) need[r] += steps[i].recipe[r] ?? 0;
+  const need: ResourceBag = { bois: 0, argile: 0, pierre: 0, verre: 0, marbre: 0 };
+  getWonder(player.wonderId).steps.forEach((_, i) => {
+    const n = remainingNeed(player, i);
+    for (const r of RESOURCES) need[r] += n[r];
+  });
   return need;
 };
 
-/** Besoin immédiat : étape en cours et suivante. */
+/** Besoin immédiat : les étapes ouvertes, moins le stock. */
 const nearNeed = (player: PlayerState): ResourceBag => {
-  const need = remainingNeed(player);
-  const next = getWonder(player.wonderId).steps[player.steps + 1];
-  if (next) for (const r of RESOURCES) need[r] += next.recipe[r] ?? 0;
+  const need: ResourceBag = { bois: 0, argile: 0, pierre: 0, verre: 0, marbre: 0 };
+  for (const i of availableSteps(player)) {
+    const n = remainingNeed(player, i);
+    for (const r of RESOURCES) need[r] += n[r];
+  }
   for (const r of RESOURCES) need[r] = Math.max(0, need[r] - player.stock[r]);
   return need;
 };
+
+const DISCOVERY_PREF: Record<AIStrategy, string[]> = {
+  wonder: ['architecture', 'marbrerie', 'verrerie', 'commerce', 'entrepots', 'monnaie', 'urbanisme', 'tactique'],
+  military: ['tactique', 'monnaie', 'commerce', 'architecture', 'marbrerie', 'verrerie', 'urbanisme', 'entrepots'],
+  science: ['monnaie', 'architecture', 'commerce', 'marbrerie', 'verrerie', 'urbanisme', 'tactique', 'entrepots'],
+  balanced: ['architecture', 'monnaie', 'marbrerie', 'commerce', 'tactique', 'verrerie', 'urbanisme', 'entrepots'],
+};
+const pickDiscovery = (state: GameState, strategy: AIStrategy) =>
+  DISCOVERY_PREF[strategy].find((d) => state.discoveryOffer.includes(d)) ?? state.discoveryOffer[0];
 
 const prestigePv = (player: PlayerState, card: CardDef) => {
   let pv = 0;
@@ -72,7 +88,7 @@ const prestigePv = (player: PlayerState, card: CardDef) => {
   for (const s of card.scoring ?? []) {
     if (s.kind === 'flat') pv += s.pv;
     else if (s.kind === 'perFamily') pv += s.pv * (built.filter((c) => c.family === s.family).length + (card.family === s.family ? 1 : 0));
-    else if (s.kind === 'perWonderStep') pv += s.pv * Math.max(player.steps, 4);
+    else if (s.kind === 'perWonderStep') pv += s.pv * Math.max(player.doneSteps.length, 4);
     else if (s.kind === 'perAssaultWon') pv += s.pv * Math.max(1, player.assaultsWon);
     else if (s.kind === 'coinsRate') pv += Math.floor(player.coins / s.coinsPerPv) - Math.floor(player.coins / RULES.coinsPerPv) + 2;
   }
@@ -104,9 +120,13 @@ const cardValue = (state: GameState, p: PlayerIndex, card: CardDef, strategy: AI
     case 'MILITARY': {
       const force = card.effects.reduce((s, e) => s + (e.kind === 'force' ? e.amount : 0), 0);
       const raid = card.effects.reduce((s, e) => s + (e.kind === 'raid' ? e.amount : 0), 0);
+      const lead = me.force - opp.force;
       v += force * w.military * 1.5 + raid * 0.8;
-      if (me.force + force >= RULES.militaryVictory) v += 100;
-      if (opp.force >= RULES.militaryVictory - 5) v += force * 2;
+      if (lead + force >= RULES.militaryVictory) v += 100;
+      for (const [i, step] of RULES.militaryLoot.entries()) {
+        if (!me.militaryLoot.includes(i) && lead < step.at && lead + force >= step.at) v += Math.min(step.coins, opp.coins) * 0.8;
+      }
+      if (lead < 0) v += force * Math.min(5, -lead) * 0.9; // il faut répondre à l'armée adverse
       break;
     }
     case 'SCIENTIFIC':
@@ -114,7 +134,8 @@ const cardValue = (state: GameState, p: PlayerIndex, card: CardDef, strategy: AI
         v += w.science * 3;
         if (distinctSymbols(me) === RULES.scienceVictory - 1) v += 100;
         if (distinctSymbols(me) >= 3) v += w.science * 2;
-      } else v += 1.5;
+      } else if (grantsDiscovery(state, me, card)) v += 3.5;
+      else v += 1;
       break;
     case 'PRESTIGE':
       v += prestigePv(me, card) * w.prestige;
@@ -126,11 +147,12 @@ const cardValue = (state: GameState, p: PlayerIndex, card: CardDef, strategy: AI
 /** La carte ferait gagner l'adversaire tout de suite : il faut la lui prendre. */
 const denialValue = (state: GameState, p: PlayerIndex, card: CardDef) => {
   const opp = state.players[other(p)];
+  const me = state.players[p];
   const force = card.effects.reduce((s, e) => s + (e.kind === 'force' ? e.amount : 0), 0);
-  if (force && opp.force + force >= RULES.militaryVictory && canAfford(state, opp, card)) return 60;
+  if (force && opp.force - me.force + force >= RULES.militaryVictory && canAfford(state, opp, card)) return 60;
   if (card.symbol && !opp.symbols.includes(card.symbol) && distinctSymbols(opp) === RULES.scienceVictory - 1) return 60;
   if (card.symbol && !opp.symbols.includes(card.symbol) && distinctSymbols(opp) === RULES.scienceVictory - 2) return 12;
-  if (force && opp.force + force >= RULES.militaryVictory - 3) return 10;
+  if (force && opp.force - me.force + force >= RULES.militaryVictory - 3) return 10;
   return 0;
 };
 
@@ -180,8 +202,9 @@ export const chooseAction = (state: GameState, p: PlayerIndex, strategy: AIStrat
   const slots = takableSlots(state);
   const buy = chooseBuy(state, me, strategy);
   const coinsAfterBuy = me.coins - (buy ? buyPrice(state, me, buy) : 0);
+  const oppSite = Math.max(0, ...opp.sites.map(bagTotal));
   const sabotage =
-    canSabotage(state, p) === null && bagTotal(opp.site) >= 3 && (strategy === 'military' || opp.steps >= me.steps);
+    canSabotage(state, p) === null && oppSite >= 3 && (strategy === 'military' || opp.doneSteps.length >= me.doneSteps.length);
   const raidTarget = raidTargetFor(state, p);
 
   type Option = { value: number; action: TurnAction; card: CardDef | null };
@@ -191,13 +214,14 @@ export const chooseAction = (state: GameState, p: PlayerIndex, strategy: AIStrat
 
   // Grande étape : on sacrifie la carte la moins utile.
   const fakeMe = { ...me, coins: coinsAfterBuy };
-  const placeNow = autoPlace(me, stockAfter(me, buy, null));
-  if (cards.length) {
+  const stepNow = suggestedStep(state, me, stockAfter(me, buy, null));
+  const placeNow = stepNow === null ? {} : autoPlace(me, stepNow, stockAfter(me, buy, null));
+  if (cards.length && stepNow !== null) {
     let worst = 0;
     values.forEach((v, i) => {
       if (v < values[worst]) worst = i;
     });
-    options.push({ value: 40 - values[worst], action: { slot: cards[worst].slot.id, action: 'sacrifice', place: placeNow }, card: null });
+    options.push({ value: 40 - values[worst], action: { slot: cards[worst].slot.id, action: 'sacrifice', place: placeNow, placeStep: stepNow }, card: null });
   }
 
   cards.forEach(({ slot, card }, i) => {
@@ -222,9 +246,15 @@ export const chooseAction = (state: GameState, p: PlayerIndex, strategy: AIStrat
   options.sort((a, b) => b.value - a.value);
   for (const o of options) {
     const base: TurnAction = { ...o.action, buy, sabotage: sabotage || undefined };
+    if (o.card && grantsDiscovery(state, me, o.card)) base.discovery = pickDiscovery(state, strategy);
     if (o.action.action !== 'sacrifice') {
-      const place = autoPlace(me, stockAfter(me, buy, o.card));
-      if (bagTotal(place) > 0) base.place = place;
+      const after = stockAfter(me, buy, o.card);
+      const step = suggestedStep(state, me, after);
+      const place = step === null ? {} : autoPlace(me, step, after);
+      if (step !== null && bagTotal(place) > 0) {
+        base.place = place;
+        base.placeStep = step;
+      }
     }
     const tries: TurnAction[] = [base, { ...base, place: undefined }, { ...base, buy: undefined, place: undefined }, { ...base, buy: undefined, place: undefined, sabotage: undefined }];
     if (o.action.action === 'sacrifice') tries.splice(1);

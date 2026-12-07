@@ -37,7 +37,7 @@ export function Prologue({ game, onChoose }: { game: GameState; onChoose: (wonde
             return (
               <button key={id} className={`pro-option ${wonder === id ? 'on' : ''}`} onClick={() => setWonder(id)}>
                 <strong>{w.name}</strong>
-                <span>{w.steps.length} étapes, dont 3 grandes ✦</span>
+                <span>{w.steps.length} étapes, dont {w.steps.filter((s) => s.major).length} grandes ✦</span>
                 <span>{total.map(([r, n]) => `${n}${RES_ICON[r]}`).join(' ')}</span>
                 <small>{w.description}</small>
               </button>

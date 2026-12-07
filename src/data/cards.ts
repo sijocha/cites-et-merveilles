@@ -1,5 +1,5 @@
-// Catalogue v0.4 des 60 cartes : 20 par Âge, toutes utilisées (valeurs provisoires, réglées par simulation).
-// Une carte de production donne 1 matériau tout de suite, puis sa production à chaque tour.
+// Catalogue v0.5 des 72 cartes : 24 par Âge, toutes utilisées (valeurs provisoires, réglées par simulation).
+// Une carte de production rapporte à partir du tour suivant.
 import type { Age, CardDef, Effect, ResourceBag, Scoring, ScienceSymbol } from '../types/game';
 
 const counter: Record<string, number> = {};
@@ -8,15 +8,10 @@ const nextId = (prefix: string) => {
   return `${prefix}_${String(counter[prefix]).padStart(2, '0')}`;
 };
 
-const firstOf = (bag: Partial<ResourceBag>): Partial<ResourceBag> => {
-  const [r] = Object.keys(bag) as (keyof ResourceBag)[];
-  return r ? { [r]: 1 } : {};
-};
-
-/** Bâtiment de production : 1 matériau tout de suite, puis la production chaque tour. */
+/** Bâtiment de production : sa production arrive à chaque tour, à partir du tour suivant. */
 const prod = (name: string, age: Age, coinCost: number, bag: Partial<ResourceBag>, extra: Effect[] = []): CardDef => ({
   id: nextId('inf'), name, family: 'INFRASTRUCTURE', age, coinCost, resourceCost: {},
-  effects: [{ kind: 'resources', bag: firstOf(bag) }, { kind: 'income', bag }, ...extra],
+  effects: [{ kind: 'income', bag }, ...extra],
 });
 const infra = (name: string, age: Age, coinCost: number, effects: Effect[]): CardDef => ({
   id: nextId('inf'), name, family: 'INFRASTRUCTURE', age, coinCost, resourceCost: {}, effects,
@@ -36,7 +31,7 @@ const prestige = (name: string, age: Age, coinCost: number, scoring: Scoring[]):
 });
 
 export const CARDS: CardDef[] = [
-  // ===== Âge I (20) : 11 production, 5 militaires, 4 sciences
+  // ===== Âge I (24) : 11 production, 5 militaires, 4 sciences
   prod('Scierie', 1, 3, { bois: 1 }),
   prod('Coupe forestière', 1, 3, { bois: 1 }),
   prod('Bûcheronnerie', 1, 3, { bois: 1 }),
@@ -57,8 +52,12 @@ export const CARDS: CardDef[] = [
   science('Observatoire', 1, 5, 'astrolabe'),
   science('Fonderie savante', 1, 5, 'rouage'),
   science('Scriptorium', 1, 5, 'parchemin'),
+  science('Herboristerie', 1, 5, 'alambic'),
+  military('Éclaireurs', 1, 2, 1),
+  infra('Comptoir', 1, 3, [{ kind: 'income', coins: 1 }]),
+  prestige('Stèle des ancêtres', 1, 3, [{ kind: 'flat', pv: 2 }]),
 
-  // ===== Âge II (20) : 8 production, 5 militaires, 4 sciences, 3 prestige
+  // ===== Âge II (24) : 8 production, 5 militaires, 4 sciences, 3 prestige
   prod('Verrerie', 2, 4, { verre: 1 }),
   prod('Four à verre', 2, 4, { verre: 1 }),
   prod('Souffleurs de verre', 2, 5, { verre: 1, argile: 1 }),
@@ -70,17 +69,21 @@ export const CARDS: CardDef[] = [
   military('Archerie', 2, 3, 2),
   military('Remparts', 2, 3, 2),
   military('Incendiaires', 2, 4, 1, 2),
-  military('Arsenal', 2, 4, 3),
-  military('Cavalerie lourde', 2, 5, 3),
+  military('Arsenal', 2, 4, 2),
+  military('Cavalerie lourde', 2, 4, 2),
   science('Planétarium', 2, 5, 'astrolabe'),
   science('Mécanistes', 2, 5, 'rouage'),
   science('Distillerie savante', 2, 5, 'alambic'),
   science('Bibliothèque', 2, 5, 'parchemin'),
+  science('École des scribes', 2, 5, 'parchemin'),
+  military('Tour de siège', 2, 4, 2),
+  prod('Atelier de vitrail', 2, 4, { verre: 1 }),
+  prestige('Aqueduc', 2, 4, [{ kind: 'flat', pv: 3 }]),
   prestige('Statue du fondateur', 2, 4, [{ kind: 'flat', pv: 4 }]),
   prestige('Thermes publics', 2, 5, [{ kind: 'flat', pv: 5 }]),
   prestige('Forum', 2, 4, [{ kind: 'flat', pv: 2 }, { kind: 'perFamily', family: 'INFRASTRUCTURE', pv: 1 }]),
 
-  // ===== Âge III (20) : 5 production, 4 militaires, 4 sciences, 7 prestige
+  // ===== Âge III (24) : 5 production, 4 militaires, 4 sciences, 7 prestige
   prod('Marbrière', 3, 5, { marbre: 1 }),
   prod('Carrière de marbre', 3, 5, { marbre: 1 }),
   prod('Marbrerie royale', 3, 6, { marbre: 1, verre: 1 }),
@@ -101,6 +104,10 @@ export const CARDS: CardDef[] = [
   prestige('Guilde des bâtisseurs', 3, 5, [{ kind: 'perWonderStep', pv: 1 }]),
   prestige('Arc de triomphe', 3, 5, [{ kind: 'flat', pv: 3 }, { kind: 'perAssaultWon', pv: 2 }]),
   prestige('Palais', 3, 6, [{ kind: 'flat', pv: 7 }]),
+  prestige('Jardins royaux', 3, 5, [{ kind: 'flat', pv: 5 }]),
+  science('Université', 3, 6, 'astrolabe'),
+  military('Légion', 3, 5, 2),
+  prod('Carrière impériale', 3, 5, { marbre: 1 }),
 ];
 
 export const CARDS_BY_ID: Record<string, CardDef> = Object.fromEntries(CARDS.map((c) => [c.id, c]));

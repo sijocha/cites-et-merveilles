@@ -12,6 +12,8 @@ interface Props {
   me: PlayerState;
   myTurn: boolean;
   selected: number | null;
+  /** Carte que l'IA s'apprête à prendre. */
+  aiPick?: number | null;
   onSelect: (slot: number) => void;
 }
 
@@ -19,7 +21,7 @@ const CARD_W = 50; // px
 const CARD_H = 68;
 const ROW_STEP = 30; // décalage vertical entre deux rangées
 
-export function Market({ game, me, myTurn, selected, onSelect }: Props) {
+export function Market({ game, me, myTurn, selected, aiPick = null, onSelect }: Props) {
   const maxX = Math.max(...game.market.map((s) => s.x));
   const rows = Math.max(...game.market.map((s) => s.row)) + 1;
   const width = ((maxX + 2) * CARD_W) / 2;
@@ -50,7 +52,7 @@ export function Market({ game, me, myTurn, selected, onSelect }: Props) {
           return (
             <button
               key={slot.id}
-              className={`mcard ${FAMILY_CLASS[card.family]} ${takable ? 'takable' : 'covered'} ${selected === slot.id ? 'selected' : ''}`}
+              className={`mcard ${FAMILY_CLASS[card.family]} ${takable ? 'takable' : 'covered'} ${selected === slot.id ? 'selected' : ''} ${aiPick === slot.id ? 'ai-pick' : ''}`}
               style={style}
               disabled={!takable || !myTurn}
               onClick={() => onSelect(slot.id)}

@@ -1,6 +1,7 @@
-// Moteur pur et déterministe de Cités & Merveilles (règles v0.4).
+// Moteur pur et déterministe de Cités & Merveilles (règles v0.5).
 // Aucune dépendance au navigateur : il tourne côté client (solo, IA) comme dans une Edge Function.
 import { CARDS, getCard } from '../data/cards';
+import { DISCOVERIES, DISCOVERY_OFFER, getDiscovery } from '../data/discoveries';
 import { BIOMES, BIOME_IDS } from '../data/biomes';
 import { EVENTS, getEvent } from '../data/events';
 import { LAYOUTS, layoutSize } from '../data/layouts';
@@ -25,7 +26,6 @@ import {
   type ScoreBreakdown,
   type TurnAction,
   type TurnReport,
-  type WonderStepDef,
 } from '../types/game';
 
 // ---------- Outils
@@ -84,48 +84,55 @@ export const canAfford = (state: GameState, player: PlayerState, card: CardDef) 
 
 // ---------- Merveille et chantier
 
-export const currentStep = (player: PlayerState): WonderStepDef | null =>
-  getWonder(player.wonderId).steps[player.steps] ?? null;
+export const stepsDone = (player: PlayerState) => player.doneSteps.length;
 
-/** Matériaux qu'il manque sur l'étape en cours. */
-export const remainingNeed = (player: PlayerState): ResourceBag => {
+/** Étapes ouvertes : pas encore achevées, et toutes celles qui les portent le sont. */
+export const availableSteps = (player: PlayerState): number[] => {
+  if (!player.wonderId) return [];
+  return getWonder(player.wonderId)
+    .steps.map((st, i) => ({ st, i }))
+    .filter(({ st, i }) => !player.doneSteps.includes(i) && st.requires.every((r) => player.doneSteps.includes(r)))
+    .map(({ i }) => i);
+};
+
+/** Matériaux qu'il manque sur une étape. */
+export const remainingNeed = (player: PlayerState, step: number): ResourceBag => {
   const need = emptyBag();
-  const step = currentStep(player);
-  if (!step) return need;
-  for (const r of RESOURCES) need[r] = Math.max(0, (step.recipe[r] ?? 0) - player.site[r]);
+  const def = getWonder(player.wonderId).steps[step];
+  if (!def || player.doneSteps.includes(step)) return need;
+  for (const r of RESOURCES) need[r] = Math.max(0, (def.recipe[r] ?? 0) - player.sites[step][r]);
   return need;
 };
 
-export const stepFilled = (player: PlayerState) => currentStep(player) !== null && bagTotal(remainingNeed(player)) === 0;
+export const stepFilled = (player: PlayerState, step: number) =>
+  !player.doneSteps.includes(step) && bagTotal(remainingNeed(player, step)) === 0;
 
-/** La grande étape en cours est remplie : il ne manque plus que le sacrifice d'une carte. */
-export const awaitingSacrifice = (player: PlayerState) => stepFilled(player) && !!currentStep(player)?.major;
+const needsSacrifice = (state: GameState, player: PlayerState, step: number) =>
+  !!getWonder(player.wonderId).steps[step].major && !activeEffects(state, player).some((e) => e.kind === 'noSacrifice');
 
-/** Ce que le joueur peut poser tout de suite depuis son stock (étapes en cascade, arrêt à une grande étape). */
-export const autoPlace = (player: PlayerState, stock: ResourceBag = player.stock): Partial<ResourceBag> => {
-  const wonder = getWonder(player.wonderId);
-  const left = { ...stock };
-  const placed = emptyBag();
-  let stepIndex = player.steps;
-  let site = { ...player.site };
-  while (stepIndex < wonder.steps.length) {
-    const step = wonder.steps[stepIndex];
-    let filled = true;
-    for (const r of RESOURCES) {
-      const need = Math.max(0, (step.recipe[r] ?? 0) - site[r]);
-      const put = Math.min(need, left[r]);
-      left[r] -= put;
-      placed[r] += put;
-      site[r] += put;
-      if (need - put > 0) filled = false;
-    }
-    if (!filled || step.major) break;
-    stepIndex += 1;
-    site = emptyBag();
-  }
+/** Une grande étape remplie n'attend plus que le sacrifice d'une carte. */
+export const awaitingSacrifice = (state: GameState, player: PlayerState): number | null =>
+  availableSteps(player).find((i) => stepFilled(player, i) && needsSacrifice(state, player, i)) ?? null;
+
+/** Ce que le joueur peut poser tout de suite sur une étape depuis son stock. */
+export const autoPlace = (player: PlayerState, step: number, stock: ResourceBag = player.stock): Partial<ResourceBag> => {
+  const need = remainingNeed(player, step);
   const out: Partial<ResourceBag> = {};
-  for (const r of RESOURCES) if (placed[r]) out[r] = placed[r];
+  for (const r of RESOURCES) {
+    const n = Math.min(need[r], stock[r]);
+    if (n > 0) out[r] = n;
+  }
   return out;
+};
+
+/** Étape conseillée : celle qui attend un sacrifice, sinon la plus avancée, sinon la moins chère. */
+export const suggestedStep = (state: GameState, player: PlayerState, stock: ResourceBag = player.stock): number | null => {
+  const open = availableSteps(player);
+  if (open.length === 0) return null;
+  const waiting = awaitingSacrifice(state, player);
+  if (waiting !== null) return waiting;
+  const score = (i: number) => bagTotal(remainingNeed(player, i)) - bagTotal(autoPlace(player, i, stock)) * 1.5;
+  return [...open].sort((a, b) => score(a) - score(b))[0];
 };
 
 // ---------- Marché
@@ -150,6 +157,7 @@ const buildMarket = (rows: number[][], cards: string[]): MarketSlot[] => {
       i += 1;
     }
   });
+  for (const slot of market) if (isTakable(market, slot)) slot.faceUp = true;
   return market;
 };
 
@@ -202,8 +210,8 @@ const createPlayer = (setup: PlayerSetup, biome: BiomeId): PlayerState => ({
   originId: '',
   coins: RULES.startingCoins,
   stock: emptyBag(),
-  steps: 0,
-  site: emptyBag(),
+  doneSteps: [],
+  sites: [],
   force: 0,
   symbols: [],
   built: [],
@@ -215,6 +223,8 @@ const createPlayer = (setup: PlayerSetup, biome: BiomeId): PlayerState => ({
   wonderDone: false,
   firstWonder: false,
   permanents: [],
+  discoveries: [],
+  militaryLoot: [],
   assaultsWon: 0,
   assaultPv: 0,
 });
@@ -247,6 +257,11 @@ export const createGame = (setups: [PlayerSetup, PlayerSetup], seed: number): Ga
   const b0 = setups[0].biome ?? biomes.result[0];
   const b1 = setups[1].biome ?? biomes.result.find((b) => b !== b0)!;
   state.players = [createPlayer(setups[0], b0), createPlayer(setups[1], b1)];
+
+  const disc = shuffle(DISCOVERIES.map((d) => d.id), state.rng);
+  state.rng = disc.rng;
+  state.discoveryOffer = disc.result.slice(0, DISCOVERY_OFFER);
+  state.discoveryDeck = disc.result.slice(DISCOVERY_OFFER);
 
   const wonders = shuffle(WONDERS.map((w) => w.id), state.rng);
   state.rng = wonders.rng;
@@ -313,6 +328,7 @@ export const choosePrologue = (state: GameState, p: PlayerIndex, wonderId: strin
   const player = next.players[p];
   player.wonderId = wonderId;
   player.originId = originId;
+  player.sites = getWonder(wonderId).steps.map(() => emptyBag());
   next.prologue[p].chosen = true;
   applyEffects(next, p, getOrigin(originId).effects);
   log(next, `${player.name} bâtira ${getWonder(wonderId).name} (${getOrigin(originId).name})`, p);
@@ -361,63 +377,82 @@ export const canSabotage = (state: GameState, p: PlayerIndex): string | null => 
   if (!aggressionAllowed(state)) return 'Trêve sacrée : pas de sabotage';
   if (player.sabotagedThisAge) return 'Un seul sabotage par Âge';
   if (player.force < RULES.sabotageForceCost) return `Il faut ${RULES.sabotageForceCost} de Force`;
-  if (bagTotal(opp.site) === 0) return "Le chantier adverse est vide";
+  if (opp.sites.every((b) => bagTotal(b) === 0)) return 'Le chantier adverse est vide';
   return null;
 };
 
-const buildCard = (state: GameState, p: PlayerIndex, card: CardDef, raidTarget: Resource | undefined, report: TurnReport) => {
+/** La carte doublerait un symbole : son constructeur choisira une découverte. */
+export const grantsDiscovery = (state: GameState, player: PlayerState, card: CardDef) =>
+  !!card.symbol && player.symbols.includes(card.symbol) && state.discoveryOffer.length > 0;
+
+const buildCard = (state: GameState, p: PlayerIndex, card: CardDef, action: TurnAction, report: TurnReport) => {
   const player = state.players[p];
   if (!canAfford(state, player, card)) throw new Error(`Tu ne peux pas payer ${card.name}`);
   player.coins -= cardCost(state, player, card);
   addBag(player.stock, card.resourceCost, -1);
   player.built.push(card.id);
-  if (card.symbol) {
-    if (player.symbols.includes(card.symbol)) player.coins += RULES.duplicateSymbolCoins;
-    player.symbols.push(card.symbol);
+  const discovery = grantsDiscovery(state, player, card);
+  if (card.symbol) player.symbols.push(card.symbol);
+  applyEffects(state, p, card.effects, action.raidTarget, report);
+  if (discovery) {
+    const id = action.discovery;
+    if (!id || !state.discoveryOffer.includes(id)) throw new Error('Choisis une découverte');
+    state.discoveryOffer = state.discoveryOffer.filter((d) => d !== id);
+    const refill = state.discoveryDeck.shift();
+    if (refill) state.discoveryOffer.push(refill);
+    player.discoveries.push(id);
+    applyEffects(state, p, getDiscovery(id).effects);
+    report.discovery = id;
+    log(state, `${player.name} fait une découverte : ${getDiscovery(id).name}`, p);
   }
-  applyEffects(state, p, card.effects, raidTarget, report);
 };
 
-const completeStep = (state: GameState, p: PlayerIndex) => {
+/** Piste militaire : chaque palier d'avance franchi coûte des pièces à l'adversaire, une seule fois. */
+const checkMilitaryLoot = (state: GameState, p: PlayerIndex, report?: TurnReport) => {
+  const player = state.players[p];
+  const opp = state.players[other(p)];
+  const lead = player.force - opp.force;
+  RULES.militaryLoot.forEach((step, i) => {
+    if (lead < step.at || player.militaryLoot.includes(i)) return;
+    player.militaryLoot.push(i);
+    const lost = Math.min(step.coins, opp.coins);
+    opp.coins -= lost;
+    if (report) report.loot = (report.loot ?? 0) + lost;
+    log(state, `L'armée de ${player.name} prend ${step.at} cases d'avance : ${opp.name} perd ${lost} pièce(s)`, p);
+  });
+};
+
+const completeStep = (state: GameState, p: PlayerIndex, step: number) => {
   const player = state.players[p];
   const wonder = getWonder(player.wonderId);
-  log(state, `${player.name} achève « ${wonder.steps[player.steps].name} »`, p);
-  player.steps += 1;
-  player.site = emptyBag();
-  if (player.steps === wonder.steps.length) {
+  log(state, `${player.name} achève « ${wonder.steps[step].name} »`, p);
+  player.doneSteps.push(step);
+  player.sites[step] = emptyBag();
+  if (player.doneSteps.length === wonder.steps.length) {
     player.wonderDone = true;
     if (!state.players[other(p)].wonderDone) player.firstWonder = true;
   }
 };
 
-/** Pose des matériaux en cascade sur les étapes ; une grande étape remplie attend un sacrifice. */
-const placeOnSite = (state: GameState, p: PlayerIndex, bag: Partial<ResourceBag>, sacrifice: string | null): number => {
+/** Pose des matériaux sur une étape ouverte ; une grande étape remplie attend un sacrifice. */
+const placeOnSite = (state: GameState, p: PlayerIndex, step: number, bag: Partial<ResourceBag>, sacrifice: string | null): number => {
   const player = state.players[p];
+  if (!availableSteps(player).includes(step)) throw new Error("Cette étape n'est pas encore ouverte");
   if (!hasBag(player.stock, bag)) throw new Error('Pas assez de matériaux à poser');
+  const need = remainingNeed(player, step);
+  if (RESOURCES.some((r) => (bag[r] ?? 0) > need[r])) throw new Error("Ces matériaux ne servent pas à cette étape");
   addBag(player.stock, bag, -1);
-  const left = emptyBag();
-  addBag(left, bag);
-  let sacrificeLeft = sacrifice;
-  let added = 0;
-  while (currentStep(player)) {
-    const need = remainingNeed(player);
-    for (const r of RESOURCES) {
-      const put = Math.min(need[r], left[r]);
-      left[r] -= put;
-      player.site[r] += put;
-    }
-    if (!stepFilled(player)) break;
-    if (currentStep(player)!.major) {
-      if (!sacrificeLeft) break;
-      player.sacrificed.push(sacrificeLeft);
-      sacrificeLeft = null;
-    }
-    completeStep(state, p);
-    added += 1;
+  addBag(player.sites[step], bag);
+  if (!stepFilled(player, step)) {
+    if (sacrifice) throw new Error("Aucune grande étape n'attend de sacrifice");
+    return 0;
   }
-  if (bagTotal(left) > 0) throw new Error("Ces matériaux ne servent pas à l'étape en cours");
-  if (sacrificeLeft) throw new Error("Aucune grande étape n'attend de sacrifice");
-  return added;
+  if (needsSacrifice(state, player, step)) {
+    if (!sacrifice) return 0;
+    player.sacrificed.push(sacrifice);
+  } else if (sacrifice) throw new Error("Aucune grande étape n'attend de sacrifice");
+  completeStep(state, p, step);
+  return 1;
 };
 
 const applyAction = (state: GameState, p: PlayerIndex, action: TurnAction): TurnReport => {
@@ -459,7 +494,7 @@ const applyAction = (state: GameState, p: PlayerIndex, action: TurnAction): Turn
 
   switch (action.action) {
     case 'build':
-      buildCard(state, p, card, action.raidTarget, report);
+      buildCard(state, p, card, action, report);
       break;
     case 'sell':
       player.coins += sellCoins(state, player);
@@ -475,7 +510,7 @@ const applyAction = (state: GameState, p: PlayerIndex, action: TurnAction): Turn
       if (!player.reserved) throw new Error('Ta réserve est vide');
       const reserved = getCard(player.reserved);
       player.reserved = null;
-      buildCard(state, p, reserved, action.raidTarget, report);
+      buildCard(state, p, reserved, action, report);
       report.playedReservedId = reserved.id;
       player.coins += sellCoins(state, player);
       state.discard.push(card.id);
@@ -487,8 +522,10 @@ const applyAction = (state: GameState, p: PlayerIndex, action: TurnAction): Turn
 
   const place = action.place ?? {};
   if (bagTotal(place) > 0 || action.action === 'sacrifice') {
+    const step = action.placeStep ?? suggestedStep(state, player);
+    if (step === null) throw new Error('Ta merveille est achevée');
     report.placed = bagTotal(place);
-    report.newSteps = placeOnSite(state, p, place, action.action === 'sacrifice' ? card.id : null);
+    report.newSteps = placeOnSite(state, p, step, place, action.action === 'sacrifice' ? card.id : null);
   }
 
   if (action.sabotage) {
@@ -497,10 +534,12 @@ const applyAction = (state: GameState, p: PlayerIndex, action: TurnAction): Turn
     const opp = state.players[other(p)];
     player.force -= RULES.sabotageForceCost;
     let destroyed = 0;
-    // Les matériaux les plus rares partent en premier.
+    // Le chantier le plus avancé est visé ; les matériaux les plus rares partent en premier.
+    const target = opp.sites.reduce((best, b, i) => (bagTotal(b) > bagTotal(opp.sites[best]) ? i : best), 0);
+    const site = opp.sites[target];
     for (const r of [...RESOURCES].reverse()) {
-      while (opp.site[r] > 0 && destroyed < RULES.sabotageDamage) {
-        opp.site[r] -= 1;
+      while (site[r] > 0 && destroyed < RULES.sabotageDamage) {
+        site[r] -= 1;
         destroyed += 1;
       }
     }
@@ -509,6 +548,7 @@ const applyAction = (state: GameState, p: PlayerIndex, action: TurnAction): Turn
     log(state, `${player.name} sabote le chantier de ${opp.name} (${destroyed} matériau(x) détruit(s))`, p);
   }
 
+  checkMilitaryLoot(state, p, report);
   slot.taken = true;
   for (const s of state.market) if (!s.faceUp && isTakable(state.market, s)) s.faceUp = true;
   player.turnsPlayed += 1;
@@ -534,8 +574,11 @@ export const legalActions = (state: GameState, p: PlayerIndex): TurnAction[] => 
       const a: TurnAction = { slot: slot.id, action };
       if (validateAction(state, p, a) === null) actions.push(a);
     }
-    const sac: TurnAction = { slot: slot.id, action: 'sacrifice', place: autoPlace(player) };
-    if (validateAction(state, p, sac) === null) actions.push(sac);
+    const step = suggestedStep(state, player);
+    if (step !== null) {
+      const sac: TurnAction = { slot: slot.id, action: 'sacrifice', placeStep: step, place: autoPlace(player, step) };
+      if (validateAction(state, p, sac) === null) actions.push(sac);
+    }
   }
   return actions;
 };
@@ -546,7 +589,7 @@ export const distinctSymbols = (player: PlayerState) => new Set(player.symbols).
 
 export const computeScore = (player: PlayerState): ScoreBreakdown => {
   const wonder = player.wonderId ? getWonder(player.wonderId) : null;
-  const wonderPv = wonder ? wonder.steps.slice(0, player.steps).reduce((s, st) => s + st.pv, 0) : 0;
+  const wonderPv = wonder ? player.doneSteps.reduce((s, i) => s + wonder.steps[i].pv, 0) : 0;
   const first = player.firstWonder ? RULES.firstWonderPv : 0;
   let prestige = 0;
   let coinsPerPv: number = RULES.coinsPerPv;
@@ -555,7 +598,7 @@ export const computeScore = (player: PlayerState): ScoreBreakdown => {
     for (const s of card.scoring ?? []) {
       if (s.kind === 'flat') prestige += s.pv;
       else if (s.kind === 'perFamily') prestige += s.pv * builtCards.filter((c) => c.family === s.family).length;
-      else if (s.kind === 'perWonderStep') prestige += s.pv * player.steps;
+      else if (s.kind === 'perWonderStep') prestige += s.pv * player.doneSteps.length;
       else if (s.kind === 'perAssaultWon') prestige += s.pv * player.assaultsWon;
       else if (s.kind === 'coinsRate') coinsPerPv = Math.min(coinsPerPv, s.coinsPerPv);
     }
@@ -613,7 +656,8 @@ const resolveAssault = (state: GameState) => {
 };
 
 const checkImmediateVictory = (state: GameState): boolean => {
-  const military = state.players.map((p) => p.force >= RULES.militaryVictory);
+  const [a, b] = state.players;
+  const military = [a.force - b.force >= RULES.militaryVictory, b.force - a.force >= RULES.militaryVictory];
   const science = state.players.map((p) => distinctSymbols(p) >= RULES.scienceVictory);
   const reached = [military[0] || science[0], military[1] || science[1]];
   if (!reached[0] && !reached[1]) return false;

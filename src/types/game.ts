@@ -31,6 +31,8 @@ export type Effect =
   | { kind: 'buyDiscount'; amount: number }
   | { kind: 'buyMalus'; resource: Resource; amount: number }
   // Modificateurs d'Âge (événements)
+  /** Les grandes étapes s'achèvent sans sacrifice. */
+  | { kind: 'noSacrifice' }
   | { kind: 'assaultPvMultiplier'; factor: number }
   | { kind: 'noAggression' };
 
@@ -62,6 +64,10 @@ export interface WonderStepDef {
   pv: number;
   /** Grande étape : il faut sacrifier une carte pour l'achever. */
   major?: boolean;
+  /** Étapes qui doivent être achevées avant celle-ci. */
+  requires: number[];
+  /** Dessin : [colonne 0–2, rangée depuis le bas, largeur en colonnes]. */
+  cell: [number, number, number];
 }
 
 export interface WonderDef {
@@ -74,6 +80,14 @@ export interface WonderDef {
 export interface BiomeDef {
   id: BiomeId;
   name: string;
+  description: string;
+  effects: Effect[];
+}
+
+export interface DiscoveryDef {
+  id: string;
+  name: string;
+  icon: string;
   description: string;
   effects: Effect[];
 }
@@ -113,10 +127,10 @@ export interface PlayerState {
   originId: string;
   coins: number;
   stock: ResourceBag;
-  /** Étapes achevées. */
-  steps: number;
-  /** Matériaux déjà posés sur l'étape en cours. */
-  site: ResourceBag;
+  /** Indices des étapes achevées. */
+  doneSteps: number[];
+  /** Matériaux posés sur chaque étape (même ordre que les étapes de la merveille). */
+  sites: ResourceBag[];
   force: number;
   symbols: ScienceSymbol[];
   built: string[];
@@ -129,6 +143,9 @@ export interface PlayerState {
   wonderDone: boolean;
   firstWonder: boolean;
   permanents: Effect[];
+  discoveries: string[];
+  /** Paliers de la piste militaire déjà déclenchés par ce joueur. */
+  militaryLoot: number[];
   assaultsWon: number;
   assaultPv: number;
 }
@@ -143,8 +160,12 @@ export interface TurnAction {
   sellReserved?: boolean;
   /** Acheter 1 matériau (une fois par tour), avant la carte. */
   buy?: Resource;
-  /** Matériaux posés sur le chantier, avant la carte (le sacrifice achève l'étape remplie). */
+  /** Matériaux posés sur le chantier, après la carte (le sacrifice achève la grande étape remplie). */
   place?: Partial<ResourceBag>;
+  /** Étape de la merveille visée par la pose ou le sacrifice. */
+  placeStep?: number;
+  /** Découverte choisie si la carte construite double un symbole. */
+  discovery?: string;
   /** Type de matériau visé par une carte Raid. */
   raidTarget?: Resource;
   /** Sacrifier de la Force pour détruire le chantier en cours de l'adversaire. */
@@ -186,6 +207,8 @@ export interface TurnReport {
   placed: number;
   newSteps: number;
   raid?: { target: Resource; destroyed: number };
+  loot?: number;
+  discovery?: string;
   sabotage: boolean;
 }
 
@@ -210,6 +233,9 @@ export interface GameState {
   turn: number;
   market: MarketSlot[];
   discard: string[];
+  /** Découvertes exposées, puis la pioche. */
+  discoveryOffer: string[];
+  discoveryDeck: string[];
   players: [PlayerState, PlayerState];
   graceTurnsLeft: number | null;
   incomeThisTurn: TurnReport['income'];

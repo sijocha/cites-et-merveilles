@@ -2,12 +2,14 @@
 import { useState } from 'react';
 
 const STEPS = [
-  { title: 'Ton but', text: 'Bâtis ta merveille, étape par étape, avant ton rival. Deux autres chemins mènent à la victoire immédiate : réunir les 5 symboles scientifiques, ou atteindre 15 de Force. Sinon, on compte les points à la fin de l’Âge III.' },
-  { title: 'Ton tour', text: 'Le souverain te verse 3 pièces, tes bâtiments produisent leurs matériaux. Tu peux acheter 1 matériau, puis tu prends une carte libre du marché : construis-la, vends-la, ou mets-la en réserve.' },
+  { title: 'Ton but', text: 'Bâtis ta merveille avant ton rival. Deux autres chemins mènent à la victoire immédiate : réunir les 5 symboles scientifiques, ou prendre 10 cases d’avance sur la piste militaire. Sinon, on compte les points de victoire (PV) à la fin de l’Âge III.' },
+  { title: 'Ton tour', text: 'Le souverain te verse 2 pièces, tes bâtiments produisent. Tu peux acheter 1 matériau, puis tu prends une seule carte libre du marché : construis-la, vends-la, ou mets-la en réserve.' },
   { title: 'Le marché', text: 'Les cartes se chevauchent. Seules celles que rien ne recouvre sont prenables (bordure dorée). Une carte cachée se retourne quand elle se libère : prendre une carte en offre parfois une meilleure à ton rival.' },
-  { title: 'Le chantier', text: 'Chaque étape de ta merveille a sa recette. Pose tes matériaux sur le chantier : ils y sont à l’abri des raids. Les grandes étapes ✦ demandent en plus le sacrifice d’une carte du marché.' },
+  { title: 'La merveille', text: 'Ta merveille se bâtit comme un plan : un pied, puis l’autre, une jambe… Touche un bloc ouvert pour y envoyer tes matériaux. Les grandes étapes ✦ demandent en plus le sacrifice d’une carte du marché.' },
   { title: 'Les matériaux', text: 'Bois, Argile et Pierre dès l’Âge I. Le Verre arrive à l’Âge II, le Marbre à l’Âge III : aucune merveille ne s’achève avant la fin.' },
-  { title: 'La convoitise', text: 'Les raids détruisent des matériaux dans le stock adverse. À la fin de chaque Âge, l’armée la plus forte pille la cité rivale. Avec 4 de Force, tu peux saboter son chantier.' },
+  { title: 'L’armée', text: 'Un seul jeton pour deux armées : chaque point de Force le pousse vers ton rival. À 4 cases d’avance, il perd 3 pièces ; à 7, il en perd 5. À 10, tu gagnes. Les raids détruisent des matériaux dans son stock, le sabotage s’attaque à son chantier.' },
+  { title: 'La science', text: 'Un symbole que tu as déjà n’est jamais perdu : il te fait choisir une découverte, un bonus permanent. Touche la colonne 🔬 pour les consulter.' },
+  { title: 'Les Monuments', text: 'Les cartes Monument ne font rien pendant la partie : elles rapportent des points de victoire au décompte final. Ce sont les mêmes PV que ceux de ta merveille.' },
 ];
 
 export function Tutorial({ onDone }: { onDone: () => void }) {

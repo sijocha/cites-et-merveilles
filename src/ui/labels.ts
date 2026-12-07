@@ -8,7 +8,7 @@ export const FAMILY_LABEL: Record<Family, string> = {
   INFRASTRUCTURE: 'Production',
   MILITARY: 'Militaire',
   SCIENTIFIC: 'Science',
-  PRESTIGE: 'Prestige',
+  PRESTIGE: 'Monument',
 };
 export const FAMILY_CLASS: Record<Family, string> = { INFRASTRUCTURE: 'infra', MILITARY: 'mil', SCIENTIFIC: 'sci', PRESTIGE: 'pre' };
 export const SYMBOL_ICON: Record<ScienceSymbol, string> = { rouage: '⚙️', astrolabe: '🧭', alambic: '⚗️', parchemin: '📜', balance: '⚖️' };
@@ -39,6 +39,7 @@ export const describeEffect = (e: Effect): string => {
     case 'buyMalus': return `Achat de ${RES_LABEL[e.resource]} +${e.amount} ${COIN}`;
     case 'assaultPvMultiplier': return `Assaut ×${e.factor} PV`;
     case 'noAggression': return 'Ni raid, ni sabotage, ni Assaut';
+    case 'noSacrifice': return 'Grandes étapes sans sacrifice';
   }
 };
 
@@ -46,12 +47,10 @@ export const describeEffect = (e: Effect): string => {
 export const describeCard = (id: string): string => {
   const card = getCard(id);
   if (card.symbol) return `Symbole ${SYMBOL_ICON[card.symbol]} ${SYMBOL_LABEL[card.symbol]}`;
-  // Une carte de production : on n'annonce que la production (le premier matériau est offert).
-  const effects = card.effects.filter((e, i) => !(i === 0 && e.kind === 'resources' && card.effects[1]?.kind === 'income'));
-  const parts = effects.map(describeEffect);
+  const parts = card.effects.map(describeEffect);
   const scoring = (card.scoring ?? []).map((s) => {
     switch (s.kind) {
-      case 'flat': return `${s.pv} PV`;
+      case 'flat': return `${s.pv} PV au décompte final`;
       case 'perFamily': return `+${s.pv} PV par carte ${FAMILY_LABEL[s.family]}`;
       case 'perWonderStep': return `+${s.pv} PV par étape de merveille`;
       case 'perAssaultWon': return `+${s.pv} PV par Assaut gagné`;
@@ -75,7 +74,7 @@ export const cardGlyph = (id: string): string => {
   }
   if (card.scoring) {
     const flat = card.scoring.find((s) => s.kind === 'flat');
-    return flat && flat.kind === 'flat' && card.scoring.length === 1 ? `${flat.pv}PV` : '★PV';
+    return flat && flat.kind === 'flat' && card.scoring.length === 1 ? `+${flat.pv} PV` : '★ PV';
   }
   return '✦';
 };

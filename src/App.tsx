@@ -5,7 +5,9 @@ import { BIOMES } from './data/biomes';
 import { getCard } from './data/cards';
 import { getEvent } from './data/events';
 import { getWonder } from './data/wonders';
-import { autoPlace, bagTotal, beginAge, choosePrologue, createGame, isUnlocked, stockCap, submitAction } from './engine/gameEngine';
+import { autoPlace, availableSteps, awaitingSacrifice, bagTotal, beginAge, choosePrologue, createGame, isUnlocked, stockCap, submitAction, suggestedStep } from './engine/gameEngine';
+import { getDiscovery } from './data/discoveries';
+import { DiscoveriesModal } from './components/Discoveries';
 import { RULES } from './engine/rules';
 import { ActionSheet } from './components/ActionSheet';
 import { AgeTransition } from './components/AgeTransition';
@@ -19,7 +21,7 @@ import { WonderView } from './components/WonderView';
 import { actionLabel, COIN, describeCard, fmtBag, RES_ICON, RES_LABEL, ROMAN } from './ui/labels';
 import { RESOURCES, type GameState, type TurnAction, type TurnReport } from './types/game';
 
-const TUTORIAL_KEY = 'cm-tutorial-v04';
+const TUTORIAL_KEY = 'cm-tutorial-v05';
 
 export default function App() {
   const [game, setGame] = useState<GameState | null>(null);
@@ -51,7 +53,7 @@ function Home({ onStart }: { onStart: () => void }) {
       </p>
       <button className="primary big" onClick={onStart}>Nouvelle partie contre l'IA</button>
       <button className="link" onClick={() => localStorage.removeItem(TUTORIAL_KEY)}>Revoir le tutoriel à la prochaine partie</button>
-      <small className="version">Règles v0.4</small>
+      <small className="version">Règles v0.5</small>
     </main>
   );
 }
@@ -64,6 +66,8 @@ function reportText(r: TurnReport, name: string, isMe: boolean): string {
   if (r.soldReserved) parts.push('vend sa réserve');
   if (r.placed) parts.push(`pose ${r.placed} matériau(x) sur le chantier`);
   if (r.newSteps) parts.push(`🏛️ ${r.newSteps} étape(s) achevée(s) !`);
+  if (r.discovery) parts.push(`💡 découverte : ${getDiscovery(r.discovery).name}`);
+  if (r.loot) parts.push(`⚔️ l'armée fait perdre ${r.loot} pièce(s)`);
   if (r.raid) parts.push(`🔥 raid : ${r.raid.destroyed} ${RES_ICON[r.raid.target]} détruit(s)`);
   if (r.sabotage) parts.push('💥 sabote le chantier adverse');
   return parts.join(' · ');
@@ -73,6 +77,10 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
   const [selected, setSelected] = useState<number | null>(null);
   const [journal, setJournal] = useState<string[]>([]);
   const [visit, setVisit] = useState(false);
+  const [science, setScience] = useState(false);
+  const [focusPick, setFocus] = useState<number | null>(null);
+  const [aiPick, setAiPick] = useState<number | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const [tutorial, setTutorial] = useState(() => !localStorage.getItem(TUTORIAL_KEY));
   const me = game.players[0];
   const ai = game.players[1];
@@ -81,19 +89,34 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
 
   const record = (g: GameState) => {
     const r = g.lastReport;
-    if (r) setJournal((j) => [reportText(r, g.players[r.player].name, r.player === 0), ...j].slice(0, 5));
+    if (!r) return;
+    const text = reportText(r, g.players[r.player].name, r.player === 0);
+    setJournal((j) => [text, ...j].slice(0, 5));
+    if (r.player === 1) setToast(text);
   };
 
-  // L'IA joue après un court délai pour qu'on voie ce qu'elle fait.
+  // L'IA désigne d'abord sa carte, puis joue : on voit ce qu'elle prend et ce qu'elle en fait.
   useEffect(() => {
-    if (!playing || game.current !== 1 || tutorial || visit) return;
-    const t = setTimeout(() => {
-      const next = submitAction(game, 1, chooseAction(game, 1, strategy));
+    if (!playing || game.current !== 1 || tutorial || visit || science) return;
+    const action = chooseAction(game, 1, strategy);
+    const t1 = setTimeout(() => setAiPick(action.slot), 700);
+    const t2 = setTimeout(() => {
+      setAiPick(null);
+      const next = submitAction(game, 1, action);
       record(next);
       onChange(next);
-    }, 1100);
+    }, 1900);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [game, strategy, tutorial, visit, science]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3200);
     return () => clearTimeout(t);
-  }, [game, strategy, tutorial, visit]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [toast]);
 
   const play = (action: TurnAction) => {
     const next = submitAction(game, 0, action);
@@ -105,7 +128,10 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
   const income = myTurn ? game.incomeThisTurn : null;
   const myPicksLeft = game.order.slice(game.pick).filter((p) => p === 0).length;
   const wonder = getWonder(me.wonderId);
-  const canPlace = bagTotal(autoPlace(me));
+  const open = availableSteps(me);
+  const waiting = awaitingSacrifice(game, me);
+  const focus = focusPick !== null && open.includes(focusPick) ? focusPick : suggestedStep(game, me);
+  const canPlace = focus === null ? 0 : bagTotal(autoPlace(me, focus));
   const cap = stockCap(game, me);
 
   return (
@@ -122,7 +148,7 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
           <span>{BIOMES[ai.biome].name}</span>
           <span className="mini-tower">
             {getWonder(ai.wonderId).steps.map((_, i) => (
-              <i key={i} className={i < ai.steps ? 'on' : ''} />
+              <i key={i} className={i < ai.doneSteps.length ? 'on' : ''} />
             ))}
           </span>
           <span>⚔️{ai.force}</span>
@@ -137,9 +163,9 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
         <div className="my-wonder">
           <div className="wonder-title">
             <strong>{wonder.name}</strong>
-            <span>{me.steps}/{wonder.steps.length} étapes</span>
+            <span>{me.doneSteps.length}/{wonder.steps.length} étapes</span>
           </div>
-          <WonderView player={me} />
+          <WonderView player={me} focus={focus} waiting={waiting} onFocus={setFocus} />
           {game.graceTurnsLeft !== null && <div className="grace">⏳ Une merveille est achevée : encore {game.graceTurnsLeft} tour(s)</div>}
         </div>
 
@@ -153,10 +179,10 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
         {income && (
           <div className="income">
             Ce tour : +{income.coins} {COIN} {fmtBag(income.resources)}
-            {canPlace > 0 && <> · tu peux poser {canPlace} matériau(x)</>}
+            {canPlace > 0 && <> · tu peux poser {canPlace} matériau(x) sur le chantier visé</>}
           </div>
         )}
-        <Market game={game} me={me} myTurn={myTurn} selected={selected} onSelect={setSelected} />
+        <Market game={game} me={me} myTurn={myTurn} selected={selected} aiPick={aiPick} onSelect={setSelected} />
         <ul className="journal">
           {journal.map((line, i) => (
             <li key={i} className={i === 0 ? 'latest' : ''}>{line}</li>
@@ -164,7 +190,7 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
         </ul>
       </section>
 
-      <ScienceGrid me={me} ai={ai} />
+      <ScienceGrid me={me} ai={ai} onOpen={() => setScience(true)} />
 
       <section className="dock">
         <div className="dock-row">
@@ -191,8 +217,10 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
       </section>
 
       {selected !== null && myTurn && (
-        <ActionSheet key={`${game.turn}-${selected}`} game={game} p={0} slot={selected} onPlay={play} onClose={() => setSelected(null)} />
+        <ActionSheet key={`${game.turn}-${selected}`} game={game} p={0} slot={selected} focus={focus} onPlay={play} onClose={() => setSelected(null)} />
       )}
+      {toast && <div className="ai-toast" onClick={() => setToast(null)}>{toast}</div>}
+      {science && <DiscoveriesModal game={game} onClose={() => setScience(false)} />}
       {visit && <RivalCity player={ai} onClose={() => setVisit(false)} />}
       {game.phase === 'ageIntro' && !tutorial && <AgeTransition game={game} onStart={() => onChange(beginAge(game))} />}
       {tutorial && (

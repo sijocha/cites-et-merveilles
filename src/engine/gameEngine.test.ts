@@ -5,6 +5,7 @@ import { WONDER_BUDGET, WONDERS, getWonder } from '../data/wonders';
 import { AI_STRATEGIES } from '../ai/simpleAI';
 import {
   autoPlace,
+  availableSteps,
   awaitingSacrifice,
   bagTotal,
   beginAge,
@@ -38,20 +39,24 @@ const putCard = (s: GameState, cardId: string) => {
 };
 
 describe('catalogue', () => {
-  it('contient 60 cartes, 20 par Âge', () => {
-    expect(CARDS).toHaveLength(60);
-    for (const age of [1, 2, 3]) expect(CARDS.filter((c) => c.age === age)).toHaveLength(20);
-    expect(new Set(CARDS.map((c) => c.id)).size).toBe(60);
+  it('contient 72 cartes, 24 par Âge', () => {
+    expect(CARDS).toHaveLength(72);
+    for (const age of [1, 2, 3]) expect(CARDS.filter((c) => c.age === age)).toHaveLength(24);
+    expect(new Set(CARDS.map((c) => c.id)).size).toBe(72);
   });
-  it('chaque disposition du marché a 20 places', () => {
-    for (const age of [1, 2, 3] as const) for (const l of LAYOUTS[age]) expect(layoutSize(l)).toBe(20);
+  it('chaque disposition du marché a 24 places', () => {
+    for (const age of [1, 2, 3] as const) for (const l of LAYOUTS[age]) expect(layoutSize(l)).toBe(24);
   });
-  it('chaque merveille respecte le gabarit (6 à 9 étapes, 22 PV, 3 grandes étapes)', () => {
+  it('chaque merveille respecte le gabarit et son plan est cohérent', () => {
     for (const w of WONDERS) {
       expect(w.steps.length).toBeGreaterThanOrEqual(WONDER_BUDGET.minSteps);
       expect(w.steps.length).toBeLessThanOrEqual(WONDER_BUDGET.maxSteps);
       expect(w.steps.reduce((s, x) => s + x.pv, 0)).toBe(WONDER_BUDGET.pv);
-      expect(w.steps.filter((x) => x.major)).toHaveLength(WONDER_BUDGET.majorSteps);
+      const majors = w.steps.filter((x) => x.major).length;
+      expect(majors).toBeGreaterThanOrEqual(WONDER_BUDGET.minMajor);
+      expect(majors).toBeLessThanOrEqual(WONDER_BUDGET.maxMajor);
+      // Les prérequis pointent vers des étapes antérieures, et la dernière étape demande du Marbre.
+      w.steps.forEach((st, i) => st.requires.forEach((r) => expect(r).toBeLessThan(i)));
       expect(w.steps[w.steps.length - 1].recipe.marbre).toBeGreaterThan(0);
     }
   });
@@ -73,7 +78,7 @@ describe('mise en place et prologue', () => {
     expect(s.phase).toBe('prologue');
     s = choosePrologue(s, 1, s.prologue[1].wonders[0], s.prologue[1].origins[0]);
     expect(s.phase).toBe('ageIntro');
-    expect(s.market).toHaveLength(20);
+    expect(s.market).toHaveLength(24);
     expect(() => choosePrologue(s, 0, s.prologue[0].wonders[0], 'marchand')).toThrow();
   });
   it('verse le salaire au début du tour', () => {
@@ -112,31 +117,69 @@ describe('matériaux et chantier', () => {
     expect(validateAction(s, p, { ...sell(s), buy: 'bois' })).toBeNull();
     expect(buyPrice(s, s.players[0], 'bois')).toBe(RULES.buyPrice + 1); // Montagneux
   });
-  it('pose les matériaux en cascade et attend un sacrifice sur une grande étape', () => {
+  it("ne pose que sur une étape ouverte, et une grande étape remplie attend un sacrifice", () => {
+    let s = newGame();
+    const p = s.current;
+    s.players[p].wonderId = 'colosse';
+    s.players[p].sites = getWonder('colosse').steps.map(() => emptyBag());
+    const me = s.players[p];
+    expect(availableSteps(me)).toEqual([0, 1]); // les deux pieds
+    me.stock = { ...emptyBag(), pierre: 6, bois: 1, argile: 1 };
+    expect(validateAction(s, p, { ...sell(s), place: { pierre: 3 }, placeStep: 2 })).toMatch(/ouverte/);
+    s = submitAction(s, p, { ...sell(s), place: autoPlace(me, 1), placeStep: 1 });
+    expect(s.players[p].doneSteps).toEqual([1]);
+    expect(availableSteps(s.players[p])).toEqual([0, 3]); // la jambe droite s'ouvre
+  });
+  it('la grande étape se termine par un sacrifice, ou sans grâce à Architecture', () => {
     let s = newGame();
     const p = s.current;
     const me = s.players[p];
-    const first = getWonder(me.wonderId).steps[0];
-    me.stock = { ...emptyBag(), ...first.recipe };
-    const place = autoPlace(me);
-    expect(bagTotal(place)).toBe(bagTotal(first.recipe));
-    s = submitAction(s, p, { ...sell(s), place });
-    expect(s.players[p].steps).toBe(0);
-    expect(awaitingSacrifice(s.players[p])).toBe(true);
-    // Au tour suivant de ce joueur, le sacrifice achève la Fondation.
+    me.wonderId = 'colosse';
+    me.sites = getWonder('colosse').steps.map(() => emptyBag());
+    me.doneSteps = [0, 1, 2, 3];
+    me.stock = { ...emptyBag(), verre: 2, pierre: 3, bois: 1 };
+    s = submitAction(s, p, { ...sell(s), place: autoPlace(me, 4), placeStep: 4 });
+    expect(awaitingSacrifice(s, s.players[p])).toBe(4);
     while (s.current !== p) s = submitAction(s, s.current, sell(s));
     const slot = firstTakable(s);
     const cardId = s.market.find((x) => x.id === slot)!.cardId;
-    s = submitAction(s, p, { slot, action: 'sacrifice' });
-    expect(s.players[p].steps).toBe(1);
+    s = submitAction(s, p, { slot, action: 'sacrifice', placeStep: 4 });
+    expect(s.players[p].doneSteps).toContain(4);
     expect(s.players[p].sacrificed).toEqual([cardId]);
+
+    const t = newGame();
+    const q = t.current;
+    const pl = t.players[q];
+    pl.wonderId = 'colosse';
+    pl.sites = getWonder('colosse').steps.map(() => emptyBag());
+    pl.doneSteps = [0, 1, 2, 3];
+    pl.permanents.push({ kind: 'noSacrifice' });
+    pl.stock = { ...emptyBag(), verre: 2, pierre: 3, bois: 1 };
+    expect(submitAction(t, q, { ...sell(t), place: autoPlace(pl, 4), placeStep: 4 }).players[q].doneSteps).toContain(4);
   });
   it('refuse des matériaux inutiles et un sacrifice sans grande étape remplie', () => {
     const s = newGame();
     const p = s.current;
     s.players[p].stock.bois = 9;
-    expect(validateAction(s, p, { ...sell(s), place: { bois: 9 } })).toMatch(/servent pas/);
-    expect(validateAction(s, p, { slot: firstTakable(s), action: 'sacrifice' })).toMatch(/sacrifice/);
+    const step = availableSteps(s.players[p])[0];
+    expect(validateAction(s, p, { ...sell(s), place: { bois: 9 }, placeStep: step })).toMatch(/servent pas/);
+    expect(validateAction(s, p, { slot: firstTakable(s), action: 'sacrifice', placeStep: step })).toMatch(/sacrifice/);
+  });
+});
+
+describe('science', () => {
+  it('un symbole en double fait choisir une découverte parmi celles exposées', () => {
+    const s = newGame();
+    const p = s.current;
+    s.players[p].symbols = ['rouage'];
+    s.players[p].coins = 10;
+    const slot = putCard(s, CARDS.find((c) => c.symbol === 'rouage' && c.age === 1)!.id);
+    expect(validateAction(s, p, { slot, action: 'build' })).toMatch(/découverte/);
+    s.discoveryOffer = ['monnaie', ...s.discoveryOffer.filter((d) => d !== 'monnaie')].slice(0, 4);
+    const n = submitAction(s, p, { slot, action: 'build', discovery: 'monnaie' });
+    expect(n.players[p].discoveries).toEqual(['monnaie']);
+    expect(n.discoveryOffer).not.toContain('monnaie');
+    expect(n.discoveryOffer).toHaveLength(4);
   });
 });
 
@@ -148,26 +191,26 @@ describe('agression', () => {
     const slot = putCard(s, CARDS.find((c) => c.name === 'Pillards')!.id);
     s.players[p].coins = 10;
     s.players[o].stock.argile = 3;
-    s.players[o].site.argile = 1;
+    s.players[o].sites[0].argile = 1;
     const n = submitAction(s, p, { slot, action: 'build', raidTarget: 'argile' });
     expect(n.lastReport?.raid).toEqual({ target: 'argile', destroyed: 2 });
-    expect(n.players[o].site.argile).toBe(1);
+    expect(n.players[o].sites[0].argile).toBe(1);
   });
   it('le sabotage coûte de la Force et vide le chantier adverse, une fois par Âge', () => {
     const s = newGame();
     const p = s.current;
     const o = p === 0 ? 1 : 0;
     s.players[p].force = 5;
-    s.players[o].site = { ...emptyBag(), bois: 1, pierre: 2 };
+    s.players[o].sites[0] = { ...emptyBag(), bois: 1, pierre: 2 };
     const n = submitAction(s, p, { ...sell(s), sabotage: true });
     expect(n.players[p].force).toBe(5 - RULES.sabotageForceCost);
-    expect(bagTotal(n.players[o].site)).toBe(0);
+    expect(bagTotal(n.players[o].sites[0])).toBe(0);
   });
   it('la Trêve interdit le sabotage', () => {
     const s = newGame();
     s.eventId = 'treve';
     s.players[s.current].force = 9;
-    s.players[s.current === 0 ? 1 : 0].site.bois = 2;
+    s.players[s.current === 0 ? 1 : 0].sites[0].bois = 2;
     expect(validateAction(s, s.current, { ...sell(s), sabotage: true })).toMatch(/Trêve/);
   });
 });
@@ -188,10 +231,28 @@ describe('réserve', () => {
 });
 
 describe('victoires', () => {
-  it('15 de Force gagne immédiatement', () => {
+  it("la piste militaire fait perdre des pièces à chaque palier d'avance, une seule fois", () => {
     const s = newGame();
     const p = s.current;
-    s.players[p].force = RULES.militaryVictory - 1;
+    const o = p === 0 ? 1 : 0;
+    s.players[p].force = 3;
+    s.players[o].coins = 20;
+    s.players[p].coins = 10;
+    const slot = putCard(s, CARDS.find((c) => c.name === 'Palissade')!.id);
+    const n = submitAction(s, p, { slot, action: 'build' });
+    expect(n.players[o].coins).toBe(20 - RULES.militaryLoot[0].coins + (n.current === o ? n.incomeThisTurn.coins : 0));
+    expect(n.players[p].militaryLoot).toEqual([0]);
+  });
+  it("10 de Force d'avance gagnent immédiatement, pas 10 de Force tout court", () => {
+    const s = newGame();
+    const p = s.current;
+    const o = p === 0 ? 1 : 0;
+    s.players[o].force = 5;
+    s.players[p].force = RULES.militaryVictory;
+    s.players[p].coins = 10;
+    const slot0 = putCard(s, CARDS.find((c) => c.name === 'Palissade')!.id);
+    expect(submitAction(s, p, { slot: slot0, action: 'build' }).result).toBeNull();
+    s.players[p].force = RULES.militaryVictory + 4;
     const slot = putCard(s, CARDS.find((c) => c.name === 'Palissade')!.id);
     s.players[p].coins = 10;
     const n = submitAction(s, p, { slot, action: 'build' });
@@ -208,7 +269,7 @@ describe('victoires', () => {
   it('compte la merveille et le bonus de la première achevée', () => {
     const s = newGame();
     const me = s.players[0];
-    me.steps = getWonder(me.wonderId).steps.length;
+    me.doneSteps = getWonder(me.wonderId).steps.map((_, i) => i);
     me.firstWonder = true;
     expect(computeScore(me).wonder).toBe(WONDER_BUDGET.pv);
     expect(computeScore(me).first).toBe(RULES.firstWonderPv);

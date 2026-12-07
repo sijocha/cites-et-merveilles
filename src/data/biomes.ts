@@ -33,9 +33,9 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
   littoral: {
     id: 'littoral',
     name: 'Littoral',
-    description: 'Vendre une carte rapporte 2 pièces de plus. Acheter du Verre coûte 1 pièce de plus.',
+    description: 'Vendre une carte rapporte 1 pièce de plus. Acheter du Verre coûte 1 pièce de plus.',
     effects: [
-      { kind: 'sellBonus', amount: 2 },
+      { kind: 'sellBonus', amount: 1 },
       { kind: 'buyMalus', resource: 'verre', amount: 1 },
     ],
   },
