@@ -1,8 +1,10 @@
-// Marché commun : 3 colonnes, seule la carte du bas est accessible.
-// Dans chaque colonne, les cartes alternent face visible / face cachée ; une carte cachée se retourne quand elle devient accessible.
+// Marché de l'Âge : 20 cartes en rangées qui se chevauchent.
+// Une carte est prenable quand plus aucune carte de la rangée de devant ne la recouvre.
+// Les rangées alternent face visible / face cachée ; une carte cachée se retourne quand elle se libère.
+import { useEffect, useRef, useState } from 'react';
 import { getCard } from '../data/cards';
-import { canAfford, cardCost } from '../engine/gameEngine';
-import { COIN, costLabel, describeCard, FAMILY_CLASS, FAMILY_LABEL } from '../ui/labels';
+import { canAfford, cardCost, isTakable } from '../engine/gameEngine';
+import { COIN, cardGlyph, FAMILY_CLASS } from '../ui/labels';
 import type { GameState, PlayerState } from '../types/game';
 
 interface Props {
@@ -10,66 +12,59 @@ interface Props {
   me: PlayerState;
   myTurn: boolean;
   selected: number | null;
-  onSelect: (column: number) => void;
+  onSelect: (slot: number) => void;
 }
+
+const CARD_W = 50; // px
+const CARD_H = 68;
+const ROW_STEP = 30; // décalage vertical entre deux rangées
 
 export function Market({ game, me, myTurn, selected, onSelect }: Props) {
+  const maxX = Math.max(...game.market.map((s) => s.x));
+  const rows = Math.max(...game.market.map((s) => s.row)) + 1;
+  const width = ((maxX + 2) * CARD_W) / 2;
+  const height = (rows - 1) * ROW_STEP + CARD_H;
+  // Le marché garde ses proportions et se réduit pour tenir dans la largeur de l'écran.
+  const wrap = useRef<HTMLDivElement>(null);
+  const [avail, setAvail] = useState(width);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setAvail(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const scale = Math.min(1.25, avail / width);
   return (
-    <div className="market">
-      {game.market.map((column, ci) => (
-        <div key={ci} className="column">
-          {/* Cartes du haut (non accessibles), de la plus lointaine à la plus proche */}
-          <div className="stack">
-            {column
-              .slice(1)
-              .reverse()
-              .map((slot, i) =>
-                slot.faceUp ? (
-                  <div key={i} className={`mini ${FAMILY_CLASS[getCard(slot.cardId).family]}`} title={describeCard(slot.cardId)}>
-                    {getCard(slot.cardId).name}
-                  </div>
-                ) : (
-                  <div key={i} className="mini back">?</div>
-                ),
-              )}
-          </div>
-          {column[0] ? (
-            <AccessibleCard
-              cardId={column[0].cardId}
-              me={me}
-              game={game}
-              disabled={!myTurn}
-              selected={selected === ci}
-              onClick={() => onSelect(ci)}
-            />
-          ) : (
-            <div className="card empty">Colonne vide</div>
-          )}
-        </div>
-      ))}
+    <div className="market-wrap" ref={wrap} style={{ height: height * scale }}>
+      <div className="market" style={{ width, height, transform: `scale(${scale})` }}>
+        {game.market.map((slot) => {
+          if (slot.taken) return null;
+          const style = { left: (slot.x * CARD_W) / 2, top: slot.row * ROW_STEP, zIndex: slot.row + 1 };
+          const takable = isTakable(game.market, slot);
+          const card = getCard(slot.cardId);
+          if (!slot.faceUp) {
+            return <div key={slot.id} className="mcard back" style={style} aria-label="Carte cachée" />;
+          }
+          const affordable = canAfford(game, me, card);
+          return (
+            <button
+              key={slot.id}
+              className={`mcard ${FAMILY_CLASS[card.family]} ${takable ? 'takable' : 'covered'} ${selected === slot.id ? 'selected' : ''}`}
+              style={style}
+              disabled={!takable || !myTurn}
+              onClick={() => onSelect(slot.id)}
+              aria-label={card.name}
+            >
+              <span className="mc-glyph">{cardGlyph(card.id)}</span>
+              <span className="mc-name">{card.name}</span>
+              <span className={`mc-cost ${affordable ? 'ok' : 'ko'}`}>
+                {cardCost(game, me, card)}{COIN}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
-  );
-}
-
-function AccessibleCard({ cardId, me, game, disabled, selected, onClick }: {
-  cardId: string;
-  me: PlayerState;
-  game: GameState;
-  disabled: boolean;
-  selected: boolean;
-  onClick: () => void;
-}) {
-  const card = getCard(cardId);
-  const cost = cardCost(game, me, card);
-  const affordable = canAfford(game, me, card);
-  return (
-    <button className={`card ${FAMILY_CLASS[card.family]} ${selected ? 'selected' : ''}`} disabled={disabled} onClick={onClick}>
-      <span className="family">{FAMILY_LABEL[card.family]}</span>
-      <strong>{card.name}</strong>
-      <span className="effect">{describeCard(cardId)}</span>
-      <span className={`cost ${affordable ? 'ok' : 'ko'}`}>
-        {cost.coins} {COIN} {costLabel(cost.resources)}
-      </span>
-    </button>
   );
 }

@@ -2,11 +2,12 @@
 import { useState } from 'react';
 
 const STEPS = [
-  { title: 'Ton but', text: 'Trois chemins mènent à la victoire : achever la merveille du biome avant ton rival, réunir les 5 symboles scientifiques, ou atteindre 15 de Force. Sinon, on compte les points à la fin.' },
-  { title: 'Le marché', text: 'Au centre, 3 colonnes de cartes. Seule la carte du bas de chaque colonne est accessible. Les cartes au-dessus sont parfois visibles, parfois cachées : prendre une carte en révèle une autre… pour toi ou pour ton rival.' },
-  { title: 'Ton tour', text: 'Tu reçois 3 pièces et la production de tes bâtiments. Choisis une carte puis : construis-la, recycle-la contre des pièces ou un Bloc, ou garde-la en réserve secrète.' },
-  { title: 'La merveille', text: "Verse tes ressources dans ta merveille : c'est irréversible, mais elles sont à l'abri du pillage. Les Blocs 🧱 sont rares : ce sont eux qui fixent le rythme." },
-  { title: "L'armée", text: "À la fin de chaque Âge, l'armée la plus forte attaque l'autre cité : elle gagne des points et pille des ressources. Tu peux aussi sacrifier de la Force pour saboter la merveille adverse." },
+  { title: 'Ton but', text: 'Bâtis ta merveille, étape par étape, avant ton rival. Deux autres chemins mènent à la victoire immédiate : réunir les 5 symboles scientifiques, ou atteindre 15 de Force. Sinon, on compte les points à la fin de l’Âge III.' },
+  { title: 'Ton tour', text: 'Le souverain te verse 3 pièces, tes bâtiments produisent leurs matériaux. Tu peux acheter 1 matériau, puis tu prends une carte libre du marché : construis-la, vends-la, ou mets-la en réserve.' },
+  { title: 'Le marché', text: 'Les cartes se chevauchent. Seules celles que rien ne recouvre sont prenables (bordure dorée). Une carte cachée se retourne quand elle se libère : prendre une carte en offre parfois une meilleure à ton rival.' },
+  { title: 'Le chantier', text: 'Chaque étape de ta merveille a sa recette. Pose tes matériaux sur le chantier : ils y sont à l’abri des raids. Les grandes étapes ✦ demandent en plus le sacrifice d’une carte du marché.' },
+  { title: 'Les matériaux', text: 'Bois, Argile et Pierre dès l’Âge I. Le Verre arrive à l’Âge II, le Marbre à l’Âge III : aucune merveille ne s’achève avant la fin.' },
+  { title: 'La convoitise', text: 'Les raids détruisent des matériaux dans le stock adverse. À la fin de chaque Âge, l’armée la plus forte pille la cité rivale. Avec 4 de Force, tu peux saboter son chantier.' },
 ];
 
 export function Tutorial({ onDone }: { onDone: () => void }) {

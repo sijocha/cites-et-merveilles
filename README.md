@@ -2,7 +2,7 @@
 
 Jeu de stratégie mobile en tour par tour (portrait), duel de 20 à 25 minutes : draft de cartes, cités à biomes et merveilles modulaires.
 
-Règles de référence : **Règles v0.3** (document du projet). Toutes les valeurs sont provisoires et se règlent par simulation.
+Règles de référence : **Règles v0.4** (document du projet). Toutes les valeurs sont provisoires et se règlent par simulation.
 
 ## Démarrer
 

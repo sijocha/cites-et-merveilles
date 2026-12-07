@@ -20,8 +20,8 @@ export const EVENTS: EventDef[] = [
     id: 'grands_travaux',
     name: 'Grands travaux',
     story: 'Les bâtisseurs réclament chaque pierre disponible.',
-    description: 'Recycler une carte contre des Blocs donne 2 Blocs au lieu de 1.',
-    effects: [{ kind: 'recycleBlocBonus', amount: 1 }],
+    description: 'Acheter un matériau coûte 1 pièce de moins.',
+    effects: [{ kind: 'buyDiscount', amount: 1 }],
   },
   {
     id: 'tambours',
@@ -44,22 +44,22 @@ export const EVENTS: EventDef[] = [
     id: 'peste',
     name: 'Épidémie',
     story: "La maladie vide les entrepôts et ralentit les chantiers.",
-    description: 'Plafond de la réserve courante −3.',
-    effects: [{ kind: 'reserveCap', amount: -3 }],
+    description: 'Plafond du stock de matériaux −3.',
+    effects: [{ kind: 'stockCap', amount: -3 }],
   },
   {
     id: 'treve',
     name: 'Trêve sacrée',
     story: 'Les prêtres imposent la paix entre les empires.',
-    description: "Pas de sabotage ni d'Assaut pendant cet Âge.",
+    description: "Ni sabotage, ni raid, ni Assaut pendant cet Âge.",
     effects: [{ kind: 'noAggression' }],
   },
   {
     id: 'marches',
     name: 'Foires marchandes',
     story: 'Les caravanes achètent tout ce qui se vend.',
-    description: 'Recycler une carte contre des pièces rapporte +2 pièces.',
-    effects: [{ kind: 'recycleBonus', amount: 2 }],
+    description: 'Vendre une carte rapporte 2 pièces de plus.',
+    effects: [{ kind: 'sellBonus', amount: 2 }],
   },
 ];
 

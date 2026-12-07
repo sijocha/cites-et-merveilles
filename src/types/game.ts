@@ -1,6 +1,7 @@
-// Types du jeu Cités & Merveilles (règles v0.2)
+// Types du jeu Cités & Merveilles (règles v0.4)
 
-export const RESOURCES = ['bois', 'metal', 'pierre', 'bloc'] as const;
+/** 5 matériaux : 3 courants dès l'Âge I, le Verre à l'Âge II, le Marbre à l'Âge III. */
+export const RESOURCES = ['bois', 'argile', 'pierre', 'verre', 'marbre'] as const;
 export type Resource = (typeof RESOURCES)[number];
 export type ResourceBag = Record<Resource, number>;
 
@@ -12,24 +13,24 @@ export type Age = 1 | 2 | 3;
 export type PlayerIndex = 0 | 1;
 
 /**
- * Bibliothèque d'effets : toute carte, merveille ou biome est décrit avec ces briques.
- * Ajouter une merveille qui n'utilise que ces briques ne demande aucun code.
+ * Bibliothèque d'effets : cartes, biomes, origines et événements sont décrits avec ces briques.
+ * Une nouvelle carte ou merveille qui n'utilise que ces briques ne demande aucun code.
  */
 export type Effect =
   // Immédiats (appliqués une fois)
   | { kind: 'coins'; amount: number }
   | { kind: 'force'; amount: number }
   | { kind: 'resources'; bag: Partial<ResourceBag> }
-  // Permanents (conservés dans player.permanents)
-  | { kind: 'income'; coins?: number; bag?: Partial<ResourceBag> }
-  | { kind: 'reserveCap'; amount: number }
-  | { kind: 'recycleBonus'; amount: number }
+  /** Détruit des matériaux d'un type choisi dans le stock adverse. */
+  | { kind: 'raid'; amount: number }
+  // Permanents
+  | { kind: 'income'; coins?: number; bag?: Partial<ResourceBag>; fromAge?: Age }
+  | { kind: 'stockCap'; amount: number }
+  | { kind: 'sellBonus'; amount: number }
   | { kind: 'familyDiscount'; family: Family; amount: number }
-  | { kind: 'conversion'; ratio: number }
-  | { kind: 'blocIfBlocInfrastructure'; amount: number }
-  | { kind: 'blocEveryTurns'; turns: number }
+  | { kind: 'buyDiscount'; amount: number }
+  | { kind: 'buyMalus'; resource: Resource; amount: number }
   // Modificateurs d'Âge (événements)
-  | { kind: 'recycleBlocBonus'; amount: number }
   | { kind: 'assaultPvMultiplier'; factor: number }
   | { kind: 'noAggression' };
 
@@ -37,7 +38,7 @@ export type Effect =
 export type Scoring =
   | { kind: 'flat'; pv: number }
   | { kind: 'perFamily'; family: Family; pv: number }
-  | { kind: 'perWonderSegment'; pv: number }
+  | { kind: 'perWonderStep'; pv: number }
   | { kind: 'perAssaultWon'; pv: number }
   | { kind: 'coinsRate'; coinsPerPv: number };
 
@@ -54,26 +55,34 @@ export interface CardDef {
   art?: string;
 }
 
-export interface WonderSegmentDef {
-  /** Total cumulé de ressources scellées nécessaire. */
-  total: number;
-  /** Minimum cumulé de Blocs scellés. */
-  blocs: number;
+export interface WonderStepDef {
+  name: string;
+  /** Matériaux à poser sur le chantier. */
+  recipe: Partial<ResourceBag>;
   pv: number;
+  /** Grande étape : il faut sacrifier une carte pour l'achever. */
+  major?: boolean;
 }
 
 export interface WonderDef {
   id: string;
   name: string;
-  biome: BiomeId;
-  segments: WonderSegmentDef[];
+  description: string;
+  steps: WonderStepDef[];
 }
 
 export interface BiomeDef {
   id: BiomeId;
   name: string;
   description: string;
-  /** Bonus partagés par les deux empires. */
+  effects: Effect[];
+}
+
+export interface OriginDef {
+  id: string;
+  name: string;
+  story: string;
+  description: string;
   effects: Effect[];
 }
 
@@ -82,55 +91,71 @@ export interface EventDef {
   name: string;
   story: string;
   description: string;
-  /** Effets actifs pendant tout l'Âge, pour les deux joueurs. */
   effects: Effect[];
 }
 
-/** Une carte du marché : index 0 de la colonne = carte accessible. */
+/** Une carte posée sur le marché. Elle est prenable si aucune carte de la rangée suivante ne la recouvre. */
 export interface MarketSlot {
+  id: number;
+  row: number;
+  /** Position horizontale en demi-largeurs de carte. */
+  x: number;
   cardId: string;
   faceUp: boolean;
+  taken: boolean;
 }
 
 export interface PlayerState {
   name: string;
   isAI: boolean;
+  biome: BiomeId;
+  wonderId: string;
+  originId: string;
   coins: number;
-  reserve: ResourceBag;
-  gauge: { total: number; bloc: number };
-  segments: number;
+  stock: ResourceBag;
+  /** Étapes achevées. */
+  steps: number;
+  /** Matériaux déjà posés sur l'étape en cours. */
+  site: ResourceBag;
   force: number;
   symbols: ScienceSymbol[];
   built: string[];
+  /** Cartes sacrifiées sous la merveille. */
+  sacrificed: string[];
   reserved: string | null;
   reservedThisAge: boolean;
   sabotagedThisAge: boolean;
   turnsPlayed: number;
-  uniqueWonder: boolean;
+  wonderDone: boolean;
+  firstWonder: boolean;
   permanents: Effect[];
   assaultsWon: number;
   assaultPv: number;
 }
 
-export type CardAction = 'build' | 'recycleCoins' | 'recycleBloc' | 'reserve' | 'playReserved';
+export type CardAction = 'build' | 'sell' | 'reserve' | 'playReserved' | 'sacrifice';
 
 export interface TurnAction {
-  /** Colonne du marché dont on prend la carte accessible. */
-  column: number;
+  /** Emplacement du marché dont on prend la carte. */
+  slot: number;
   action: CardAction;
-  /** Sacrifier de la Force pour endommager la merveille adverse (une fois par Âge). */
+  /** Vendre la carte en réserve (2 pièces), en plus de l'action. */
+  sellReserved?: boolean;
+  /** Acheter 1 matériau (une fois par tour), avant la carte. */
+  buy?: Resource;
+  /** Matériaux posés sur le chantier, avant la carte (le sacrifice achève l'étape remplie). */
+  place?: Partial<ResourceBag>;
+  /** Type de matériau visé par une carte Raid. */
+  raidTarget?: Resource;
+  /** Sacrifier de la Force pour détruire le chantier en cours de l'adversaire. */
   sabotage?: boolean;
-  /** Conversion optionnelle (une par tour) : ressources données contre 1 Bloc. */
-  convert?: Partial<ResourceBag>;
-  /** Ressources scellées dans la jauge après l'action. */
-  seal?: Partial<ResourceBag>;
 }
 
 export type VictoryKind = 'military' | 'science' | 'points';
 
 export interface ScoreBreakdown {
   wonder: number;
-  unique: number;
+  first: number;
   prestige: number;
   military: number;
   science: number;
@@ -150,32 +175,45 @@ export interface LogEntry {
   text: string;
 }
 
+export interface TurnReport {
+  player: PlayerIndex;
+  cardId: string;
+  action: CardAction;
+  playedReservedId?: string;
+  soldReserved: boolean;
+  bought?: Resource;
+  income: { coins: number; resources: Partial<ResourceBag> };
+  placed: number;
+  newSteps: number;
+  raid?: { target: Resource; destroyed: number };
+  sabotage: boolean;
+}
+
+export interface PrologueChoice {
+  wonders: [string, string];
+  origins: [string, string];
+  chosen: boolean;
+}
+
 export interface GameState {
   seed: number;
   rng: number;
-  biome: BiomeId;
-  wonderId: string;
+  phase: 'prologue' | 'ageIntro' | 'play' | 'finished';
+  prologue: [PrologueChoice, PrologueChoice];
   age: Age;
-  /** Événement de l'Âge en cours. */
+  layoutName: string;
   eventId: string;
   usedEvents: string[];
-  /** Ordre serpent des joueurs pour l'Âge (A B B A…). */
   order: PlayerIndex[];
   pick: number;
   current: PlayerIndex;
   turn: number;
-  market: MarketSlot[][];
-  removed: string[];
+  market: MarketSlot[];
   discard: string[];
   players: [PlayerState, PlayerState];
-  /** Tours de grâce restants (comptés en tours individuels). */
   graceTurnsLeft: number | null;
-  /** Vrai entre deux Âges, jusqu'à ce que le joueur valide l'écran de passage. */
-  awaitingAge: boolean;
-  /** Production reçue par le joueur courant au début de son tour. */
   incomeThisTurn: TurnReport['income'];
   lastReport: TurnReport | null;
-  finished: boolean;
   result: GameResult | null;
   log: LogEntry[];
 }
@@ -183,18 +221,5 @@ export interface GameState {
 export interface PlayerSetup {
   name: string;
   isAI?: boolean;
-}
-
-/** Ce qui s'est passé pendant un tour, pour l'affichage. */
-export interface TurnReport {
-  player: PlayerIndex;
-  cardId: string;
-  wasHidden: boolean;
-  action: CardAction;
-  playedReservedId?: string;
-  income: { coins: number; resources: Partial<ResourceBag> };
-  sealed: number;
-  converted: boolean;
-  sabotage: boolean;
-  newSegments: number;
+  biome?: BiomeId;
 }

@@ -1,24 +1,25 @@
-// Constantes des règles v0.3 : à régler par simulation, jamais en dur ailleurs.
+// Constantes des règles v0.4 : à régler par simulation, jamais en dur ailleurs.
+import type { Age, Resource } from '../types/game';
+
 export const RULES = {
   startingCoins: 0,
-  baseIncome: 3,
-  reserveCap: 10,
-  recycleCoins: 2,
-  recycleBloc: 1,
-  /** Cartes retirées face cachée à chaque Âge (20 − 4 = 16 cartes au marché). */
-  removedPerAge: 4,
-  /** Hauteur des 3 colonnes du marché. Dans une colonne, les cartes alternent face visible / face cachée. */
-  marketColumns: [6, 5, 5],
+  /** Salaire versé par le souverain à l'architecte, chaque tour. */
+  salary: 3,
+  stockCap: 12,
+  sellCoins: 2,
+  sellReservedCoins: 2,
+  buyPrice: 2,
+  /** Âge à partir duquel chaque matériau existe (production et achat). */
+  unlockAge: { bois: 1, argile: 1, pierre: 1, verre: 2, marbre: 3 } as Record<Resource, Age>,
   militaryVictory: 15,
   scienceVictory: 5,
   assaultPv: [2, 4, 6],
   assaultPillage: [1, 2, 3],
-  /** Sabotage : Force sacrifiée et dégâts infligés à la jauge adverse. */
   sabotageForceCost: 4,
-  sabotageDamage: { total: 6, bloc: 3 },
-  /** Tours de grâce par joueur après l'achèvement d'une merveille. */
+  /** Matériaux détruits au maximum sur le chantier adverse par un sabotage. */
+  sabotageDamage: 3,
   graceTurnsPerPlayer: 2,
-  uniqueWonderPv: 5,
+  firstWonderPv: 3,
   coinsPerPv: 3,
   pvPerSymbol: 2,
   duplicateSymbolCoins: 2,

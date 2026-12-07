@@ -1,35 +1,42 @@
-// Le biome est tiré au hasard et partagé : ses bonus s'appliquent aux deux empires.
+// Chaque empire reçoit un biome tiré au hasard : un bonus et un malus.
 import type { BiomeDef, BiomeId } from '../types/game';
 
 export const BIOMES: Record<BiomeId, BiomeDef> = {
   montagneux: {
     id: 'montagneux',
     name: 'Montagneux',
-    description: 'Les carrières abondent : chaque empire reçoit +1 Bloc par tour dès sa première Infrastructure de Bloc.',
-    effects: [{ kind: 'blocIfBlocInfrastructure', amount: 1 }],
+    description: '+1 Pierre par tour. Acheter du Bois coûte 1 pièce de plus.',
+    effects: [
+      { kind: 'income', bag: { pierre: 1 } },
+      { kind: 'buyMalus', resource: 'bois', amount: 1 },
+    ],
   },
   fluvial: {
     id: 'fluvial',
     name: 'Fluvial',
-    description: 'Le fleuve porte le commerce : chaque empire peut convertir 3 ressources en 1 Bloc, une fois par tour.',
-    effects: [{ kind: 'conversion', ratio: 3 }],
+    description: "+1 Argile par tour. Acheter de la Pierre coûte 1 pièce de plus.",
+    effects: [
+      { kind: 'income', bag: { argile: 1 } },
+      { kind: 'buyMalus', resource: 'pierre', amount: 1 },
+    ],
   },
   desertique: {
     id: 'desertique',
     name: 'Désertique',
-    description: 'Les étoiles guident les savants : cartes Scientifiques −1 pièce, et 1 Bloc tous les 3 tours.',
+    description: "+1 Verre par tour dès l'Âge II, cartes Scientifiques −1 pièce. Acheter de l'Argile coûte 1 pièce de plus.",
     effects: [
+      { kind: 'income', bag: { verre: 1 }, fromAge: 2 },
       { kind: 'familyDiscount', family: 'SCIENTIFIC', amount: 1 },
-      { kind: 'blocEveryTurns', turns: 3 },
+      { kind: 'buyMalus', resource: 'argile', amount: 1 },
     ],
   },
   littoral: {
     id: 'littoral',
     name: 'Littoral',
-    description: 'Les ports enrichissent les cités : +1 pièce par tour et recyclage +1 pièce.',
+    description: 'Vendre une carte rapporte 2 pièces de plus. Acheter du Verre coûte 1 pièce de plus.',
     effects: [
-      { kind: 'income', coins: 1 },
-      { kind: 'recycleBonus', amount: 1 },
+      { kind: 'sellBonus', amount: 2 },
+      { kind: 'buyMalus', resource: 'verre', amount: 1 },
     ],
   },
 };

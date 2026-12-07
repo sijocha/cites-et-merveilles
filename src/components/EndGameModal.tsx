@@ -1,8 +1,9 @@
 import type { GameState } from '../types/game';
+import { RULES } from '../engine/rules';
 
 const ROWS = [
-  ['wonder', 'Segments de merveille'],
-  ['unique', 'Merveille unique'],
+  ['wonder', 'Étapes de merveille'],
+  ['first', 'Première merveille'],
   ['prestige', 'Prestige'],
   ['military', 'Assauts'],
   ['science', 'Science'],
@@ -12,7 +13,11 @@ const ROWS = [
 
 export function EndGameModal({ game, onRestart }: { game: GameState; onRestart: () => void }) {
   const result = game.result!;
-  const kind = { military: 'Suprématie militaire : 15 de Force', science: 'Découverte scientifique : 5 symboles', points: 'Décompte aux points' }[result.kind];
+  const kind = {
+    military: `Suprématie militaire : ${RULES.militaryVictory} de Force`,
+    science: `Découverte scientifique : ${RULES.scienceVictory} symboles`,
+    points: 'Décompte aux points',
+  }[result.kind];
   return (
     <div className="modal">
       <div className="modal-box">
@@ -20,7 +25,7 @@ export function EndGameModal({ game, onRestart }: { game: GameState; onRestart: 
         <p>{kind}</p>
         <table>
           <thead>
-            <tr><th></th><th>Toi</th><th>IA</th></tr>
+            <tr><th></th><th>{game.players[0].name}</th><th>{game.players[1].name}</th></tr>
           </thead>
           <tbody>
             {ROWS.map(([k, label]) => (
