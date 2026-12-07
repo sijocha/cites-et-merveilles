@@ -1,6 +1,6 @@
 # Contexte pour les agents IA
 
-- Règles de référence : Règles v0.2. Ne jamais coder une valeur de règle en dur : elle va dans `src/engine/rules.ts` ou dans `src/data/`.
+- Règles de référence : Règles v0.3. Ne jamais coder une valeur de règle en dur : elle va dans `src/engine/rules.ts` ou dans `src/data/`.
 - Le moteur (`src/engine/`) doit rester pur, déterministe (RNG à graine dans l'état, jamais `Math.random`) et sans dépendance au DOM.
 - Toute nouvelle carte ou merveille utilise les briques `Effect` / `Scoring` existantes ; un nouvel effet demande un test.
 - Avant de proposer un changement d'équilibrage : `npm run simulate -- 2000` avant/après.

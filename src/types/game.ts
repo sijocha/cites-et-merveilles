@@ -27,7 +27,11 @@ export type Effect =
   | { kind: 'familyDiscount'; family: Family; amount: number }
   | { kind: 'conversion'; ratio: number }
   | { kind: 'blocIfBlocInfrastructure'; amount: number }
-  | { kind: 'blocEveryTurns'; turns: number };
+  | { kind: 'blocEveryTurns'; turns: number }
+  // Modificateurs d'Âge (événements)
+  | { kind: 'recycleBlocBonus'; amount: number }
+  | { kind: 'assaultPvMultiplier'; factor: number }
+  | { kind: 'noAggression' };
 
 /** Briques de score de fin de partie (cartes Prestige). */
 export type Scoring =
@@ -56,7 +60,6 @@ export interface WonderSegmentDef {
   /** Minimum cumulé de Blocs scellés. */
   blocs: number;
   pv: number;
-  effects: Effect[];
 }
 
 export interface WonderDef {
@@ -70,14 +73,28 @@ export interface BiomeDef {
   id: BiomeId;
   name: string;
   description: string;
+  /** Bonus partagés par les deux empires. */
   effects: Effect[];
+}
+
+export interface EventDef {
+  id: string;
+  name: string;
+  story: string;
+  description: string;
+  /** Effets actifs pendant tout l'Âge, pour les deux joueurs. */
+  effects: Effect[];
+}
+
+/** Une carte du marché : index 0 de la colonne = carte accessible. */
+export interface MarketSlot {
+  cardId: string;
+  faceUp: boolean;
 }
 
 export interface PlayerState {
   name: string;
   isAI: boolean;
-  biome: BiomeId;
-  wonderId: string;
   coins: number;
   reserve: ResourceBag;
   gauge: { total: number; bloc: number };
@@ -87,6 +104,9 @@ export interface PlayerState {
   built: string[];
   reserved: string | null;
   reservedThisAge: boolean;
+  sabotagedThisAge: boolean;
+  turnsPlayed: number;
+  uniqueWonder: boolean;
   permanents: Effect[];
   assaultsWon: number;
   assaultPv: number;
@@ -95,8 +115,11 @@ export interface PlayerState {
 export type CardAction = 'build' | 'recycleCoins' | 'recycleBloc' | 'reserve' | 'playReserved';
 
 export interface TurnAction {
-  cardId: string;
+  /** Colonne du marché dont on prend la carte accessible. */
+  column: number;
   action: CardAction;
+  /** Sacrifier de la Force pour endommager la merveille adverse (une fois par Âge). */
+  sabotage?: boolean;
   /** Conversion optionnelle (une par tour) : ressources données contre 1 Bloc. */
   convert?: Partial<ResourceBag>;
   /** Ressources scellées dans la jauge après l'action. */
@@ -107,6 +130,7 @@ export type VictoryKind = 'military' | 'science' | 'points';
 
 export interface ScoreBreakdown {
   wonder: number;
+  unique: number;
   prestige: number;
   military: number;
   science: number;
@@ -129,15 +153,28 @@ export interface LogEntry {
 export interface GameState {
   seed: number;
   rng: number;
+  biome: BiomeId;
+  wonderId: string;
   age: Age;
-  turnInAge: number;
+  /** Événement de l'Âge en cours. */
+  eventId: string;
+  usedEvents: string[];
+  /** Ordre serpent des joueurs pour l'Âge (A B B A…). */
+  order: PlayerIndex[];
+  pick: number;
+  current: PlayerIndex;
   turn: number;
-  hands: [string[], string[]];
+  market: MarketSlot[][];
   removed: string[];
   discard: string[];
   players: [PlayerState, PlayerState];
-  pending: [TurnAction | null, TurnAction | null];
+  /** Tours de grâce restants (comptés en tours individuels). */
   graceTurnsLeft: number | null;
+  /** Vrai entre deux Âges, jusqu'à ce que le joueur valide l'écran de passage. */
+  awaitingAge: boolean;
+  /** Production reçue par le joueur courant au début de son tour. */
+  incomeThisTurn: TurnReport['income'];
+  lastReport: TurnReport | null;
   finished: boolean;
   result: GameResult | null;
   log: LogEntry[];
@@ -145,6 +182,19 @@ export interface GameState {
 
 export interface PlayerSetup {
   name: string;
-  biome: BiomeId;
   isAI?: boolean;
+}
+
+/** Ce qui s'est passé pendant un tour, pour l'affichage. */
+export interface TurnReport {
+  player: PlayerIndex;
+  cardId: string;
+  wasHidden: boolean;
+  action: CardAction;
+  playedReservedId?: string;
+  income: { coins: number; resources: Partial<ResourceBag> };
+  sealed: number;
+  converted: boolean;
+  sabotage: boolean;
+  newSegments: number;
 }

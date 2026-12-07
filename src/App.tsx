@@ -1,188 +1,160 @@
-// Interface provisoire (DOM) pour jouer contre l'IA : la scène PixiJS viendra à l'étape 6.
-import { useState } from 'react';
-import { chooseAction, type AIStrategy } from './ai/simpleAI';
+// Interface mobile portrait (DOM). La scène PixiJS remplacera la zone des merveilles à l'étape suivante.
+import { useEffect, useState } from 'react';
+import { AI_STRATEGIES, chooseAction, type AIStrategy } from './ai/simpleAI';
 import { getCard } from './data/cards';
 import { BIOMES, BIOME_IDS } from './data/biomes';
-import { getWonder, wondersForBiome } from './data/wonders';
-import { canAfford, cardCost, computeScore, createGame, distinctSymbols, submitAction, validateAction } from './engine/gameEngine';
-import { RULES } from './engine/rules';
-import { RESOURCES, SCIENCE_SYMBOLS, type BiomeId, type CardAction, type GameState, type PlayerState, type ResourceBag } from './types/game';
+import { getEvent } from './data/events';
+import { beginAge, createGame, submitAction } from './engine/gameEngine';
+import { ActionSheet } from './components/ActionSheet';
+import { AgeTransition } from './components/AgeTransition';
+import { EndGameModal } from './components/EndGameModal';
+import { Market } from './components/Market';
+import { MilitaryTrack, ScienceGrid } from './components/TelemetrySidebars';
+import { Tutorial } from './components/Tutorial';
+import { WonderTrack } from './components/WonderTrack';
+import { actionLabel, COIN, fmtBag, RES_ICON, ROMAN } from './ui/labels';
+import { RESOURCES, type BiomeId, type GameState, type TurnAction, type TurnReport } from './types/game';
 
-const RES_LABEL: Record<string, string> = { bois: 'Bois', metal: 'Métal', pierre: 'Pierre', bloc: 'Bloc' };
-const FAMILY_CLASS: Record<string, string> = { INFRASTRUCTURE: 'infra', MILITARY: 'mil', SCIENTIFIC: 'sci', PRESTIGE: 'pre' };
-const SYMBOL_ICON: Record<string, string> = { rouage: '⚙', astrolabe: '✶', alambic: '⚗', parchemin: '✎', balance: '⚖' };
-
-const fmtBag = (bag: Partial<ResourceBag>) =>
-  RESOURCES.filter((r) => (bag[r] ?? 0) > 0).map((r) => `${bag[r]} ${RES_LABEL[r]}`).join(', ');
+const TUTORIAL_KEY = 'cm-tutorial-done';
 
 export default function App() {
   const [game, setGame] = useState<GameState | null>(null);
-  const [aiStrategy] = useState<AIStrategy>(() => (['wonder', 'military', 'science', 'balanced'] as const)[Math.floor(Math.random() * 4)]);
+  const [strategy, setStrategy] = useState<AIStrategy>('balanced');
 
-  if (!game) return <BiomeSelector onStart={(biome) => {
-    const aiBiome = BIOME_IDS.filter((b) => b !== biome)[Math.floor(Math.random() * 3)];
-    setGame(createGame([{ name: 'Toi', biome }, { name: 'IA', biome: aiBiome, isAI: true }], Date.now() >>> 0));
-  }} />;
+  const start = (biome: BiomeId | 'random') => {
+    setStrategy(AI_STRATEGIES[Math.floor(Math.random() * AI_STRATEGIES.length)]);
+    const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+    setGame(createGame([{ name: 'Toi' }, { name: 'IA', isAI: true }], seed, biome === 'random' ? {} : { biome }));
+  };
 
-  return <GameScreen game={game} aiStrategy={aiStrategy} onChange={setGame} onRestart={() => setGame(null)} />;
+  if (!game) return <Home onStart={start} />;
+  return <GameScreen game={game} strategy={strategy} onChange={setGame} onQuit={() => setGame(null)} />;
 }
 
-function BiomeSelector({ onStart }: { onStart: (b: BiomeId) => void }) {
+function Home({ onStart }: { onStart: (b: BiomeId | 'random') => void }) {
+  const [biome, setBiome] = useState<BiomeId | 'random'>('random');
   return (
-    <main className="app selector">
+    <main className="app home">
       <h1>Cités &amp; Merveilles</h1>
-      <p>Choisis ton biome</p>
-      {BIOME_IDS.map((id) => (
-        <button key={id} className="biome" onClick={() => onStart(id)}>
-          <strong>{BIOMES[id].name}</strong>
-          <span>{BIOMES[id].description}</span>
-          <em>{wondersForBiome(id)[0]?.name}</em>
-        </button>
-      ))}
+      <p className="pitch">Deux empires, un biome, une seule merveille possible. Bâtis-la la première, domine par la science, ou écrase ton rival.</p>
+      <div className="biome-pick">
+        <span>Biome de la partie</span>
+        <button className={biome === 'random' ? 'on' : ''} onClick={() => setBiome('random')}>🎲 Au hasard</button>
+        {BIOME_IDS.map((id) => (
+          <button key={id} className={biome === id ? 'on' : ''} onClick={() => setBiome(id)} title={BIOMES[id].description}>
+            {BIOMES[id].name}
+          </button>
+        ))}
+      </div>
+      <button className="primary big" onClick={() => onStart(biome)}>Nouvelle partie contre l'IA</button>
+      <button className="link" onClick={() => localStorage.removeItem(TUTORIAL_KEY)}>Revoir le tutoriel à la prochaine partie</button>
     </main>
   );
 }
 
-function WonderView({ player, label }: { player: PlayerState; label: string }) {
-  const wonder = getWonder(player.wonderId);
-  return (
-    <div className="wonder">
-      <div className="wonder-title">{label} · {wonder.name}</div>
-      <div className="segments">
-        {wonder.segments.map((seg, i) => {
-          const state = i < player.segments ? 'built' : i === player.segments ? 'progress' : 'empty';
-          return (
-            <div key={i} className={`segment ${state}`} title={`${seg.total} ressources dont ${seg.blocs} Blocs · ${seg.pv} PV`}>
-              {seg.pv} PV
-            </div>
-          );
-        })}
-      </div>
-      <div className="gauge">Jauge {player.gauge.total}/40 · Blocs {player.gauge.bloc}/21</div>
-    </div>
-  );
+function reportText(r: TurnReport, name: string): string {
+  const card = r.action === 'reserve' && name !== 'Toi' ? 'une carte' : `« ${getCard(r.cardId).name} »`;
+  const parts = [`${name} : ${card} ${actionLabel(r.action)}`];
+  if (r.playedReservedId) parts.push(`« ${getCard(r.playedReservedId).name} » construite depuis la réserve`);
+  if (r.sealed) parts.push(`${r.sealed} ressource(s) versée(s) dans la merveille`);
+  if (r.newSegments) parts.push(`🏛️ ${r.newSegments} segment(s) achevé(s) !`);
+  if (r.sabotage) parts.push('💥 sabotage de la merveille adverse');
+  return parts.join(' · ');
 }
 
-function GameScreen({ game, aiStrategy, onChange, onRestart }: { game: GameState; aiStrategy: AIStrategy; onChange: (g: GameState) => void; onRestart: () => void }) {
-  const [sealAll, setSealAll] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; strategy: AIStrategy; onChange: (g: GameState) => void; onQuit: () => void }) {
+  const [selected, setSelected] = useState<number | null>(null);
+  const [journal, setJournal] = useState<string[]>([]);
+  const [tutorial, setTutorial] = useState(() => !localStorage.getItem(TUTORIAL_KEY));
   const me = game.players[0];
   const ai = game.players[1];
+  const myTurn = !game.finished && !game.awaitingAge && game.current === 0;
 
-  const play = (cardId: string, action: CardAction) => {
-    const seal = sealAll ? { ...me.reserve } : undefined;
-    const attempt = { cardId, action, seal };
-    // Sceller « tout » se fait après le paiement : on garde ce qu'il faut pour la carte jouée.
-    if (seal && (action === 'build' || action === 'playReserved')) {
-      const card = getCard(action === 'playReserved' && me.reserved ? me.reserved : cardId);
-      for (const r of RESOURCES) seal[r] = Math.max(0, seal[r] - (card.resourceCost[r] ?? 0));
-    }
-    if (seal && action === 'recycleBloc') seal.bloc += RULES.recycleBloc;
-    const err = validateAction(game, 0, attempt);
-    if (err) return setError(err);
-    setError(null);
-    let next = submitAction(game, 0, attempt);
-    next = submitAction(next, 1, chooseAction(next, 1, aiStrategy));
+  const record = (g: GameState) => {
+    const r = g.lastReport;
+    if (r) setJournal((j) => [reportText(r, g.players[r.player].name), ...j].slice(0, 6));
+  };
+
+  // L'IA joue après un court délai pour qu'on voie ce qu'elle fait.
+  useEffect(() => {
+    if (game.finished || game.awaitingAge || game.current !== 1 || tutorial) return;
+    const t = setTimeout(() => {
+      const next = submitAction(game, 1, chooseAction(game, 1, strategy));
+      record(next);
+      onChange(next);
+    }, 900);
+    return () => clearTimeout(t);
+  }, [game, strategy, tutorial]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const play = (action: TurnAction) => {
+    const next = submitAction(game, 0, action);
+    setSelected(null);
+    record(next);
     onChange(next);
   };
+
+  const income = myTurn ? game.incomeThisTurn : null;
+  const myPicksLeft = game.order.slice(game.pick).filter((p) => p === 0).length;
 
   return (
     <main className="app game">
       <header className="top">
-        <div className="turn">Âge {game.age} · Tour {game.turnInAge}/8{game.graceTurnsLeft !== null ? ` · Grâce ${game.graceTurnsLeft}` : ''}</div>
-        <WonderView player={ai} label="IA" />
-        <WonderView player={me} label="Toi" />
+        <div className="topbar">
+          <button className="link" onClick={onQuit}>✕ Quitter</button>
+          <span>Âge {ROMAN[game.age]} · {getEvent(game.eventId).name}</span>
+          <span>{myPicksLeft} tour(s) dans l'Âge</span>
+        </div>
+        <WonderTrack wonderId={game.wonderId} player={ai} label="Empire rival (IA)" rivalUnique={me.uniqueWonder} highlight={game.current === 1} />
+        <WonderTrack wonderId={game.wonderId} player={me} label="Ton empire" rivalUnique={ai.uniqueWonder} highlight={game.current === 0} />
+        {game.graceTurnsLeft !== null && <div className="grace">⏳ Merveille achevée : encore {game.graceTurnsLeft} tour(s) avant le décompte</div>}
       </header>
 
-      <aside className="side left" aria-label="Piste militaire">
-        {Array.from({ length: 16 }, (_, i) => 15 - i).map((n) => (
-          <div key={n} className="track-step">
-            {me.force === n && <span className="pawn me">●</span>}
-            {ai.force === n && <span className="pawn ai">●</span>}
-            <small>{n}</small>
-          </div>
-        ))}
-      </aside>
+      <MilitaryTrack me={me} ai={ai} />
 
-      <aside className="side right" aria-label="Symboles scientifiques">
-        {SCIENCE_SYMBOLS.map((s) => (
-          <div key={s} className={`symbol ${me.symbols.includes(s) ? 'lit' : ''} ${ai.symbols.includes(s) ? 'ai' : ''}`}>{SYMBOL_ICON[s]}</div>
-        ))}
-        <small>{distinctSymbols(me)}/5</small>
-      </aside>
+      <section className="mid">
+        <div className={`turn-banner ${myTurn ? 'me' : 'ai'}`}>
+          {game.finished ? 'Partie terminée' : myTurn ? 'À toi : touche une carte du bas d’une colonne' : "L'IA réfléchit…"}
+        </div>
+        {income && (income.coins > 0 || Object.keys(income.resources).length > 0) && (
+          <div className="income">Production de ton tour : +{income.coins} {COIN} {fmtBag(income.resources)}</div>
+        )}
+        <Market game={game} me={me} myTurn={myTurn} selected={selected} onSelect={setSelected} />
+        <ul className="journal">
+          {journal.map((line, i) => (
+            <li key={i} className={i === 0 ? 'latest' : ''}>{line}</li>
+          ))}
+        </ul>
+      </section>
+
+      <ScienceGrid me={me} ai={ai} />
 
       <section className="dock">
         <div className="wallet">
-          <span>🪙 {me.coins}</span>
-          {RESOURCES.map((r) => <span key={r}>{RES_LABEL[r]} {me.reserve[r]}</span>)}
-          <label><input type="checkbox" checked={sealAll} onChange={(e) => setSealAll(e.target.checked)} /> Sceller le reste</label>
+          <span className="coins">{me.coins} {COIN}</span>
+          {RESOURCES.map((r) => (
+            <span key={r}>{RES_ICON[r]} {me.reserve[r]}</span>
+          ))}
+          <span>⚔️ {me.force}</span>
         </div>
-        {me.reserved && <div className="reserved">Réserve secrète : {getCard(me.reserved).name}</div>}
-        {error && <div className="error">{error}</div>}
-        <div className="hand">
-          {game.hands[0].map((id) => {
-            const card = getCard(id);
-            const cost = cardCost(me, card);
-            return (
-              <div key={id} className={`card ${FAMILY_CLASS[card.family]}`}>
-                <strong>{card.name}</strong>
-                <small>{cost.coins} 🪙{fmtBag(cost.resources) ? ` + ${fmtBag(cost.resources)}` : ''}</small>
-                <small>{describe(card.id)}</small>
-                <div className="actions">
-                  <button disabled={!canAfford(me, card)} onClick={() => play(id, 'build')}>Construire</button>
-                  <button onClick={() => play(id, 'recycleCoins')}>+🪙</button>
-                  <button onClick={() => play(id, 'recycleBloc')}>+Bloc</button>
-                  <button onClick={() => play(id, 'reserve')}>Réserver</button>
-                  {me.reserved && <button onClick={() => play(id, 'playReserved')}>Jouer réserve</button>}
-                </div>
-              </div>
-            );
-          })}
+        <div className="wallet rival">
+          IA : {ai.coins} {COIN} · ⚔️ {ai.force} · réserve {ai.reserved ? '1 carte cachée' : 'vide'}
         </div>
+        {me.reserved && <div className="reserved">🂠 Ta réserve secrète : {getCard(me.reserved).name}</div>}
       </section>
 
-      {game.finished && game.result && (
-        <div className="modal">
-          <div className="modal-box">
-            <h2>{game.result.winner === 0 ? 'Victoire !' : 'Défaite'}</h2>
-            <p>{{ military: 'Suprématie militaire', science: 'Découverte scientifique', points: 'Décompte aux points' }[game.result.kind]}</p>
-            <table>
-              <thead><tr><th></th><th>Toi</th><th>IA</th></tr></thead>
-              <tbody>
-                {(['wonder', 'prestige', 'military', 'science', 'coins', 'total'] as const).map((k) => (
-                  <tr key={k}><td>{{ wonder: 'Merveille', prestige: 'Prestige', military: 'Assauts', science: 'Science', coins: 'Pièces', total: 'Total' }[k]}</td>
-                    <td>{computeScore(me)[k]}</td><td>{computeScore(ai)[k]}</td></tr>
-                ))}
-              </tbody>
-            </table>
-            <button onClick={onRestart}>Rejouer</button>
-          </div>
-        </div>
+      {selected !== null && myTurn && game.market[selected]?.[0] && (
+        <ActionSheet key={`${game.turn}-${selected}`} game={game} p={0} column={selected} onPlay={play} onClose={() => setSelected(null)} />
       )}
+      {game.awaitingAge && !game.finished && !tutorial && <AgeTransition game={game} onStart={() => onChange(beginAge(game))} />}
+      {tutorial && (
+        <Tutorial
+          onDone={() => {
+            localStorage.setItem(TUTORIAL_KEY, '1');
+            setTutorial(false);
+          }}
+        />
+      )}
+      {game.finished && game.result && <EndGameModal game={game} onRestart={onQuit} />}
     </main>
   );
-}
-
-function describe(id: string): string {
-  const card = getCard(id);
-  if (card.symbol) return `Symbole ${card.symbol}`;
-  const parts = card.effects.map((e) => {
-    switch (e.kind) {
-      case 'force': return `+${e.amount} Force`;
-      case 'income': return `+${[e.coins ? `${e.coins} 🪙` : '', e.bag ? fmtBag(e.bag) : ''].filter(Boolean).join(', ')}/tour`;
-      case 'conversion': return `Conversion ${e.ratio}→1 Bloc`;
-      case 'reserveCap': return `Réserve +${e.amount}`;
-      default: return '';
-    }
-  });
-  const scoring = (card.scoring ?? []).map((s) => {
-    switch (s.kind) {
-      case 'flat': return `${s.pv} PV`;
-      case 'perFamily': return `${s.pv} PV/carte ${s.family.toLowerCase()}`;
-      case 'perWonderSegment': return `${s.pv} PV/segment`;
-      case 'perAssaultWon': return `${s.pv} PV/assaut`;
-      case 'coinsRate': return `1 PV/${s.coinsPerPv} 🪙`;
-    }
-  });
-  return [...parts, ...scoring].filter(Boolean).join(' · ');
 }

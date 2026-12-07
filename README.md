@@ -2,7 +2,7 @@
 
 Jeu de stratégie mobile en tour par tour (portrait), duel de 20 à 25 minutes : draft de cartes, cités à biomes et merveilles modulaires.
 
-Règles de référence : **Règles v0.2** (document du projet). Toutes les valeurs sont provisoires et se règlent par simulation.
+Règles de référence : **Règles v0.3** (document du projet). Toutes les valeurs sont provisoires et se règlent par simulation.
 
 ## Démarrer
 
@@ -19,18 +19,18 @@ npm run build      # vérification TypeScript + build de production
 | Dossier | Rôle |
 | --- | --- |
 | `src/types/game.ts` | Types du jeu, bibliothèque d'effets (`Effect`) et de score (`Scoring`) |
-| `src/data/` | Catalogue : 60 cartes, 4 biomes, 4 merveilles (gabarit commun 40 ressources / 21 Blocs / 20 PV) |
+| `src/data/` | Catalogue : 60 cartes, 4 biomes partagés, 4 merveilles (gabarit 40 ressources / 21 Blocs / 20 PV), 8 événements d’Âge |
 | `src/engine/rules.ts` | Constantes des règles (revenu, plafond, seuils, Assauts…) |
 | `src/engine/gameEngine.ts` | Moteur pur et déterministe (graine) : `createGame`, `submitAction`, `legalActions`, `computeScore` |
 | `src/ai/simpleAI.ts` | IA à heuristiques (4 stratégies), adversaire solo et joueur de simulation |
 | `scripts/simulate.ts` | Simulateur d'équilibrage |
-| `src/App.tsx` | Interface provisoire en DOM pour jouer contre l'IA |
+| `src/App.tsx`, `src/components/` | Interface mobile : marché central, merveilles, pistes latérales, passage d’Âge, tutoriel |
 
 Le moteur n'a aucune dépendance au navigateur : le même code servira dans une Edge Function Supabase pour le multijoueur.
 
 ## Ajouter une merveille
 
-Ajouter une entrée dans `src/data/wonders.ts` en n'utilisant que les effets de `Effect`. Le test « gabarit commun » vérifie le budget, puis `npm run simulate` vérifie l'équilibre (cible : 45 à 55 % de victoires par biome).
+Ajouter une entrée dans `src/data/wonders.ts` en n'utilisant que les effets de `Effect`. Le test « gabarit commun » vérifie le budget, puis `npm run simulate` vérifie l'équilibre (cible : merveille achevée vers le tour 16–20, victoires militaires et scientifiques entre 10 et 25 %).
 
 ## Déploiement
 

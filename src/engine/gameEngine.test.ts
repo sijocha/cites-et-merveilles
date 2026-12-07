@@ -1,24 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { CARDS, getCard } from '../data/cards';
+import { CARDS } from '../data/cards';
+import { EVENTS } from '../data/events';
 import { WONDER_BUDGET, WONDERS } from '../data/wonders';
-import { BIOME_IDS } from '../data/biomes';
 import { AI_STRATEGIES } from '../ai/simpleAI';
-import { bagTotal, computeScore, createGame, legalActions, submitAction, validateAction } from './gameEngine';
+import { accessibleCard, bagTotal, beginAge, computeScore, createGame, submitAction, validateAction } from './gameEngine';
 import { playAIGame } from './simulation';
 import { RULES } from './rules';
-import type { GameState, PlayerIndex, TurnAction } from '../types/game';
+import type { BiomeId, GameState, TurnAction } from '../types/game';
 
-const newGame = (seed = 1) =>
-  createGame(
-    [
-      { name: 'A', biome: 'montagneux' },
-      { name: 'B', biome: 'littoral' },
-    ],
-    seed,
-  );
+/** Partie prête à jouer, avec un événement neutre pour les tests. */
+const newGame = (seed = 1, biome: BiomeId = 'montagneux'): GameState => {
+  const s = beginAge(createGame([{ name: 'A' }, { name: 'B' }], seed, { biome }));
+  s.eventId = 'renaissance';
+  return s;
+};
 
-const recycle = (s: GameState, p: PlayerIndex): TurnAction => ({ cardId: s.hands[p][0], action: 'recycleCoins' });
-const playBoth = (s: GameState, a: TurnAction, b: TurnAction) => submitAction(submitAction(s, 0, a), 1, b);
+const recycle = (column = 0): TurnAction => ({ column, action: 'recycleCoins' });
+const firstColumn = (s: GameState) => s.market.findIndex((c) => c.length > 0);
+const pass = (s: GameState) => submitAction(s, s.current, recycle(firstColumn(s)));
+const putCard = (s: GameState, cardId: string) => {
+  s.market[0][0] = { cardId, faceUp: true };
+};
 
 describe('catalogue', () => {
   it('contient 60 cartes : 24 / 14 / 12 / 10, 20 par Âge', () => {
@@ -44,158 +46,218 @@ describe('catalogue', () => {
       expect(last.total).toBe(WONDER_BUDGET.total);
       expect(last.blocs).toBe(WONDER_BUDGET.blocs);
       expect(w.segments.reduce((s, x) => s + x.pv, 0)).toBe(WONDER_BUDGET.pv);
-      for (let i = 1; i < w.segments.length; i++) expect(w.segments[i].total).toBeGreaterThan(w.segments[i - 1].total);
     }
+  });
+
+  it('le marché utilise toutes les cartes non retirées', () => {
+    expect(RULES.marketColumns.reduce((a, b) => a + b, 0)).toBe(20 - RULES.removedPerAge);
+  });
+
+  it('a assez d’événements pour 3 Âges', () => {
+    expect(EVENTS.length).toBeGreaterThanOrEqual(3);
   });
 });
 
-describe('mise en place et production', () => {
-  it('distribue 2 mains de 8 et retire 4 cartes', () => {
-    const s = newGame();
-    expect(s.hands[0]).toHaveLength(RULES.handSize);
-    expect(s.hands[1]).toHaveLength(RULES.handSize);
-    expect(s.removed).toHaveLength(RULES.removedPerAge);
+describe('mise en place', () => {
+  it('tire un biome commun et attend la validation du passage de l’Âge I', () => {
+    const s = createGame([{ name: 'A' }, { name: 'B' }], 3);
+    expect(s.awaitingAge).toBe(true);
+    expect(s.wonderId).not.toBe('');
+    expect(validateAction(s, s.current, recycle())).toMatch(/passage/);
   });
 
-  it('verse le revenu du premier tour et les bonus de biome', () => {
+  it('dispose 3 colonnes alternant face visible / face cachée', () => {
     const s = newGame();
-    expect(s.players[0].coins).toBe(RULES.startingCoins + RULES.baseIncome);
-    expect(s.players[0].reserve.metal).toBe(1);
-    expect(s.players[1].coins).toBe(RULES.startingCoins + RULES.baseIncome + 1);
+    expect(s.market.map((c) => c.length)).toEqual([...RULES.marketColumns]);
+    for (const col of s.market) col.forEach((slot, i) => expect(slot.faceUp).toBe(i % 2 === 0));
+  });
+
+  it('suit l’ordre serpent A B B A', () => {
+    const s = newGame();
+    const [a, b] = [s.order[0], s.order[1]];
+    expect(a).not.toBe(b);
+    expect(s.order.slice(0, 8)).toEqual([a, b, b, a, a, b, b, a]);
+  });
+
+  it('démarre à 0 pièce : seul le premier joueur a reçu son revenu', () => {
+    const s = newGame();
+    expect(s.players[s.current].coins).toBe(RULES.baseIncome);
+    expect(s.players[s.current === 0 ? 1 : 0].coins).toBe(0);
   });
 
   it('est déterministe pour une même graine', () => {
-    expect(newGame(42).hands).toEqual(newGame(42).hands);
-    expect(newGame(42).hands).not.toEqual(newGame(43).hands);
-  });
-
-  it("scelle automatiquement l'excédent au-delà du plafond", () => {
-    let s = newGame();
-    s.players[0].reserve = { bois: 6, metal: 5, pierre: 0, bloc: 0 };
-    s = playBoth(s, recycle(s, 0), recycle(s, 1));
-    expect(bagTotal(s.players[0].reserve)).toBe(RULES.reserveCap);
-    expect(s.players[0].gauge.total).toBe(2);
+    expect(newGame(42).market).toEqual(newGame(42).market);
+    expect(newGame(42).market).not.toEqual(newGame(43).market);
   });
 });
 
-describe('actions', () => {
-  it('refuse une carte absente de la main', () => {
+describe('tour de jeu', () => {
+  it('refuse de jouer hors de son tour', () => {
     const s = newGame();
-    expect(validateAction(s, 0, { cardId: s.hands[1][0], action: 'recycleCoins' })).not.toBeNull();
+    expect(validateAction(s, s.current === 0 ? 1 : 0, recycle())).toMatch(/pas ton tour/);
+  });
+
+  it('retourne la carte cachée qui devient accessible', () => {
+    const s = newGame();
+    expect(s.market[0][1].faceUp).toBe(false);
+    const next = submitAction(s, s.current, recycle(0));
+    expect(next.market[0][0].faceUp).toBe(true);
+    expect(next.market[0]).toHaveLength(RULES.marketColumns[0] - 1);
   });
 
   it('refuse une construction trop chère', () => {
     const s = newGame();
-    s.players[0].coins = 0;
-    expect(validateAction(s, 0, { cardId: s.hands[0][0], action: 'build' })).toMatch(/Pas assez/);
+    s.players[s.current].coins = 0;
+    expect(validateAction(s, s.current, { column: 0, action: 'build' })).toMatch(/Pas assez/);
   });
 
-  it("paie la carte, l'ajoute à la cité et échange les mains", () => {
+  it('paie la carte et l’ajoute à la cité', () => {
     const s = newGame();
-    s.players[0].coins = 20;
-    const cardId = s.hands[0][0];
-    const otherHand = s.hands[1].slice(1);
-    const next = playBoth(s, { cardId, action: 'build' }, recycle(s, 1));
-    expect(next.players[0].built).toContain(cardId);
-    expect(next.hands[0]).toEqual(otherHand);
-    expect(next.turn).toBe(2);
+    const p = s.current;
+    s.players[p].coins = 20;
+    s.players[p].reserve = { bois: 2, metal: 2, pierre: 2, bloc: 0 };
+    const cardId = accessibleCard(s, 0)!;
+    const next = submitAction(s, p, { column: 0, action: 'build' });
+    expect(next.players[p].built).toContain(cardId);
+    expect(next.lastReport?.cardId).toBe(cardId);
   });
 
   it('recycle contre 1 Bloc', () => {
     const s = newGame();
-    const next = playBoth(s, { cardId: s.hands[0][0], action: 'recycleBloc' }, recycle(s, 1));
-    expect(next.players[0].reserve.bloc).toBe(1);
+    const p = s.current;
+    const next = submitAction(s, p, { column: 0, action: 'recycleBloc' });
+    expect(next.players[p].reserve.bloc).toBe(1);
   });
 
   it('limite la réserve secrète à une carte par Âge', () => {
     let s = newGame();
-    s = playBoth(s, { cardId: s.hands[0][0], action: 'reserve' }, recycle(s, 1));
-    expect(s.players[0].reserved).not.toBeNull();
-    expect(validateAction(s, 0, { cardId: s.hands[0][0], action: 'reserve' })).toMatch(/occupée|Une seule/);
+    const p = s.current;
+    s = submitAction(s, p, { column: 0, action: 'reserve' });
+    expect(s.players[p].reserved).not.toBeNull();
+    while (s.current !== p) s = pass(s);
+    expect(validateAction(s, p, { column: firstColumn(s), action: 'reserve' })).toMatch(/occupée|Une seule/);
   });
 
-  it('scelle des ressources de façon irréversible', () => {
-    const s = newGame();
-    const next = playBoth(s, { ...recycle(s, 0), seal: { metal: 1 } }, recycle(s, 1));
-    expect(next.players[0].gauge.total).toBe(1);
-    expect(validateAction(s, 0, { ...recycle(s, 0), seal: { bloc: 3 } })).toMatch(/sceller/);
+  it("scelle automatiquement l'excédent au-delà du plafond", () => {
+    let s = newGame();
+    const p = s.current === 0 ? 1 : 0;
+    s.players[p].reserve = { bois: 6, metal: 5, pierre: 0, bloc: 0 };
+    s = pass(s);
+    expect(s.current).toBe(p);
+    expect(bagTotal(s.players[p].reserve)).toBe(RULES.reserveCap);
+    expect(s.players[p].gauge.total).toBe(1);
   });
 
-  it('valide un segment de merveille et applique son bonus', () => {
+  it('valide un segment de merveille quand la jauge atteint son seuil', () => {
     const s = newGame();
-    s.players[0].reserve = { bois: 0, metal: 5, pierre: 0, bloc: 6 };
-    const next = playBoth(s, { ...recycle(s, 0), seal: { metal: 5, bloc: 6 } }, recycle(s, 1));
-    expect(next.players[0].segments).toBe(1);
-    expect(next.players[0].force).toBe(2); // Colosse : +2 Force
+    const p = s.current;
+    s.players[p].reserve = { bois: 0, metal: 5, pierre: 0, bloc: 6 };
+    const next = submitAction(s, p, { ...recycle(), seal: { metal: 5, bloc: 6 } });
+    expect(next.players[p].segments).toBe(1);
+    expect(next.lastReport?.newSegments).toBe(1);
+  });
+});
+
+describe('sabotage', () => {
+  it('sacrifie de la Force pour endommager la merveille adverse', () => {
+    const s = newGame();
+    const p = s.current;
+    const o = p === 0 ? 1 : 0;
+    s.players[p].force = 6;
+    s.players[o].gauge = { total: 12, bloc: 6 };
+    s.players[o].segments = 1;
+    const next = submitAction(s, p, { ...recycle(), sabotage: true });
+    expect(next.players[p].force).toBe(6 - RULES.sabotageForceCost);
+    expect(next.players[o].gauge.total).toBe(12 - RULES.sabotageDamage.total);
+    expect(next.players[o].segments).toBe(0);
+  });
+
+  it('exige assez de Force', () => {
+    const s = newGame();
+    s.players[s.current === 0 ? 1 : 0].gauge = { total: 5, bloc: 2 };
+    expect(validateAction(s, s.current, { ...recycle(), sabotage: true })).toMatch(/Force/);
+  });
+
+  it('est interdit pendant la Trêve sacrée', () => {
+    const s = newGame();
+    s.eventId = 'treve';
+    s.players[s.current].force = 10;
+    s.players[s.current === 0 ? 1 : 0].gauge = { total: 5, bloc: 2 };
+    expect(validateAction(s, s.current, { ...recycle(), sabotage: true })).toMatch(/Trêve/);
   });
 });
 
 describe('fin de partie', () => {
   it('donne la victoire militaire immédiate à 15 de Force', () => {
     const s = newGame();
-    s.players[1].force = 14;
-    const mil = CARDS.find((c) => c.family === 'MILITARY' && c.age === 1)!;
-    s.hands[1][0] = mil.id;
-    s.players[1].coins = 10;
-    const next = playBoth(s, recycle(s, 0), { cardId: mil.id, action: 'build' });
-    expect(next.finished).toBe(true);
-    expect(next.result).toMatchObject({ winner: 1, kind: 'military' });
+    const p = s.current;
+    putCard(s, CARDS.find((c) => c.family === 'MILITARY' && c.age === 1)!.id);
+    s.players[p].force = 14;
+    s.players[p].coins = 10;
+    const next = submitAction(s, p, { column: 0, action: 'build' });
+    expect(next.result).toMatchObject({ winner: p, kind: 'military' });
   });
 
   it('donne la victoire scientifique à 5 symboles distincts', () => {
     const s = newGame();
-    s.players[0].symbols = ['rouage', 'astrolabe', 'alambic', 'balance'];
-    const parch = getCard('sci_04');
-    s.hands[0][0] = parch.id;
-    s.players[0].coins = 10;
-    const next = playBoth(s, { cardId: parch.id, action: 'build' }, recycle(s, 1));
-    expect(next.result).toMatchObject({ winner: 0, kind: 'science' });
+    const p = s.current;
+    s.players[p].symbols = ['rouage', 'astrolabe', 'alambic', 'balance'];
+    putCard(s, 'sci_04');
+    s.players[p].coins = 10;
+    const next = submitAction(s, p, { column: 0, action: 'build' });
+    expect(next.result).toMatchObject({ winner: p, kind: 'science' });
   });
 
-  it('accorde 2 tours de grâce après une merveille', () => {
+  it('rend la merveille unique et accorde 2 tours de grâce à chacun', () => {
     let s = newGame();
-    s.players[0].gauge = { total: 39, bloc: 21 };
-    s.players[0].reserve.bois = 1;
-    s = playBoth(s, { ...recycle(s, 0), seal: { bois: 1 } }, recycle(s, 1));
-    expect(s.graceTurnsLeft).toBe(2);
-    s = playBoth(s, recycle(s, 0), recycle(s, 1));
+    const p = s.current;
+    const o = p === 0 ? 1 : 0;
+    s.players[p].gauge = { total: 39, bloc: 21 };
+    s.players[p].reserve.bois = 1;
+    s.players[o].gauge = { total: 40, bloc: 21 };
+    s.players[o].segments = 2;
+    s = submitAction(s, p, { ...recycle(), seal: { bois: 1 } });
+    expect(s.players[p].uniqueWonder).toBe(true);
+    expect(s.graceTurnsLeft).toBe(RULES.graceTurnsPerPlayer * 2);
+    for (let i = 0; i < RULES.graceTurnsPerPlayer * 2 - 1; i++) s = pass(s);
+    expect(s.players[o].uniqueWonder).toBe(false);
     expect(s.finished).toBe(false);
-    s = playBoth(s, recycle(s, 0), recycle(s, 1));
+    s = pass(s);
     expect(s.finished).toBe(true);
-    expect(s.result?.kind).toBe('points');
+    expect(s.result?.scores[p].unique).toBe(RULES.uniqueWonderPv);
   });
 
-  it("résout l'Assaut en fin d'Âge", () => {
+  it("résout l'Assaut en fin d'Âge et attend le passage à l'Âge II", () => {
     let s = newGame();
     s.players[0].force = 3;
-    for (let i = 0; i < RULES.handSize; i++) s = playBoth(s, recycle(s, 0), recycle(s, 1));
+    while (s.age === 1) s = pass(s);
+    expect(s.awaitingAge).toBe(true);
     expect(s.age).toBe(2);
     expect(s.players[0].assaultPv).toBe(RULES.assaultPv[0]);
-    expect(computeScore(s.players[0]).military).toBe(RULES.assaultPv[0]);
+    expect(computeScore(s, s.players[0]).military).toBe(RULES.assaultPv[0]);
   });
 });
 
 describe('cohérence sur parties complètes IA contre IA', () => {
   it('termine chaque partie sans état invalide', () => {
+    const biomes: BiomeId[] = ['montagneux', 'fluvial', 'desertique', 'littoral'];
     for (let seed = 1; seed <= 60; seed++) {
-      const biomes = [BIOME_IDS[seed % 4], BIOME_IDS[(seed + 1) % 4]] as const;
-      const strategies = [AI_STRATEGIES[seed % 4], AI_STRATEGIES[(seed + 2) % 4]] as const;
-      const s = playAIGame({ biomes: [...biomes], strategies: [...strategies], seed });
+      const s = playAIGame({ biome: biomes[seed % 4], strategies: [AI_STRATEGIES[seed % 4], AI_STRATEGIES[(seed + 2) % 4]], seed });
       expect(s.finished).toBe(true);
-      expect(s.turn).toBeLessThanOrEqual(24);
+      expect(s.players.every((p) => p.turnsPlayed <= 24)).toBe(true);
+      expect(s.players.filter((p) => p.uniqueWonder).length).toBeLessThanOrEqual(1);
       for (const p of s.players) {
         expect(p.coins).toBeGreaterThanOrEqual(0);
+        expect(p.force).toBeGreaterThanOrEqual(0);
         for (const v of Object.values(p.reserve)) expect(v).toBeGreaterThanOrEqual(0);
         expect(p.gauge.bloc).toBeLessThanOrEqual(p.gauge.total);
       }
-      expect(legalActions(s, 0).length).toBeGreaterThanOrEqual(0);
     }
   });
 
   it('rejoue exactement une partie à partir de sa graine', () => {
-    const game = { biomes: ['fluvial', 'desertique'] as const, strategies: ['wonder', 'science'] as const, seed: 7 };
-    const a = playAIGame({ biomes: [...game.biomes], strategies: [...game.strategies], seed: 7 });
-    const b = playAIGame({ biomes: [...game.biomes], strategies: [...game.strategies], seed: 7 });
+    const a = playAIGame({ strategies: ['wonder', 'science'], seed: 7 });
+    const b = playAIGame({ strategies: ['wonder', 'science'], seed: 7 });
     expect(a.result).toEqual(b.result);
     expect(a.log).toEqual(b.log);
   });
