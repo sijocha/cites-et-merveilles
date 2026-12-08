@@ -240,9 +240,9 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 .game {
   max-width: none; height: 100dvh; min-height: 0; overflow: hidden;
   display: grid; gap: 4px 6px;
-  grid-template-columns: minmax(240px, 1.3fr) minmax(270px, 1fr) 84px;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  grid-template-areas: 'top top top' 'track track track' 'mine mid rival' 'dock dock dock';
+  grid-template-columns: 50px minmax(220px, 1.25fr) minmax(250px, 1fr) 84px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'top top top top' 'mil mine mid side' 'dock dock dock dock';
   /* Coins d'écran très arrondis : rien ne colle aux bords, même sans encoche (marge latérale de 28 px au moins). */
   padding: max(6px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
 }
@@ -268,24 +268,18 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
   padding: 3px 18px; clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%); white-space: nowrap;
 }
 
-/* Piste militaire horizontale */
-.tracks { grid-area: track; display: flex; align-items: center; gap: 8px; min-width: 0; }
-.mtrack { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
-.strack { flex: none; display: flex; align-items: center; gap: 2px; padding: 1px 4px; background: var(--panel); border: 1px solid #c9a96e55; border-radius: 2px; }
-.strack.rival { flex-direction: row-reverse; }
-.strack .symbol { position: relative; width: 20px; height: 20px; font-size: 0.62rem; }
-.strack .dup { position: absolute; right: -4px; bottom: -5px; font-size: 0.5rem; color: var(--gold); }
-.strack .sci-count { font-size: 0.68rem; margin: 0 2px; }
+/* Piste militaire verticale, à gauche */
+.mtrack { grid-area: mil; min-height: 0; display: flex; flex-direction: column; align-items: flex-start; padding-left: 6px !important; gap: 2px; padding: 2px 0; }
 .mtrack-end { font-size: 0.75rem; }
-.mtrack-cells { flex: 1; display: grid; grid-template-columns: repeat(21, minmax(0, 1fr)); height: 14px; border: 1px solid #c9a96e66; background: var(--panel); }
-.mcell { position: relative; border-right: 1px solid #c9a96e22; display: grid; place-items: center; }
+.mtrack-cells { flex: 1; min-height: 0; width: 14px; display: grid; grid-template-rows: repeat(21, minmax(0, 1fr)); border: 1px solid #c9a96e66; background: var(--panel); }
+.mcell { position: relative; border-bottom: 1px solid #c9a96e22; display: grid; place-items: center; }
 .mcell.center { background: var(--gold); }
 .mcell.goal { background: #9c4a3099; }
 .mcell.loot-cell { background: #c9a96e33; }
-.loot { position: absolute; bottom: 100%; font-size: 0.55rem; white-space: nowrap; color: var(--gold); }
+.loot { position: absolute; left: 100%; margin-left: 2px; font-size: 0.5rem; white-space: nowrap; color: var(--gold); line-height: 1; }
 .loot.taken { opacity: 0.35; text-decoration: line-through; }
-.pawn { position: absolute; font-size: 0.8rem; z-index: 2; filter: drop-shadow(0 0 3px #000); }
-.force-detail { font-size: 0.7rem; opacity: 0.75; white-space: nowrap; }
+.pawn { position: absolute; font-size: 0.75rem; z-index: 2; filter: drop-shadow(0 0 3px #000); }
+.force-detail { font-size: 0.65rem; opacity: 0.8; white-space: nowrap; }
 
 /* Les deux cités */
 .city { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 4px; padding: 4px 6px; background: var(--panel); border: 1px dashed #c9a96e55; border-radius: 2px; overflow: hidden; }
@@ -385,11 +379,12 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 .modal-box { padding: 14px 18px; gap: 6px; }
 
 /* Cité rivale en vignette, tout à droite : silhouette de sa merveille et étape atteinte ; un toucher l'ouvre en grand */
-.rival-mini { grid-area: rival; align-self: start; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 5px; background: var(--panel); border: 1px solid #c9a96e55; border-radius: 3px 12px 3px 3px; cursor: pointer; overflow: hidden; }
+.side-right { grid-area: side; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+.rival-mini { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 5px; background: var(--panel); border: 1px solid #c9a96e55; border-radius: 3px 12px 3px 3px; cursor: pointer; overflow: hidden; }
 .rm-head { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 0.72rem; }
 .rm-head .banner { width: 10px; height: 16px; }
 .rm-head strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rival-mini .wonder-view { height: 92px; display: flex; flex-direction: column; }
+.rival-mini .wonder-view { flex: 1 0 50px; max-height: 80px; display: flex; flex-direction: column; }
 .rival-mini .plan { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); gap: 1px; }
 .rival-mini .plan .block { border-width: 1px; }
 .rival-mini .plan .block.locked { background: #00000022; border: 1px dashed #8a603866; }
@@ -405,3 +400,16 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 .mcard.covered { filter: brightness(0.7) saturate(0.8); }
 .mc-cost.ok { color: #2f6b3f; }
 .mc-cost.ko { color: #9c3a24; }
+
+/* Science des deux joueurs, sous la vignette du rival */
+.scol { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 1px; padding: 4px; background: var(--panel); border: 1px solid #c9a96e55; border-radius: 3px 3px 12px 3px; }
+.scol-head { display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--gold); font-variant: small-caps; padding: 0 2px; }
+.scol-head b { font-size: 0.7rem; }
+.scol-head b:first-child::before { content: 'Toi '; font-weight: 400; font-size: 0.58rem; }
+.scol-head b:last-child::before { content: 'Riv. '; font-weight: 400; font-size: 0.58rem; }
+.scol-row { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; }
+.scol .symbol { position: relative; width: 17px; height: 17px; font-size: 0.55rem; }
+.scol .symbol.small { width: 13px; height: 13px; font-size: 0.42rem; }
+.scol .symbol.rival.lit { border-color: var(--ai); background: #3a2a24; }
+.scol .dup { position: absolute; right: -5px; bottom: -5px; font-size: 0.5rem; color: var(--gold); }
+.scol-disc { font-size: 0.65rem; text-align: center; }

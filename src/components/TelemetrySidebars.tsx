@@ -1,21 +1,21 @@
-// En haut de l'écran : piste militaire au centre, et de chaque côté la piste scientifique de chaque joueur.
+// Équilibre de l'écran : piste militaire en colonne à gauche, science en colonne à droite.
 import { RULES } from '../engine/rules';
 import { COIN, SYMBOL_ICON, SYMBOL_LABEL } from '../ui/labels';
 import { SCIENCE_SYMBOLS, type PlayerState } from '../types/game';
 
 /**
- * Tir à la corde : un seul jeton. Ta cité est à gauche, la vignette du rival à droite.
- * Quand ton armée l'emporte, le jeton avance vers la droite, vers la cité rivale.
+ * Tir à la corde vertical : un seul jeton. En haut, ton armée l'emporte (victoire à 10) ;
+ * en bas, celle du rival.
  */
 export function MilitaryTrack({ me, ai }: { me: PlayerState; ai: PlayerState }) {
   const max = RULES.militaryVictory;
   const lead = Math.max(-max, Math.min(max, me.force - ai.force));
-  const cells = Array.from({ length: max * 2 + 1 }, (_, i) => i - max);
+  const cells = Array.from({ length: max * 2 + 1 }, (_, i) => max - i);
   const lootAt = (n: number) => RULES.militaryLoot.findIndex((l) => l.at === Math.abs(n));
   const label = lead > 0 ? `tu mènes de ${lead}` : lead < 0 ? `le rival mène de ${-lead}` : 'égalité';
   return (
-    <div className="mtrack" aria-label={`Piste militaire : ${label} (Force ${me.force} contre ${ai.force})`}>
-      <span className="mtrack-end" title="Défaite militaire">💀</span>
+    <aside className="mtrack" aria-label={`Piste militaire : ${label} (Force ${me.force} contre ${ai.force})`}>
+      <span className="mtrack-end" title="Victoire militaire">🏆</span>
       <div className="mtrack-cells">
         {cells.map((n) => {
           const li = lootAt(n);
@@ -33,32 +33,30 @@ export function MilitaryTrack({ me, ai }: { me: PlayerState; ai: PlayerState }) 
           );
         })}
       </div>
-      <span className="mtrack-end" title="Victoire militaire">🏆</span>
+      <span className="mtrack-end" title="Défaite militaire">💀</span>
       <small className="force-detail">{me.force}–{ai.force}</small>
-    </div>
+    </aside>
   );
 }
 
-/** Piste scientifique d'un joueur : ses 5 symboles, allumés quand il les possède. Victoire à 5 symboles différents. */
-export function ScienceTrack({ player, rival = false, onOpen }: { player: PlayerState; rival?: boolean; onOpen: () => void }) {
-  const owned = new Set(player.symbols);
-  const count = (s: string) => player.symbols.filter((x) => x === s).length;
+/** Science des deux joueurs : pour chaque symbole, le tien (grand) et celui du rival (petit). Victoire à 5. */
+export function ScienceColumn({ me, ai, onOpen }: { me: PlayerState; ai: PlayerState; onOpen: () => void }) {
+  const count = (p: PlayerState, s: string) => p.symbols.filter((x) => x === s).length;
+  const mine = new Set(me.symbols).size;
+  const theirs = new Set(ai.symbols).size;
   return (
-    <button
-      className={`strack ${rival ? 'rival' : ''}`}
-      aria-label={`Science ${rival ? `de ${player.name}` : 'à toi'} : ${owned.size} symboles sur ${RULES.scienceVictory}`}
-      onClick={onOpen}
-    >
+    <button className="scol" aria-label={`Science : toi ${mine}/${RULES.scienceVictory}, rival ${theirs}/${RULES.scienceVictory}`} onClick={onOpen}>
+      <span className="scol-head"><b title="Toi">{mine}/{RULES.scienceVictory}</b><b title="Rival">{theirs}/{RULES.scienceVictory}</b></span>
       {SCIENCE_SYMBOLS.map((s) => (
-        <span key={s} className={`symbol ${owned.has(s) ? 'lit' : ''}`} title={SYMBOL_LABEL[s]}>
-          {SYMBOL_ICON[s]}
-          {count(s) > 1 && <span className="dup">×{count(s)}</span>}
+        <span key={s} className="scol-row" title={SYMBOL_LABEL[s]}>
+          <span className={`symbol ${me.symbols.includes(s) ? 'lit' : ''}`}>
+            {SYMBOL_ICON[s]}
+            {count(me, s) > 1 && <span className="dup">×{count(me, s)}</span>}
+          </span>
+          <span className={`symbol small ${ai.symbols.includes(s) ? 'lit rival' : ''}`}>{SYMBOL_ICON[s]}</span>
         </span>
       ))}
-      <span className="sci-count">
-        {owned.size}/{RULES.scienceVictory}
-        {player.discoveries.length > 0 && <> 💡{player.discoveries.length}</>}
-      </span>
+      {me.discoveries.length > 0 && <span className="scol-disc">💡{me.discoveries.length}</span>}
     </button>
   );
 }
