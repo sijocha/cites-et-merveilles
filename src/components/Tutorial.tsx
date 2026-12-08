@@ -2,7 +2,7 @@
 import { useState } from 'react';
 
 const STEPS = [
-  { title: 'Ton but', text: 'Bâtis ta merveille avant ton rival. Deux autres chemins mènent à la victoire immédiate : réunir les 5 symboles scientifiques, ou prendre 10 cases d’avance sur la piste militaire. Sinon, on compte les points de victoire (PV) à la fin de l’Âge III.' },
+  { title: 'Ton but', text: 'Bâtis ta merveille avant ton rival. Deux autres chemins mènent à la victoire immédiate : réunir les 5 symboles scientifiques, ou prendre 10 cases d’avance sur la piste militaire. Quand une merveille est achevée, on prépare son inauguration pendant 2 tours chacun ; le jour où elle s’illumine devant le peuple, la partie s’arrête et on compte les points de victoire (PV).' },
   { title: 'Ton tour', text: 'Le souverain te verse 2 pièces, tes bâtiments produisent. Tu peux acheter 1 matériau, puis tu prends une seule carte libre du marché : construis-la, vends-la, ou mets-la en réserve.' },
   { title: 'Le marché', text: 'Les cartes se chevauchent. Seules celles que rien ne recouvre sont prenables (bordure dorée). Une carte cachée se retourne quand elle se libère : prendre une carte en offre parfois une meilleure à ton rival.' },
   { title: 'La merveille', text: 'Ta merveille se bâtit comme un plan : un pied, puis l’autre, une jambe… Touche un bloc ouvert pour y envoyer tes matériaux. Les grandes étapes ✦ demandent en plus le sacrifice d’une carte du marché.' },

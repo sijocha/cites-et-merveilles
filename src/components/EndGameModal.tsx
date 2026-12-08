@@ -16,7 +16,7 @@ export function EndGameModal({ game, onRestart }: { game: GameState; onRestart: 
   const kind = {
     military: `Suprématie militaire : ${RULES.militaryVictory} cases d’avance sur la piste`,
     science: `Découverte scientifique : ${RULES.scienceVictory} symboles`,
-    points: 'Décompte aux points',
+    points: game.players.some((p) => p.wonderDone) ? 'La merveille est inaugurée : décompte aux points' : 'Décompte aux points',
   }[result.kind];
   return (
     <div className="modal">

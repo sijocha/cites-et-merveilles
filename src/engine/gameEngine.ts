@@ -621,6 +621,8 @@ const pointsWinner = (state: GameState): PlayerIndex => {
 const finish = (state: GameState, winner: PlayerIndex, kind: GameResult['kind']) => {
   state.phase = 'finished';
   state.result = { winner, kind, scores: [computeScore(state.players[0]), computeScore(state.players[1])] };
+  const inaugurated = state.players.filter((p) => p.wonderDone);
+  if (kind === 'points') for (const p of inaugurated) log(state, `Inauguration : la merveille « ${getWonder(p.wonderId).name} » s'illumine devant le peuple de ${p.name}`);
   const label = { military: 'par suprématie militaire', science: 'par découverte scientifique', points: 'aux points' }[kind];
   log(state, `${state.players[winner].name} gagne ${label}`, winner);
 };
@@ -675,7 +677,7 @@ const endTurn = (state: GameState, p: PlayerIndex, report: TurnReport) => {
     state.graceTurnsLeft -= 1;
   } else if (state.players[p].firstWonder) {
     state.graceTurnsLeft = RULES.graceTurnsPerPlayer * 2;
-    log(state, `${state.players[p].name} achève sa merveille en premier ! ${RULES.graceTurnsPerPlayer} derniers tours chacun`, p);
+    log(state, `${state.players[p].name} pose la dernière pierre en premier ! Préparatifs de l'inauguration : ${RULES.graceTurnsPerPlayer} derniers tours chacun`, p);
   }
   if (state.graceTurnsLeft === 0 || (state.players[0].wonderDone && state.players[1].wonderDone)) {
     finish(state, pointsWinner(state), 'points');

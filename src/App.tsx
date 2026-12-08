@@ -114,10 +114,14 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
     };
   }, [game, strategy, tutorial, visit, science]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // La merveille achevée se dévoile au moment où elle est bâtie.
+  // Dernière pierre : un bandeau annonce l'inauguration. Le jour où la merveille s'illumine, la partie s'achève.
   useEffect(() => {
-    if (game.players[0].wonderDone) setReveal(true);
+    if (game.players[0].wonderDone && game.phase !== 'finished')
+      setToast(`Dernière pierre posée ! ${getWonder(game.players[0].wonderId).name} sera inaugurée dans ${RULES.graceTurnsPerPlayer} tours.`);
   }, [game.players[0].wonderDone]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (game.phase === 'finished' && game.result?.kind === 'points' && game.players.some((p) => p.wonderDone)) setReveal(true);
+  }, [game.phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!toast) return;
@@ -173,7 +177,12 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
             <span>{me.doneSteps.length}/{wonder.steps.length} étapes</span>
           </div>
           <WonderView player={me} focus={focus} waiting={waiting} onFocus={setFocus} />
-          {game.graceTurnsLeft !== null && <div className="grace">⏳ Une merveille est achevée : encore {game.graceTurnsLeft} tour(s)</div>}
+          {game.graceTurnsLeft !== null && game.phase !== 'finished' && (
+            <div className="grace">
+              🕯️ {me.firstWonder ? `Préparatifs de l'inauguration de ${wonder.name}` : `${ai.name} prépare l'inauguration de sa merveille`} :
+              encore {game.graceTurnsLeft} tour(s) avant que la merveille ne s'illumine
+            </div>
+          )}
         </div>
 
         <div className={`turn-banner ${myTurn ? 'me' : 'ai'}`}>
@@ -227,7 +236,7 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
         <ActionSheet key={`${game.turn}-${selected}`} game={game} p={0} slot={selected} focus={focus} onPlay={play} onClose={() => setSelected(null)} />
       )}
       {toast && <div className="ai-toast" onClick={() => setToast(null)}>{toast}</div>}
-      {reveal && <WonderReveal player={me} first={me.firstWonder} onClose={() => setReveal(false)} />}
+      {reveal && <WonderReveal player={me.wonderDone ? me : ai} isMe={me.wonderDone} first={(me.wonderDone ? me : ai).firstWonder} onClose={() => setReveal(false)} />}
       {science && <DiscoveriesModal game={game} onClose={() => setScience(false)} />}
       {visit && <RivalCity player={ai} onClose={() => setVisit(false)} />}
       {game.phase === 'ageIntro' && !tutorial && <AgeTransition game={game} onStart={() => onChange(beginAge(game))} />}
