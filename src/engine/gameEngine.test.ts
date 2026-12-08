@@ -50,6 +50,15 @@ describe('catalogue', () => {
   it('chaque disposition tient en paysage : 5 rangées au plus', () => {
     for (const age of [1, 2, 3] as const) for (const l of LAYOUTS[age]) expect(l.rows.length).toBeLessThanOrEqual(5);
   });
+  it('4 rangées à l\'Âge I, 5 aux Âges II et III, et chaque motif de faces couvre chaque carte', () => {
+    for (const age of [1, 2, 3] as const)
+      for (const l of LAYOUTS[age]) {
+        expect(l.rows.length).toBe(age === 1 ? 4 : 5);
+        if (!l.faces) continue;
+        expect(l.faces).toHaveLength(l.rows.length);
+        l.faces.forEach((f, r) => expect(f).toMatch(new RegExp(`^[ox]{${l.rows[r].length}}$`)));
+      }
+  });
   it('chaque merveille respecte le gabarit et son plan est cohérent', () => {
     for (const w of WONDERS) {
       expect(w.steps.length).toBeGreaterThanOrEqual(WONDER_BUDGET.minSteps);
