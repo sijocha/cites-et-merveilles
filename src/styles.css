@@ -240,7 +240,7 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 .game {
   max-width: none; height: 100dvh; min-height: 0; overflow: hidden;
   display: grid; gap: 4px 6px;
-  grid-template-columns: minmax(118px, 132px) minmax(200px, 1fr) minmax(290px, 1.25fr);
+  grid-template-columns: 84px minmax(240px, 1.3fr) minmax(270px, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-areas: 'rival top top' 'rival track track' 'rival mine mid' 'dock dock dock';
   /* Coins d'écran très arrondis : rien ne colle aux bords, même sans encoche (marge latérale de 28 px au moins). */
@@ -378,12 +378,17 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 .city .slot { width: 14px; height: 14px; font-size: 0.55rem; }
 .modal-box { padding: 14px 18px; gap: 6px; }
 
-/* Cité rivale en miniature, à gauche : un toucher l'ouvre en grand */
-.rival-mini { grid-area: rival; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--panel); border: 1px solid #c9a96e55; border-radius: 14px 3px 3px 3px; cursor: pointer; overflow: hidden; }
-.rival-mini .medallion.rival { flex-direction: row; text-align: left; flex: none; }
-.rival-mini .wonder-title { display: flex; justify-content: space-between; gap: 4px; font-size: 0.7rem; color: var(--gold); padding: 0; }
-.rival-mini .wonder-title span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e8e0cc; }
-.rival-mini .wonder-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.rival-mini .plan { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); gap: 2px; }
-.rival-mini .rival-stats { display: grid; grid-template-columns: 1fr 1fr; font-size: 0.72rem; }
-.rival-mini .visit { min-height: 28px; font-size: 0.75rem; }
+/* Cité rivale en vignette, à gauche : silhouette de sa merveille et étape atteinte ; un toucher l'ouvre en grand */
+.rival-mini { grid-area: rival; align-self: start; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 5px; background: var(--panel); border: 1px solid #c9a96e55; border-radius: 12px 3px 3px 3px; cursor: pointer; overflow: hidden; }
+.rm-head { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 0.72rem; }
+.rm-head .banner { width: 10px; height: 16px; }
+.rm-head strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rival-mini .wonder-view { height: 92px; display: flex; flex-direction: column; }
+.rival-mini .plan { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); gap: 1px; }
+.rival-mini .plan .block { border-width: 1px; }
+.rival-mini .plan .block.locked { background: #00000022; border: 1px dashed #8a603866; }
+.rm-steps { position: relative; font-size: 0.66rem; color: var(--gold); padding-bottom: 4px; white-space: nowrap; }
+.rm-steps::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #5a554e; }
+.rm-steps i { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--gold); z-index: 1; }
+.rm-stats { display: flex; justify-content: space-between; font-size: 0.68rem; }
+.rival-mini .visit { min-height: 26px; font-size: 0.66rem; padding: 0 2px; white-space: nowrap; letter-spacing: 0; }

@@ -182,19 +182,20 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
 
       {/* Jeu de base : seule ta cité occupe la scène ; la cité rivale est une miniature à gauche, qui s'ouvre en grand. */}
       <section className="rival-mini" aria-label={`Cité de ${ai.name}`} onClick={() => setVisit(true)}>
-        <Medallion player={ai} label={`${ai.name} · ${AI_STRATEGY_LABEL[strategy]}`} sameBiome={me.biome === ai.biome} rival />
-        <div className="wonder-title">
-          <span>{getWonder(ai.wonderId).name}</span>
-          <span>{ai.doneSteps.length}/{getWonder(ai.wonderId).steps.length}</span>
+        <div className="rm-head">
+          <span className={`banner b-${ai.biome} ${me.biome === ai.biome ? 'edged' : ''}`} aria-hidden />
+          <strong title={`${ai.name} · ${AI_STRATEGY_LABEL[strategy]} · ${BIOMES[ai.biome].name}`}>{ai.name}</strong>
         </div>
         <WonderView player={ai} compact />
-        <div className="rival-stats">
-          <span title="Force">⚔️ {ai.force}</span>
-          <span title="Bourse">{ai.coins}{COIN}</span>
-          <span title="Science">🔬 {new Set(ai.symbols).size}/{RULES.scienceVictory}</span>
-          <span title="Réserve">🂠 {ai.reserved ? 1 : 0}</span>
+        <div className="rm-steps">
+          <span>{ai.doneSteps.length}/{getWonder(ai.wonderId).steps.length} étapes</span>
+          <i style={{ width: `${(100 * ai.doneSteps.length) / getWonder(ai.wonderId).steps.length}%` }} />
         </div>
-        <button className="visit" onClick={(e) => { e.stopPropagation(); setVisit(true); }}>Voir en grand ›</button>
+        <div className="rm-stats">
+          <span title="Force">⚔️{ai.force}</span>
+          <span title="Bourse">{ai.coins}{COIN}</span>
+        </div>
+        <button className="visit" onClick={(e) => { e.stopPropagation(); setVisit(true); }}>Voir en grand</button>
       </section>
 
       <MilitaryTrack me={me} ai={ai} />
