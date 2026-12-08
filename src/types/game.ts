@@ -73,6 +73,8 @@ export interface WonderStepDef {
 export interface WonderDef {
   id: string;
   name: string;
+  /** Une phrase de légende, pour la présentation. */
+  story: string;
   description: string;
   steps: WonderStepDef[];
 }

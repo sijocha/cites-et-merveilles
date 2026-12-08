@@ -12,6 +12,7 @@ export const WONDERS: WonderDef[] = [
   {
     id: 'colosse',
     name: 'Le Colosse de Granit',
+    story: 'Debout face à la mer, il verra venir les flottes ennemies avant tous les guetteurs de l’empire.',
     description: 'Un géant de pierre : deux pieds, deux jambes, le buste, les bras, la tête.',
     steps: [
       { name: 'Pied gauche', recipe: { pierre: 3, bois: 1 }, pv: 1, requires: [], cell: [0, 0, 1] },
@@ -27,6 +28,7 @@ export const WONDERS: WonderDef[] = [
   {
     id: 'jardins',
     name: 'Les Jardins Suspendus',
+    story: 'Une montagne de verdure au milieu du désert, offerte par un roi à la reine qui regrettait ses collines.',
     description: 'Des terrasses de Bois et d’Argile, de part et d’autre des canaux.',
     steps: [
       { name: 'Terrasse basse ouest', recipe: { argile: 3, bois: 1 }, pv: 1, requires: [], cell: [0, 0, 1] },
@@ -42,6 +44,7 @@ export const WONDERS: WonderDef[] = [
   {
     id: 'necropole',
     name: 'La Nécropole Astrale',
+    story: 'Là où dorment les rois, les astronomes lisent le ciel à travers le verre de la grande coupole.',
     description: 'Deux allées de tombeaux mènent au cœur astral, gardé par deux obélisques.',
     steps: [
       { name: 'Fondations', recipe: { pierre: 3, argile: 2 }, pv: 2, major: true, requires: [], cell: [0, 0, 3] },
@@ -56,6 +59,7 @@ export const WONDERS: WonderDef[] = [
   {
     id: 'phare',
     name: 'Le Grand Phare Éternel',
+    story: 'Sa flamme guide les navires à des lieues, et son miroir, dit-on, peut enflammer une voile.',
     description: 'Un quai, deux môles, puis la tour, ses galeries et la lanterne.',
     steps: [
       { name: 'Quai', recipe: { bois: 3, pierre: 2 }, pv: 1, major: true, requires: [], cell: [0, 0, 3] },
