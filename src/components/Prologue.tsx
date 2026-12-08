@@ -80,7 +80,7 @@ export function Prologue({ game, onChoose }: { game: GameState; onChoose: (wonde
   );
 }
 
-/** Présentation d'une merveille : son plan dressé en échafaudages, sa légende, puis ce qu'elle demande. */
+/** Présentation d'une merveille : le plan de l'architecte, tracé à l'encre. La merveille achevée ne se voit qu'une fois bâtie. */
 export function WonderShowcase({ wonderId }: { wonderId: string }) {
   const w = getWonder(wonderId);
   const rows = Math.max(...w.steps.map((s) => s.cell[1])) + 1;
@@ -88,32 +88,38 @@ export function WonderShowcase({ wonderId }: { wonderId: string }) {
   const pv = w.steps.reduce((s, st) => s + st.pv, 0);
   return (
     <section className="showcase" key={wonderId}>
-      <div className="showcase-scene">
-        <div className="scene-sky" />
-        <div className="scene-hills" />
-        <div className="showcase-plan" style={{ gridTemplateRows: `repeat(${rows}, 1fr)` }}>
+      <div className="blueprint">
+        <div className="bp-title">
+          <span>Plan de l'architecte</span>
+          <strong>{w.name}</strong>
+        </div>
+        <div className="bp-plan" style={{ gridTemplateRows: `repeat(${rows}, 1fr)` }}>
           {w.steps.map((st, i) => {
             const [col, row, span] = st.cell;
             return (
               <div
                 key={i}
-                className={`scaffold ${st.major ? 'major' : ''}`}
-                style={{ gridColumn: `${col + 1} / span ${span}`, gridRow: rows - row, animationDelay: `${i * 90}ms` }}
+                className={`bp-block ${st.major ? 'major' : ''}`}
+                style={{ gridColumn: `${col + 1} / span ${span}`, gridRow: rows - row, animationDelay: `${i * 120}ms` }}
               >
-                <span className="scaffold-name">{st.major && '✦ '}{st.name}</span>
-                <span className="scaffold-pv">{st.pv}</span>
+                <span className="bp-num">{i + 1}</span>
+                <span className="bp-name">{st.major && '✦ '}{st.name}</span>
+                <span className="bp-pv">{st.pv} PV</span>
               </div>
             );
           })}
         </div>
-        <div className="scene-ground" />
+        <div className="bp-legend">
+          <span>✦ grande étape : sceller par le sacrifice d'une carte</span>
+          <span className="bp-compass" aria-hidden>✣</span>
+        </div>
       </div>
-      <h2>{w.name}</h2>
       <p className="showcase-story">{w.story}</p>
       <ul className="showcase-facts">
-        <li><b>{w.steps.length}</b> étapes à monter dans l'ordre du plan</li>
-        <li><b>{w.steps.filter((s) => s.major).length}</b> grandes étapes ✦, scellées par le sacrifice d'une carte</li>
+        <li><b>{w.steps.length}</b> étapes, à monter dans l'ordre du plan</li>
+        <li><b>{w.steps.filter((s) => s.major).length}</b> grandes étapes ✦</li>
         <li><b>{pv} PV</b> une fois achevée, +{RULES.firstWonderPv} si tu es le premier</li>
+        <li>À quoi ressemblera-t-elle ? Tu ne le sauras qu'en la bâtissant.</li>
       </ul>
       <p className="showcase-res">
         Matériaux : {totals.map(([r, n]) => <span key={r} title={RES_LABEL[r]}>{n} {RES_ICON[r]}</span>)}

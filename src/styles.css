@@ -248,26 +248,32 @@ button:disabled { cursor: default; }
 .wonder-tabs button.on { border-color: var(--gold); color: var(--gold); background: #3a2b1e; }
 .showcase { display: flex; flex-direction: column; gap: 6px; animation: rise 0.4s ease-out; }
 .showcase h2 { margin: 4px 0 0; color: var(--gold); font-size: 1.3rem; }
-.showcase-scene { position: relative; height: 300px; border-radius: 14px; overflow: hidden; border: 1px solid #e8c37a44; }
-.scene-sky { position: absolute; inset: 0; background: radial-gradient(60% 40% at 70% 18%, #ffe3a066, transparent 70%), linear-gradient(#3d5a78, #c98f5f 70%, #6b4a3a); }
-.scene-hills { position: absolute; inset: auto 0 0 0; height: 45%; background: radial-gradient(70% 60% at 15% 100%, #4a3424 60%, transparent 61%), radial-gradient(60% 50% at 90% 100%, #5a402b 60%, transparent 61%); opacity: 0.8; }
-.scene-ground { position: absolute; inset: auto 0 0 0; height: 18px; background: linear-gradient(#5b4332, #2a1f18); }
-.showcase-plan { position: absolute; inset: 14px 26px 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-.scaffold {
-  position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 3px 5px; font-size: 0.6rem; color: #fff3dc;
-  border: 3px solid #8a6038; border-radius: 2px;
+.blueprint {
+  position: relative; padding: 10px 12px 8px; border-radius: 6px; color: #3a2a1a;
   background:
-    linear-gradient(to top right, transparent calc(50% - 1.5px), #8a6038cc calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
-    linear-gradient(to top left, transparent calc(50% - 1.5px), #8a6038cc calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
-    #1b2a3a55;
-  box-shadow: inset 0 0 0 1px #00000055, 0 3px 6px #0006;
-  text-shadow: 0 1px 2px #000;
-  animation: raise 0.5s ease-out both;
+    linear-gradient(#7a5a3a14 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg, #7a5a3a14 1px, transparent 1px) 0 0 / 14px 14px,
+    radial-gradient(120% 90% at 50% 40%, #f4e7cc, #e2cfa6 70%, #c9b083);
+  box-shadow: inset 0 0 30px #8a6a4066, 0 6px 18px #000a;
+  font-family: Georgia, 'Times New Roman', serif;
 }
-.scaffold.major { border-color: #c9a06a; box-shadow: inset 0 0 0 1px #00000055, 0 0 10px #e8c37a66; }
-.scaffold-name { font-weight: 600; line-height: 1.1; }
-.scaffold-pv { align-self: flex-end; background: #f2e6d4; color: #2a1f18; border-radius: 50%; min-width: 18px; height: 18px; display: grid; place-items: center; font-weight: 700; font-size: 0.6rem; }
-@keyframes raise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.bp-title { display: flex; flex-direction: column; align-items: center; border-bottom: 1px solid #3a2a1a55; padding-bottom: 4px; margin-bottom: 8px; }
+.bp-title span { font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase; opacity: 0.7; }
+.bp-title strong { font-size: 1.05rem; }
+.bp-plan { height: 250px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 8px; }
+.bp-block {
+  position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  border: 1.5px solid #3a2a1acc; border-radius: 2px; font-size: 0.6rem; line-height: 1.1; padding: 2px;
+  background: repeating-linear-gradient(135deg, transparent 0 6px, #3a2a1a10 6px 7px);
+  animation: ink 0.6s ease-out both;
+}
+.bp-block.major { border-style: double; border-width: 4px; }
+.bp-num { position: absolute; top: 1px; left: 3px; font-size: 0.55rem; opacity: 0.6; }
+.bp-name { font-style: italic; overflow-wrap: anywhere; }
+.bp-pv { font-size: 0.55rem; opacity: 0.75; }
+.bp-legend { display: flex; justify-content: space-between; align-items: center; font-size: 0.6rem; margin-top: 6px; opacity: 0.75; }
+.bp-compass { font-size: 1.2rem; }
+@keyframes ink { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
 .showcase-story { margin: 0; font-style: italic; opacity: 0.85; line-height: 1.4; }
 .showcase-facts { margin: 0; padding-left: 18px; font-size: 0.85rem; line-height: 1.5; }
 .showcase-res { margin: 0; font-size: 0.75rem; opacity: 0.7; display: flex; gap: 8px; flex-wrap: wrap; }
@@ -280,3 +286,14 @@ button:disabled { cursor: default; }
     #00000022;
   border: 2px solid #8a603877;
 }
+
+/* Révélation de la merveille achevée */
+.reveal { z-index: 30; background: radial-gradient(#2a1f18ee, #000f); }
+.reveal-box { width: min(100%, 390px); display: flex; flex-direction: column; gap: 8px; text-align: center; animation: rise 0.6s ease-out; }
+.reveal-box h2 { margin: 0; color: var(--gold); font-size: 1.5rem; text-shadow: 0 0 18px #e8c37a88; }
+.reveal-scene { position: relative; height: 300px; border-radius: 16px; overflow: hidden; background: linear-gradient(#3d5a78, #e8a86a 75%, #6b4a3a); }
+.reveal-rays { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg at 50% 60%, #ffe3a022 0 8deg, transparent 8deg 18deg); animation: spin 30s linear infinite; }
+.reveal-plan { position: absolute; inset: 16px 28px 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.reveal-block { display: grid; place-items: center; font-size: 0.58rem; font-weight: 700; color: #3a2a1a; border-radius: 3px; background: linear-gradient(#fff1c8, #d9a94e); box-shadow: 0 0 14px #ffe3a0aa, inset 0 -3px 0 #a87a2e; animation: settle 0.7s ease-out both; }
+@keyframes settle { from { transform: translateY(-30px) scale(1.1); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }

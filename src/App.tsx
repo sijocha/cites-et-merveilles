@@ -18,6 +18,7 @@ import { RivalCity } from './components/RivalCity';
 import { MilitaryTrack, ScienceGrid } from './components/TelemetrySidebars';
 import { Tutorial } from './components/Tutorial';
 import { WonderView } from './components/WonderView';
+import { WonderReveal } from './components/WonderReveal';
 import { actionLabel, COIN, describeCard, fmtBag, RES_ICON, RES_LABEL, ROMAN } from './ui/labels';
 import { RESOURCES, type GameState, type TurnAction, type TurnReport } from './types/game';
 
@@ -81,6 +82,7 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
   const [focusPick, setFocus] = useState<number | null>(null);
   const [aiPick, setAiPick] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [reveal, setReveal] = useState(false);
   const [tutorial, setTutorial] = useState(() => !localStorage.getItem(TUTORIAL_KEY));
   const me = game.players[0];
   const ai = game.players[1];
@@ -111,6 +113,11 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
       clearTimeout(t2);
     };
   }, [game, strategy, tutorial, visit, science]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // La merveille achevée se dévoile au moment où elle est bâtie.
+  useEffect(() => {
+    if (game.players[0].wonderDone) setReveal(true);
+  }, [game.players[0].wonderDone]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!toast) return;
@@ -220,6 +227,7 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
         <ActionSheet key={`${game.turn}-${selected}`} game={game} p={0} slot={selected} focus={focus} onPlay={play} onClose={() => setSelected(null)} />
       )}
       {toast && <div className="ai-toast" onClick={() => setToast(null)}>{toast}</div>}
+      {reveal && <WonderReveal player={me} first={me.firstWonder} onClose={() => setReveal(false)} />}
       {science && <DiscoveriesModal game={game} onClose={() => setScience(false)} />}
       {visit && <RivalCity player={ai} onClose={() => setVisit(false)} />}
       {game.phase === 'ageIntro' && !tutorial && <AgeTransition game={game} onStart={() => onChange(beginAge(game))} />}
@@ -231,7 +239,7 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
           }}
         />
       )}
-      {game.phase === 'finished' && game.result && <EndGameModal game={game} onRestart={onQuit} />}
+      {game.phase === 'finished' && game.result && !reveal && <EndGameModal game={game} onRestart={onQuit} />}
     </main>
   );
 }
