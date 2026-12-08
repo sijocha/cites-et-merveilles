@@ -174,12 +174,28 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
   return (
     <main className="app game">
       <header className="top">
-        <Medallion player={me} label="Toi" sameBiome={me.biome === ai.biome} />
         <button className="age-ribbon" title={getEvent(game.eventId).description} onClick={() => setToast(`✨ ${getEvent(game.eventId).name} : ${getEvent(game.eventId).description}`)}>
           Âge {ROMAN[game.age]} · {game.layoutName} · {myPicksLeft} tour(s)
         </button>
-        <Medallion player={ai} label={`${ai.name} · ${AI_STRATEGY_LABEL[strategy]}`} sameBiome={me.biome === ai.biome} rival />
+        <Medallion player={me} label="Toi" sameBiome={me.biome === ai.biome} />
       </header>
+
+      {/* Jeu de base : seule ta cité occupe la scène ; la cité rivale est une miniature à gauche, qui s'ouvre en grand. */}
+      <section className="rival-mini" aria-label={`Cité de ${ai.name}`} onClick={() => setVisit(true)}>
+        <Medallion player={ai} label={`${ai.name} · ${AI_STRATEGY_LABEL[strategy]}`} sameBiome={me.biome === ai.biome} rival />
+        <div className="wonder-title">
+          <span>{getWonder(ai.wonderId).name}</span>
+          <span>{ai.doneSteps.length}/{getWonder(ai.wonderId).steps.length}</span>
+        </div>
+        <WonderView player={ai} compact />
+        <div className="rival-stats">
+          <span title="Force">⚔️ {ai.force}</span>
+          <span title="Bourse">{ai.coins}{COIN}</span>
+          <span title="Science">🔬 {new Set(ai.symbols).size}/{RULES.scienceVictory}</span>
+          <span title="Réserve">🂠 {ai.reserved ? 1 : 0}</span>
+        </div>
+        <button className="visit" onClick={(e) => { e.stopPropagation(); setVisit(true); }}>Voir en grand ›</button>
+      </section>
 
       <MilitaryTrack me={me} ai={ai} />
 
@@ -215,21 +231,6 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
           )}
           {journal[0] && <div className="journal-line">{journal[0]}</div>}
         </div>
-      </section>
-
-      <section className="city rival" aria-label={`Cité de ${ai.name}`}>
-        <div className="wonder-title">
-          <strong>{getWonder(ai.wonderId).name}</strong>
-          <span>{ai.doneSteps.length}/{getWonder(ai.wonderId).steps.length}</span>
-        </div>
-        <WonderView player={ai} compact />
-        <div className="rival-stats">
-          <span title="Force">⚔️ {ai.force}</span>
-          <span title="Bourse">{ai.coins}{COIN}</span>
-          <span title="Science">🔬 {new Set(ai.symbols).size}/{RULES.scienceVictory}</span>
-          <span title="Réserve">🂠 {ai.reserved ? 1 : 0}</span>
-        </div>
-        <button className="visit" onClick={() => setVisit(true)}>Visiter sa cité ›</button>
       </section>
 
       <footer className="dock">

@@ -4,18 +4,18 @@ import { COIN, SYMBOL_ICON, SYMBOL_LABEL } from '../ui/labels';
 import { SCIENCE_SYMBOLS, type PlayerState } from '../types/game';
 
 /**
- * Tir à la corde : un seul jeton. Ta cité est à gauche, celle du rival à droite.
- * Quand ton armée l'emporte, le jeton avance vers la cité rivale (à droite).
+ * Tir à la corde : un seul jeton. La cité rivale est en miniature à gauche, la tienne au centre.
+ * Quand ton armée l'emporte, le jeton part vers la gauche, vers la cité rivale.
  */
 export function MilitaryTrack({ me, ai }: { me: PlayerState; ai: PlayerState }) {
   const max = RULES.militaryVictory;
   const lead = Math.max(-max, Math.min(max, me.force - ai.force));
-  const cells = Array.from({ length: max * 2 + 1 }, (_, i) => i - max);
+  const cells = Array.from({ length: max * 2 + 1 }, (_, i) => max - i);
   const lootAt = (n: number) => RULES.militaryLoot.findIndex((l) => l.at === Math.abs(n));
   const label = lead > 0 ? `tu mènes de ${lead}` : lead < 0 ? `le rival mène de ${-lead}` : 'égalité';
   return (
     <div className="mtrack" aria-label={`Piste militaire : ${label} (Force ${me.force} contre ${ai.force})`}>
-      <span className="mtrack-end" title="Défaite militaire">💀</span>
+      <span className="mtrack-end" title="Victoire militaire">🏆</span>
       <div className="mtrack-cells">
         {cells.map((n) => {
           const li = lootAt(n);
@@ -33,7 +33,7 @@ export function MilitaryTrack({ me, ai }: { me: PlayerState; ai: PlayerState }) 
           );
         })}
       </div>
-      <span className="mtrack-end" title="Victoire militaire">🏆</span>
+      <span className="mtrack-end" title="Défaite militaire">💀</span>
       <small className="force-detail">{me.force}–{ai.force}</small>
     </div>
   );

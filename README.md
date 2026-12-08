@@ -24,7 +24,7 @@ npm run build      # vérification TypeScript + build de production
 | `src/engine/gameEngine.ts` | Moteur pur et déterministe (graine) : `createGame`, `submitAction`, `legalActions`, `computeScore` |
 | `src/ai/simpleAI.ts` | IA à heuristiques (4 stratégies), adversaire solo et joueur de simulation |
 | `scripts/simulate.ts` | Simulateur d'équilibrage |
-| `src/App.tsx`, `src/components/` | Interface mobile en paysage : ta cité à gauche, marché au centre, cité rivale à droite, piste militaire horizontale, passage d’Âge, tutoriel |
+| `src/App.tsx`, `src/components/` | Interface mobile en paysage : cité rivale en miniature à gauche, ta cité au centre, marché à droite, piste militaire horizontale, passage d’Âge, tutoriel |
 
 Le moteur n'a aucune dépendance au navigateur : le même code servira dans une Edge Function Supabase pour le multijoueur.
 
