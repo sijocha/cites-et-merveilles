@@ -240,9 +240,9 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 .game {
   max-width: none; height: 100dvh; min-height: 0; overflow: hidden;
   display: grid; gap: 4px 6px;
-  grid-template-columns: 84px minmax(240px, 1.3fr) minmax(270px, 1fr);
+  grid-template-columns: minmax(240px, 1.3fr) minmax(270px, 1fr) 84px;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
-  grid-template-areas: 'rival top top' 'rival track track' 'rival mine mid' 'dock dock dock';
+  grid-template-areas: 'top top top' 'track track track' 'mine mid rival' 'dock dock dock';
   /* Coins d'écran très arrondis : rien ne colle aux bords, même sans encoche (marge latérale de 28 px au moins). */
   padding: max(6px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
 }
@@ -250,7 +250,7 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 /* Haut : médaillons et repère de temps */
 .top { grid-area: top; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; min-width: 0; }
 .top .age-ribbon { grid-column: 2; }
-.top .medallion { grid-column: 3; justify-self: end; flex-direction: row-reverse; text-align: right; flex: none; }
+.top .medallion { grid-column: 1; grid-row: 1; justify-self: start; flex: none; }
 .medallion { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
 .medallion.rival { flex-direction: row-reverse; text-align: right; }
 .portrait { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--gold); background: var(--panel); display: grid; place-items: center; font-size: 0.95rem; color: var(--gold); }
@@ -269,7 +269,13 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 }
 
 /* Piste militaire horizontale */
-.mtrack { grid-area: track; display: flex; align-items: center; gap: 4px; padding: 0 4px; }
+.tracks { grid-area: track; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mtrack { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
+.strack { flex: none; display: flex; align-items: center; gap: 2px; padding: 1px 4px; background: var(--panel); border: 1px solid #c9a96e55; border-radius: 2px; }
+.strack.rival { flex-direction: row-reverse; }
+.strack .symbol { position: relative; width: 20px; height: 20px; font-size: 0.62rem; }
+.strack .dup { position: absolute; right: -4px; bottom: -5px; font-size: 0.5rem; color: var(--gold); }
+.strack .sci-count { font-size: 0.68rem; margin: 0 2px; }
 .mtrack-end { font-size: 0.75rem; }
 .mtrack-cells { flex: 1; display: grid; grid-template-columns: repeat(21, minmax(0, 1fr)); height: 14px; border: 1px solid #c9a96e66; background: var(--panel); }
 .mcell { position: relative; border-right: 1px solid #c9a96e22; display: grid; place-items: center; }
@@ -378,8 +384,8 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 .city .slot { width: 14px; height: 14px; font-size: 0.55rem; }
 .modal-box { padding: 14px 18px; gap: 6px; }
 
-/* Cité rivale en vignette, à gauche : silhouette de sa merveille et étape atteinte ; un toucher l'ouvre en grand */
-.rival-mini { grid-area: rival; align-self: start; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 5px; background: var(--panel); border: 1px solid #c9a96e55; border-radius: 12px 3px 3px 3px; cursor: pointer; overflow: hidden; }
+/* Cité rivale en vignette, tout à droite : silhouette de sa merveille et étape atteinte ; un toucher l'ouvre en grand */
+.rival-mini { grid-area: rival; align-self: start; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 5px; background: var(--panel); border: 1px solid #c9a96e55; border-radius: 3px 12px 3px 3px; cursor: pointer; overflow: hidden; }
 .rm-head { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 0.72rem; }
 .rm-head .banner { width: 10px; height: 16px; }
 .rm-head strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -392,3 +398,10 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 .rm-steps i { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--gold); z-index: 1; }
 .rm-stats { display: flex; justify-content: space-between; font-size: 0.68rem; }
 .rival-mini .visit { min-height: 26px; font-size: 0.66rem; padding: 0 2px; white-space: nowrap; letter-spacing: 0; }
+
+/* Marché : les cartes visibles sont des parchemins */
+.mid .market-wrap { background: #24221f; border: 1px solid #c9a96e33; border-radius: 3px; }
+.mcard:not(.back) { background: radial-gradient(120% 100% at 50% 35%, #efe4cc, #dccaa4 80%, #c9b285); color: #2a2826; border-color: #6b5a40; }
+.mcard.covered { filter: brightness(0.7) saturate(0.8); }
+.mc-cost.ok { color: #2f6b3f; }
+.mc-cost.ko { color: #9c3a24; }

@@ -16,7 +16,7 @@ import { EndGameModal } from './components/EndGameModal';
 import { Market } from './components/Market';
 import { Prologue } from './components/Prologue';
 import { RivalCity } from './components/RivalCity';
-import { MilitaryTrack, ScienceRow } from './components/TelemetrySidebars';
+import { MilitaryTrack, ScienceTrack } from './components/TelemetrySidebars';
 import { Tutorial } from './components/Tutorial';
 import { WonderView } from './components/WonderView';
 import { WonderReveal } from './components/WonderReveal';
@@ -174,13 +174,13 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
   return (
     <main className="app game">
       <header className="top">
+        <Medallion player={me} label="Toi" sameBiome={me.biome === ai.biome} />
         <button className="age-ribbon" title={getEvent(game.eventId).description} onClick={() => setToast(`✨ ${getEvent(game.eventId).name} : ${getEvent(game.eventId).description}`)}>
           Âge {ROMAN[game.age]} · {game.layoutName} · {myPicksLeft} tour(s)
         </button>
-        <Medallion player={me} label="Toi" sameBiome={me.biome === ai.biome} />
       </header>
 
-      {/* Jeu de base : seule ta cité occupe la scène ; la cité rivale est une miniature à gauche, qui s'ouvre en grand. */}
+      {/* Jeu de base : ta cité (paysage, merveille) à gauche, le marché sur parchemin au centre, la vignette du rival tout à droite. */}
       <section className="rival-mini" aria-label={`Cité de ${ai.name}`} onClick={() => setVisit(true)}>
         <div className="rm-head">
           <span className={`banner b-${ai.biome} ${me.biome === ai.biome ? 'edged' : ''}`} aria-hidden />
@@ -198,7 +198,11 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
         <button className="visit" onClick={(e) => { e.stopPropagation(); setVisit(true); }}>Voir en grand</button>
       </section>
 
-      <MilitaryTrack me={me} ai={ai} />
+      <div className="tracks">
+        <ScienceTrack player={me} onOpen={() => setScience(true)} />
+        <MilitaryTrack me={me} ai={ai} />
+        <ScienceTrack player={ai} rival onOpen={() => setScience(true)} />
+      </div>
 
       <section className="city mine" aria-label="Ta cité">
         <div className="wonder-title">
@@ -211,7 +215,6 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
             🕯️ {me.firstWonder ? 'Inauguration' : `${ai.name} prépare son inauguration`} dans {game.graceTurnsLeft} tour(s)
           </div>
         )}
-        <ScienceRow me={me} ai={ai} onOpen={() => setScience(true)} />
       </section>
 
       <section className="mid">
