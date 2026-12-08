@@ -47,6 +47,9 @@ describe('catalogue', () => {
   it('chaque disposition du marché a 24 places', () => {
     for (const age of [1, 2, 3] as const) for (const l of LAYOUTS[age]) expect(layoutSize(l)).toBe(24);
   });
+  it('chaque disposition tient en paysage : 5 rangées au plus', () => {
+    for (const age of [1, 2, 3] as const) for (const l of LAYOUTS[age]) expect(l.rows.length).toBeLessThanOrEqual(5);
+  });
   it('chaque merveille respecte le gabarit et son plan est cohérent', () => {
     for (const w of WONDERS) {
       expect(w.steps.length).toBeGreaterThanOrEqual(WONDER_BUDGET.minSteps);

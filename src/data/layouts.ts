@@ -1,5 +1,6 @@
 // Dispositions du marché : une forme originale par Âge, 24 cartes chacune.
 // Rangée 0 = la plus éloignée (haut de l'écran) ; la dernière rangée est devant le joueur et prenable d'emblée.
+// Cinq rangées au plus, pour tenir en hauteur sur un téléphone en paysage.
 // Position x en demi-largeurs de carte : une carte recouvre celles de la rangée précédente qui se chevauchent (|dx| < 2).
 import type { Age } from '../types/game';
 
@@ -40,13 +41,13 @@ export const LAYOUTS: Record<Age, LayoutDef[]> = {
   3: [
     {
       name: 'La Tour',
-      description: 'Étroite et haute : peu de choix, beaucoup de cartes cachées.',
-      rows: [row(4, 6, 8), row(3, 5, 7, 9), row(4, 6, 8), row(3, 5, 7, 9), row(4, 6, 8), row(3, 5, 7, 9), row(4, 6, 8)],
+      description: 'Une tour couronnée qui se resserre vers toi : peu de choix, beaucoup de cartes cachées.',
+      rows: [row(1, 3, 5, 7, 9, 11), row(2, 4, 6, 8, 10), row(3, 5, 7, 9), row(2, 4, 6, 8, 10), row(3, 5, 7, 9)],
     },
     {
       name: 'La Tour jumelle',
       description: 'Deux tours qui se rejoignent à la base.',
-      rows: [row(2, 10), row(1, 3, 9, 11), row(2, 10), row(1, 3, 9, 11), row(2, 10), row(1, 3, 9, 11), row(1, 3, 5, 7, 9, 11)],
+      rows: [row(1, 3, 9, 11), row(0, 2, 4, 8, 10, 12), row(1, 3, 9, 11), row(0, 2, 4, 8, 10, 12), row(3, 5, 7, 9)],
     },
   ],
 };

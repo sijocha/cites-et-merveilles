@@ -1,6 +1,6 @@
 # Cités & Merveilles
 
-Jeu de stratégie mobile en tour par tour (portrait), duel de 20 à 25 minutes : draft de cartes, cités à biomes et merveilles modulaires.
+Jeu de stratégie mobile en tour par tour (téléphone en paysage), duel de 20 à 25 minutes : draft de cartes, cités à biomes et merveilles modulaires.
 
 Règles de référence : **Règles v0.5** (document du projet). Toutes les valeurs sont provisoires et se règlent par simulation.
 
@@ -24,7 +24,7 @@ npm run build      # vérification TypeScript + build de production
 | `src/engine/gameEngine.ts` | Moteur pur et déterministe (graine) : `createGame`, `submitAction`, `legalActions`, `computeScore` |
 | `src/ai/simpleAI.ts` | IA à heuristiques (4 stratégies), adversaire solo et joueur de simulation |
 | `scripts/simulate.ts` | Simulateur d'équilibrage |
-| `src/App.tsx`, `src/components/` | Interface mobile : marché central, merveilles, pistes latérales, passage d’Âge, tutoriel |
+| `src/App.tsx`, `src/components/` | Interface mobile en paysage : ta cité à gauche, marché au centre, cité rivale à droite, piste militaire horizontale, passage d’Âge, tutoriel |
 
 Le moteur n'a aucune dépendance au navigateur : le même code servira dans une Edge Function Supabase pour le multijoueur.
 

@@ -5,4 +5,4 @@
 - Toute nouvelle carte ou merveille utilise les briques `Effect` / `Scoring` existantes ; un nouvel effet demande un test.
 - Avant de proposer un changement d'équilibrage : `npm run simulate -- 2000` avant/après.
 - Supabase (à venir) : la main et la réserve secrète vont dans une table séparée lisible par son seul propriétaire (RLS filtre des lignes, pas des colonnes).
-- Interface : portrait mobile, largeur max 430 px.
+- Interface : téléphone en PAYSAGE, format de conception 844 × 390 (zones sûres : encoche ~47 px de chaque côté, barre d’accueil ~21 px en bas, via `env(safe-area-inset-*)`). Ta cité à gauche, cité rivale à droite, marché au centre (5 rangées au plus). En portrait, écran « Tourne ton téléphone ». Tablette plus tard.

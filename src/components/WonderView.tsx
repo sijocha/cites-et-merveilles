@@ -10,15 +10,17 @@ interface Props {
   focus?: number | null;
   waiting?: number | null;
   onFocus?: (step: number) => void;
+  /** Vue réduite (cité rivale) : les blocs sans texte. */
+  compact?: boolean;
 }
 
-export function WonderView({ player, focus = null, waiting = null, onFocus }: Props) {
+export function WonderView({ player, focus = null, waiting = null, onFocus, compact = false }: Props) {
   if (!player.wonderId) return null;
   const wonder = getWonder(player.wonderId);
   const open = availableSteps(player);
   const rows = Math.max(...wonder.steps.map((s) => s.cell[1])) + 1;
   return (
-    <div className="wonder-view" aria-label={`${wonder.name} : ${player.doneSteps.length} étapes sur ${wonder.steps.length}`}>
+    <div className={`wonder-view ${compact ? 'compact' : ''}`} aria-label={`${wonder.name} : ${player.doneSteps.length} étapes sur ${wonder.steps.length}`}>
       <div className="plan" style={{ gridTemplateRows: `repeat(${rows}, auto)` }}>
         {wonder.steps.map((step, i) => {
           const done = player.doneSteps.includes(i);
@@ -36,6 +38,7 @@ export function WonderView({ player, focus = null, waiting = null, onFocus }: Pr
               disabled={!isOpen || !onFocus}
               onClick={() => onFocus?.(i)}
             >
+              {!compact && <>
               <span className="block-name">{step.major && '✦ '}{step.name}</span>
               {state === 'open' && (
                 <span className="slots">
@@ -52,11 +55,12 @@ export function WonderView({ player, focus = null, waiting = null, onFocus }: Pr
                 <span className="recipe">{RESOURCES.filter((r) => step.recipe[r]).map((r) => `${step.recipe[r]}${RES_ICON[r]}`).join(' ')}</span>
               )}
               <span className="block-pv">{step.pv} PV</span>
+              </>}
             </button>
           );
         })}
       </div>
-      {onFocus && focus !== null && !player.wonderDone && (
+      {!compact && onFocus && focus !== null && !player.wonderDone && (
         <div className="site-hint">
           {waiting === focus
             ? `✦ « ${wonder.steps[focus].name} » est remplie : sacrifie une carte du marché pour l'achever`
