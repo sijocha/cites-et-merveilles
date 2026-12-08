@@ -137,7 +137,7 @@ describe('matériaux et chantier', () => {
     me.wonderId = 'colosse';
     me.sites = getWonder('colosse').steps.map(() => emptyBag());
     me.doneSteps = [0, 1, 2, 3];
-    me.stock = { ...emptyBag(), verre: 2, pierre: 3, bois: 1 };
+    me.stock = { ...emptyBag(), verre: 2, pierre: 3, bois: 2 };
     s = submitAction(s, p, { ...sell(s), place: autoPlace(me, 4), placeStep: 4 });
     expect(awaitingSacrifice(s, s.players[p])).toBe(4);
     while (s.current !== p) s = submitAction(s, s.current, sell(s));
@@ -154,7 +154,7 @@ describe('matériaux et chantier', () => {
     pl.sites = getWonder('colosse').steps.map(() => emptyBag());
     pl.doneSteps = [0, 1, 2, 3];
     pl.permanents.push({ kind: 'noSacrifice' });
-    pl.stock = { ...emptyBag(), verre: 2, pierre: 3, bois: 1 };
+    pl.stock = { ...emptyBag(), verre: 2, pierre: 3, bois: 2 };
     expect(submitAction(t, q, { ...sell(t), place: autoPlace(pl, 4), placeStep: 4 }).players[q].doneSteps).toContain(4);
   });
   it('refuse des matériaux inutiles et un sacrifice sans grande étape remplie', () => {

@@ -44,7 +44,7 @@ export const AI_STRATEGY_LABEL: Record<AIStrategy, string> = {
 };
 
 const WEIGHTS: Record<AIStrategy, { infra: number; military: number; science: number; prestige: number }> = {
-  wonder: { infra: 2.2, military: 0.8, science: 0.8, prestige: 1 },
+  wonder: { infra: 2, military: 1, science: 1.1, prestige: 1.5 },
   military: { infra: 1.2, military: 2.5, science: 0.8, prestige: 1 },
   science: { infra: 1.2, military: 0.8, science: 2.2, prestige: 1 },
   balanced: { infra: 1.6, military: 1.2, science: 1.2, prestige: 1.2 },
@@ -158,7 +158,7 @@ const denialValue = (state: GameState, p: PlayerIndex, card: CardDef) => {
 
 const chooseBuy = (state: GameState, me: PlayerState, strategy: AIStrategy): Resource | undefined => {
   const need = nearNeed(me);
-  const minCoins = strategy === 'wonder' ? 0 : 3;
+  const minCoins = strategy === 'wonder' ? 4 : 3;
   if (bagTotal(me.stock) >= stockCap(state, me)) return undefined;
   let best: Resource | undefined;
   for (const r of RESOURCES) {

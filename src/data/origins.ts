@@ -13,8 +13,9 @@ export const ORIGINS: OriginDef[] = [
     id: 'maitre_oeuvre',
     name: "Maître d'œuvre",
     story: 'Tu as appris sur les chantiers, les mains dans la pierre.',
-    description: '1 Bois, 1 Argile et 1 Pierre pour commencer, puis +1 Bois par tour.',
+    description: '1 Bois, 1 Argile, 1 Pierre et 1 pièce pour commencer, puis +1 Bois par tour.',
     effects: [
+      { kind: 'coins', amount: 1 },
       { kind: 'resources', bag: { bois: 1, argile: 1, pierre: 1 } },
       { kind: 'income', bag: { bois: 1 } },
     ],
@@ -23,10 +24,10 @@ export const ORIGINS: OriginDef[] = [
     id: 'stratege',
     name: 'Ancien stratège',
     story: 'Avant de bâtir, tu as commandé des armées.',
-    description: '+2 de Force et +2 pièces.',
+    description: '+2 de Force et +1 pièce.',
     effects: [
       { kind: 'force', amount: 2 },
-      { kind: 'coins', amount: 2 },
+      { kind: 'coins', amount: 1 },
     ],
   },
 ];
