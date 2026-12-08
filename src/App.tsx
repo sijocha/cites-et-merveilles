@@ -261,7 +261,6 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
           ))}
         </div>
         <div className="dock-actions">
-          <button onClick={() => setScience(true)}>Sciences</button>
           <button aria-label="Quitter la partie" onClick={onQuit}>✕</button>
         </div>
       </footer>
