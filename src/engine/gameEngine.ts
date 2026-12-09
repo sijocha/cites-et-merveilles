@@ -146,13 +146,14 @@ export const takableSlots = (state: GameState) => state.market.filter((s) => isT
 
 export const getSlot = (state: GameState, id: number) => state.market.find((s) => s.id === id);
 
-const buildMarket = (rows: number[][], cards: string[]): MarketSlot[] => {
+const buildMarket = (rows: number[][], cards: string[], faces?: string[]): MarketSlot[] => {
   const market: MarketSlot[] = [];
   let i = 0;
   rows.forEach((xs, row) => {
-    // Rangée la plus proche visible, puis alternance cachée / visible vers le fond.
-    const faceUp = (rows.length - 1 - row) % 2 === 0;
-    for (const x of xs) {
+    // Motif propre à la forme ; sinon rangée la plus proche visible, puis alternance cachée / visible vers le fond.
+    const alternate = (rows.length - 1 - row) % 2 === 0;
+    for (const [k, x] of xs.entries()) {
+      const faceUp = faces ? faces[row][k] === 'o' : alternate;
       market.push({ id: i, row, x, cardId: cards[i], faceUp, taken: false });
       i += 1;
     }
@@ -185,7 +186,7 @@ const dealAge = (state: GameState, age: Age, first: PlayerIndex) => {
   if (layoutSize(layout) !== ageCards.length) throw new Error(`Disposition ${layout.name} : ${layoutSize(layout)} places pour ${ageCards.length} cartes`);
   const { result, rng } = shuffle(ageCards, state.rng);
   state.rng = rng;
-  state.market = buildMarket(layout.rows, result);
+  state.market = buildMarket(layout.rows, result, layout.faces);
   state.layoutName = layout.name;
   state.order = snakeOrder(first, ageCards.length);
   state.pick = 0;

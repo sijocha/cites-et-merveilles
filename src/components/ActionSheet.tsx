@@ -107,6 +107,7 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
           <strong>{card.name}</strong>
           <span>{describeCard(card.id)}</span>
         </div>
+        <div className="sheet-body">
 
         <div className="sheet-section">
           <span className="sheet-title">1. Acheter 1 matériau (facultatif)</span>
@@ -186,6 +187,7 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
           </label>
         </div>
         <button className="link" onClick={onClose}>Choisir une autre carte</button>
+        </div>
       </div>
     </div>
   );

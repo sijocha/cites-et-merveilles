@@ -7,8 +7,8 @@ const STEPS = [
   { title: 'Le marché', text: 'Les cartes se chevauchent. Seules celles que rien ne recouvre sont prenables (bordure dorée). Une carte cachée se retourne quand elle se libère : prendre une carte en offre parfois une meilleure à ton rival.' },
   { title: 'La merveille', text: 'Ta merveille se bâtit comme un plan : un pied, puis l’autre, une jambe… Touche un bloc ouvert pour y envoyer tes matériaux. Les grandes étapes ✦ demandent en plus le sacrifice d’une carte du marché.' },
   { title: 'Les matériaux', text: 'Bois, Argile et Pierre dès l’Âge I. Le Verre arrive à l’Âge II, le Marbre à l’Âge III : aucune merveille ne s’achève avant la fin.' },
-  { title: 'L’armée', text: 'Un seul jeton pour deux armées : chaque point de Force le pousse vers ton rival. À 4 cases d’avance, il perd 3 pièces ; à 7, il en perd 5. À 10, tu gagnes. Les raids détruisent des matériaux dans son stock, le sabotage s’attaque à son chantier.' },
-  { title: 'La science', text: 'Un symbole que tu as déjà n’est jamais perdu : il te fait choisir une découverte, un bonus permanent. Touche la colonne 🔬 pour les consulter.' },
+  { title: 'L’armée', text: 'Un seul jeton pour deux armées : chaque point de Force le pousse vers le haut de la colonne de gauche, vers la victoire. À 4 cases d’avance, il perd 3 pièces ; à 7, il en perd 5. À 10, tu gagnes. Les raids détruisent des matériaux dans son stock, le sabotage s’attaque à son chantier.' },
+  { title: 'La science', text: 'Un symbole que tu as déjà n’est jamais perdu : il te fait choisir une découverte, un bonus permanent. La colonne de droite montre tes symboles et ceux de ton rival : touche-la pour consulter les découvertes.' },
   { title: 'Les Monuments', text: 'Les cartes Monument ne font rien pendant la partie : elles rapportent des points de victoire au décompte final. Ce sont les mêmes PV que ceux de ta merveille.' },
 ];
 

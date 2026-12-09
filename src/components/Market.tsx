@@ -26,19 +26,19 @@ export function Market({ game, me, myTurn, selected, aiPick = null, onSelect }: 
   const rows = Math.max(...game.market.map((s) => s.row)) + 1;
   const width = ((maxX + 2) * CARD_W) / 2;
   const height = (rows - 1) * ROW_STEP + CARD_H;
-  // Le marché garde ses proportions et se réduit pour tenir dans la largeur de l'écran.
+  // Le marché garde ses proportions et se met à l'échelle de la place libre, en largeur comme en hauteur.
   const wrap = useRef<HTMLDivElement>(null);
-  const [avail, setAvail] = useState(width);
+  const [avail, setAvail] = useState({ w: width, h: height });
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setAvail(el.clientWidth));
+    const ro = new ResizeObserver(() => setAvail({ w: el.clientWidth, h: el.clientHeight }));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const scale = Math.min(1.25, avail / width);
+  const scale = Math.max(0.5, Math.min(1.4, avail.w / width, avail.h / height));
   return (
-    <div className="market-wrap" ref={wrap} style={{ height: height * scale }}>
+    <div className="market-wrap" ref={wrap}>
       <div className="market" style={{ width, height, transform: `scale(${scale})` }}>
         {game.market.map((slot) => {
           if (slot.taken) return null;

@@ -1,4 +1,4 @@
-// Interface mobile portrait (DOM). La scène PixiJS remplacera la merveille dessinée en blocs à l'étape suivante.
+// Interface mobile en paysage (DOM) : ta cité à gauche, la cité rivale à droite, le marché au centre. La scène PixiJS remplacera la merveille dessinée en blocs à l'étape suivante.
 import { useEffect, useState } from 'react';
 import { AI_STRATEGIES, AI_STRATEGY_LABEL, chooseAction, type AIStrategy } from './ai/simpleAI';
 import { BIOMES } from './data/biomes';
@@ -7,6 +7,7 @@ import { getEvent } from './data/events';
 import { getWonder } from './data/wonders';
 import { autoPlace, availableSteps, awaitingSacrifice, bagTotal, beginAge, choosePrologue, createGame, isUnlocked, stockCap, submitAction, suggestedStep } from './engine/gameEngine';
 import { getDiscovery } from './data/discoveries';
+import { getOrigin } from './data/origins';
 import { DiscoveriesModal } from './components/Discoveries';
 import { RULES } from './engine/rules';
 import { ActionSheet } from './components/ActionSheet';
@@ -15,12 +16,12 @@ import { EndGameModal } from './components/EndGameModal';
 import { Market } from './components/Market';
 import { Prologue } from './components/Prologue';
 import { RivalCity } from './components/RivalCity';
-import { MilitaryTrack, ScienceGrid } from './components/TelemetrySidebars';
+import { MilitaryTrack, ScienceColumn } from './components/TelemetrySidebars';
 import { Tutorial } from './components/Tutorial';
 import { WonderView } from './components/WonderView';
 import { WonderReveal } from './components/WonderReveal';
 import { actionLabel, COIN, describeCard, fmtBag, RES_ICON, RES_LABEL, ROMAN } from './ui/labels';
-import { RESOURCES, type GameState, type TurnAction, type TurnReport } from './types/game';
+import { RESOURCES, type GameState, type PlayerState, type TurnAction, type TurnReport } from './types/game';
 
 const TUTORIAL_KEY = 'cm-tutorial-v05';
 
@@ -37,11 +38,36 @@ export default function App() {
     setGame(g);
   };
 
-  if (!game) return <Home onStart={start} />;
-  if (game.phase === 'prologue') {
-    return <Prologue game={game} onChoose={(w, o) => setGame(choosePrologue(game, 0, w, o))} />;
-  }
-  return <GameScreen game={game} strategy={strategy} onChange={setGame} onQuit={() => setGame(null)} />;
+  const screen = !game ? (
+    <Home onStart={start} />
+  ) : game.phase === 'prologue' ? (
+    <Prologue game={game} onChoose={(w, o) => setGame(choosePrologue(game, 0, w, o))} />
+  ) : (
+    <GameScreen game={game} strategy={strategy} onChange={setGame} onQuit={() => setGame(null)} />
+  );
+  return (
+    <>
+      {screen}
+      <RotateHint />
+    </>
+  );
+}
+
+/** Safari sur iPhone ne bloque pas l'orientation : en portrait, on demande de tourner le téléphone. */
+function RotateHint() {
+  return (
+    <div className="rotate-hint" role="alert">
+      <svg width="96" height="96" viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <rect x="42" y="18" width="36" height="64" rx="6" strokeDasharray="4 4" opacity=".5" />
+        <rect x="28" y="62" width="64" height="36" rx="6" />
+        <path d="M88 30 a30 30 0 0 1 10 26" strokeLinecap="round" />
+        <path d="M92 52 l6 5 l4 -7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <h2>Tourne ton téléphone</h2>
+      <p>Cités &amp; Merveilles se joue à l'horizontale : ta cité à gauche, celle de ton rival à droite, le marché entre les deux.</p>
+      <small>La partie reprend dès que l'écran est en paysage.</small>
+    </div>
+  );
 }
 
 function Home({ onStart }: { onStart: () => void }) {
@@ -148,43 +174,29 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
   return (
     <main className="app game">
       <header className="top">
-        <div className="topbar">
-          <button className="link" onClick={onQuit}>✕</button>
-          <span>Âge {ROMAN[game.age]} · {game.layoutName}</span>
-          <span title={getEvent(game.eventId).description}>✨ {getEvent(game.eventId).name}</span>
-          <span>{myPicksLeft} tour(s)</span>
-        </div>
-        <button className="rival-strip" onClick={() => setVisit(true)}>
-          <span className="who">{ai.name} <small>({AI_STRATEGY_LABEL[strategy]})</small></span>
-          <span>{BIOMES[ai.biome].name}</span>
-          <span className="mini-tower">
-            {getWonder(ai.wonderId).steps.map((_, i) => (
-              <i key={i} className={i < ai.doneSteps.length ? 'on' : ''} />
-            ))}
-          </span>
-          <span>⚔️{ai.force}</span>
-          <span>{ai.coins}{COIN}</span>
-          <span className="visit">Voir sa cité ›</span>
+        <Medallion player={me} label="Toi" sameBiome={me.biome === ai.biome} />
+        <button className="age-ribbon" title={getEvent(game.eventId).description} onClick={() => setToast(`✨ ${getEvent(game.eventId).name} : ${getEvent(game.eventId).description}`)}>
+          Âge {ROMAN[game.age]} · {game.layoutName} · {myPicksLeft} tour(s)
         </button>
       </header>
 
+      {/* Équilibre : militaire à gauche, ta merveille et le marché au centre, rival et science à droite. */}
       <MilitaryTrack me={me} ai={ai} />
 
-      <section className="mid">
-        <div className="my-wonder">
-          <div className="wonder-title">
-            <strong>{wonder.name}</strong>
-            <span>{me.doneSteps.length}/{wonder.steps.length} étapes</span>
-          </div>
-          <WonderView player={me} focus={focus} waiting={waiting} onFocus={setFocus} />
-          {game.graceTurnsLeft !== null && game.phase !== 'finished' && (
-            <div className="grace">
-              🕯️ {me.firstWonder ? `Préparatifs de l'inauguration de ${wonder.name}` : `${ai.name} prépare l'inauguration de sa merveille`} :
-              encore {game.graceTurnsLeft} tour(s) avant que la merveille ne s'illumine
-            </div>
-          )}
+      <section className="city mine" aria-label="Ta cité">
+        <div className="wonder-title">
+          <strong>{wonder.name}</strong>
+          <span>{me.doneSteps.length}/{wonder.steps.length}</span>
         </div>
+        <WonderView player={me} focus={focus} waiting={waiting} onFocus={setFocus} />
+        {game.graceTurnsLeft !== null && game.phase !== 'finished' && (
+          <div className="grace">
+            🕯️ {me.firstWonder ? 'Inauguration' : `${ai.name} prépare son inauguration`} dans {game.graceTurnsLeft} tour(s)
+          </div>
+        )}
+      </section>
 
+      <section className="mid">
         <div className={`turn-banner ${myTurn ? 'me' : 'ai'}`}>
           {game.phase === 'finished'
             ? 'Partie terminée'
@@ -192,45 +204,66 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
               ? 'À toi : touche une carte à bord doré'
               : `${ai.name} réfléchit…`}
         </div>
-        {income && (
-          <div className="income">
-            Ce tour : +{income.coins} {COIN} {fmtBag(income.resources)}
-            {canPlace > 0 && <> · tu peux poser {canPlace} matériau(x) sur le chantier visé</>}
-          </div>
-        )}
         <Market game={game} me={me} myTurn={myTurn} selected={selected} aiPick={aiPick} onSelect={setSelected} />
-        <ul className="journal">
-          {journal.map((line, i) => (
-            <li key={i} className={i === 0 ? 'latest' : ''}>{line}</li>
+        <div className="mid-foot">
+          {income && (
+            <div className="income">
+              Ce tour : +{income.coins} {COIN} {fmtBag(income.resources)}
+              {canPlace > 0 && <> · {canPlace} matériau(x) à poser</>}
+            </div>
+          )}
+          {journal[0] && <div className="journal-line">{journal[0]}</div>}
+        </div>
+      </section>
+
+      <aside className="side-right">
+        <section className="rival-mini" aria-label={`Cité de ${ai.name}`} onClick={() => setVisit(true)}>
+          <div className="rm-head">
+            <span className={`banner b-${ai.biome} ${me.biome === ai.biome ? 'edged' : ''}`} aria-hidden />
+            <strong title={`${ai.name} · ${AI_STRATEGY_LABEL[strategy]} · ${BIOMES[ai.biome].name}`}>{ai.name}</strong>
+          </div>
+          <WonderView player={ai} compact />
+          <div className="rm-steps">
+            <span>{ai.doneSteps.length}/{getWonder(ai.wonderId).steps.length} étapes</span>
+            <i style={{ width: `${(100 * ai.doneSteps.length) / getWonder(ai.wonderId).steps.length}%` }} />
+          </div>
+          <button className="visit" onClick={(e) => { e.stopPropagation(); setVisit(true); }}>Voir en grand</button>
+        </section>
+        <ScienceColumn me={me} ai={ai} onOpen={() => setScience(true)} />
+      </aside>
+
+      <footer className="dock">
+        <div className="purse" title="Ta bourse">
+          <span className="purse-n">{me.coins}</span>
+          <span>{COIN}</span>
+        </div>
+        <div className="stock" title="Ton stock de matériaux">
+          {RESOURCES.map((r) => (
+            <span key={r} className={`res ${r} ${isUnlocked(game, r) ? '' : 'locked'}`} title={isUnlocked(game, r) ? RES_LABEL[r] : `${RES_LABEL[r]} : Âge ${ROMAN[RULES.unlockAge[r]]}`}>
+              <span className="res-icon">{RES_ICON[r]}</span>
+              <b>{isUnlocked(game, r) ? me.stock[r] : '🔒'}</b>
+            </span>
           ))}
-        </ul>
-      </section>
-
-      <ScienceGrid me={me} ai={ai} onOpen={() => setScience(true)} />
-
-      <section className="dock">
-        <div className="dock-row">
-          <div className="purse" title="Ta bourse">
-            <span className="purse-n">{me.coins}</span>
-            <span>{COIN} bourse</span>
-          </div>
-          <div className="stock" title="Ton stock de matériaux">
-            {RESOURCES.map((r) => (
-              <span key={r} className={`res ${r} ${isUnlocked(game, r) ? '' : 'locked'}`} title={isUnlocked(game, r) ? RES_LABEL[r] : `${RES_LABEL[r]} : Âge ${ROMAN[RULES.unlockAge[r]]}`}>
-                <span className="res-icon">{RES_ICON[r]}</span>
-                <b>{isUnlocked(game, r) ? me.stock[r] : '🔒'}</b>
-              </span>
-            ))}
-            <small className="cap">{bagTotal(me.stock)}/{cap}</small>
-          </div>
+          <small className="cap">{bagTotal(me.stock)}/{cap}</small>
         </div>
-        <div className="dock-row small">
-          <span className="biome-tag" title={BIOMES[me.biome].description}>🌍 {BIOMES[me.biome].name} : {BIOMES[me.biome].description}</span>
+        <button
+          className={`reserve-card ${me.reserved ? 'full' : ''}`}
+          onClick={() => me.reserved && setToast(`🂠 Ta réserve : ${getCard(me.reserved).name} · ${describeCard(me.reserved)}`)}
+          title={me.reserved ? `Ta réserve : ${getCard(me.reserved).name}` : 'Réserve vide'}
+        >
+          {me.reserved ? <span>{getCard(me.reserved).name}</span> : <span>réserve vide</span>}
+        </button>
+        <div className="effects">
+          <span className="effect" title={`${BIOMES[me.biome].name} : ${BIOMES[me.biome].description}`} onClick={() => setToast(`🌍 ${BIOMES[me.biome].name} : ${BIOMES[me.biome].description}`)}>🌍</span>
+          <span className="effect" title={getOrigin(me.originId).name} onClick={() => setToast(`🎖️ ${getOrigin(me.originId).name}`)}>🎖️</span>
+          {me.discoveries.map((d) => (
+            <span key={d} className="effect" title={getDiscovery(d).name} onClick={() => setScience(true)}>💡</span>
+          ))}
         </div>
-        {me.reserved && (
-          <div className="reserved">🂠 Ta réserve : <b>{getCard(me.reserved).name}</b> · {describeCard(me.reserved)}</div>
-        )}
-      </section>
+        <div className="dock-actions">
+          <button aria-label="Quitter la partie" onClick={onQuit}>✕</button>
+        </div>
+      </footer>
 
       {selected !== null && myTurn && (
         <ActionSheet key={`${game.turn}-${selected}`} game={game} p={0} slot={selected} focus={focus} onPlay={play} onClose={() => setSelected(null)} />
@@ -250,5 +283,19 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
       )}
       {game.phase === 'finished' && game.result && !reveal && <EndGameModal game={game} onRestart={onQuit} />}
     </main>
+  );
+}
+
+/** Médaillon (portrait à venir) et bannière du joueur, aux couleurs de son biome. */
+function Medallion({ player, label, sameBiome, rival = false }: { player: PlayerState; label: string; sameBiome: boolean; rival?: boolean }) {
+  return (
+    <div className={`medallion ${rival ? 'rival' : ''}`}>
+      <span className="portrait" aria-hidden>{player.name.slice(0, 1)}</span>
+      <span className={`banner b-${player.biome} ${sameBiome && rival ? 'edged' : ''}`} aria-hidden />
+      <span className="who">
+        <strong>{label}</strong>
+        <small>{BIOMES[player.biome].name}</small>
+      </span>
+    </div>
   );
 }
