@@ -2,7 +2,7 @@
 // Les images viennent du dossier partagé merveilles/<id>/calques/ et sont préparées par
 // `python3 scripts/calques.py <dossier merveilles/>` (recadrage sur la boîte utile, réduction, WebP).
 // calques.json donne, en pixels du cadre peint d'origine (1664×2408), la boîte de la scène et de chaque calque.
-// Une merveille sans calques (le Colosse pour l'instant) garde le plan en blocs.
+// Une merveille sans calques garde le plan en blocs.
 
 type Box = [x: number, y: number, w: number, h: number];
 interface Manifest {
@@ -70,7 +70,22 @@ const RULES: Record<string, ArtRules> = {
     ],
     final: 'finale',
   },
-  // Colosse : calques attendus dans merveilles/colosse/calques/. Les déclarer ici une fois préparés.
+  // Étapes : 0 Fondation gauche, 1 Fondation droite, 2 Jambe gauche, 3 Jambe droite, 4 Torse,
+  // 5 Bras gauche à l'arc, 6 Bras droit au flambeau, 7 Tête couronnée (avec la cape). Pas de variante.
+  // Ordre : la pile du fond et sa jambe, puis la pile de devant et sa jambe, puis le haut du corps.
+  colosse: {
+    layers: [
+      { file: '00_socle' },
+      { file: '01_fondation_gauche', step: 0 },
+      { file: '02_jambe_gauche', step: 2 },
+      { file: '03_fondation_droite', step: 1 },
+      { file: '04_jambe_droite', step: 3 },
+      { file: '05_torse', step: 4 },
+      { file: '06_bras_arc', step: 5 },
+      { file: '07_bras_flambeau', step: 6 },
+      { file: '08_tete', step: 7 },
+    ],
+  },
 };
 
 const manifests = import.meta.glob<Manifest>('../assets/merveilles/*/calques.json', { eager: true, import: 'default' });
