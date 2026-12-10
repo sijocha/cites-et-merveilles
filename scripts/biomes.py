@@ -3,7 +3,7 @@
 Usage : python3 scripts/biomes.py <dossier biomes/> [id ...]
 
 Chaque biome a un dossier <id>/couches/ dans le dossier partagé, toutes les couches au même cadre
-(2688 × 1512, paysage 16:9) : 0_ciel.jpg, 1_decor.png, 2_debarcadere.png (facultatif), 4_promontoire.png.
+(paysage 16:9, 2688 × 1512 ou 2636 × 1472 selon Gemini) : 0_ciel.jpg, 1_decor.png, 2_debarcadere.png (facultatif), 4_promontoire.png.
 Chaque couche est recadrée sur sa boîte utile, réduite à ÉCHELLE et écrite en WebP dans
 src/assets/biomes/<id>/. biome.json donne le cadre, la boîte de chaque couche et la place de la merveille :
 la boîte (en pixels du décor) où se pose le cadre peint des merveilles (1664 × 2408, commun aux quatre).
@@ -19,9 +19,12 @@ ECHELLE = 0.762  # 2688 px → 2048 px : net sur un écran ×3 quand le décor c
 QUALITE = 80
 DEST = Path(__file__).resolve().parent.parent / 'src' / 'assets' / 'biomes'
 
-# Place de la merveille, mesurée sur l'image d'ambiance (Phare peint dans le décor) :
-# cadre 1664 × 2408 × 0,581, coin haut-gauche en (349, −31).
-MERVEILLE = {'littoral': [349.4, -31.0, 966.7, 1398.9]}
+# Place de la merveille, mesurée sur l'image d'ambiance (la merveille peinte dans le décor, appariement SIFT) :
+# boîte du cadre 1664 × 2408 en pixels du décor. Littoral : Phare, ×0,581.
+MERVEILLE = {
+    'littoral': [349.4, -31.0, 966.7, 1398.9],
+    'desertique': [176.6, -217.2, 1089.1, 1576.1],  # Nécropole peinte dans le désert : ×0,6545
+}
 COUCHES = [('ciel', '0_ciel.jpg'), ('decor', '1_decor.png'), ('debarcadere', '2_debarcadere.png'), ('promontoire', '4_promontoire.png')]
 
 
