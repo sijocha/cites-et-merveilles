@@ -419,9 +419,9 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 .scene-box { flex: 1; min-height: 0; container-type: size; display: flex; align-items: flex-end; justify-content: center;
   background: radial-gradient(50% 45% at 50% 55%, #efe6d2 0%, #ddd0b4d9 55%, #d9ccb000 100%); border-radius: 3px; }
 .scene { --ar: 1; position: relative; width: min(100cqw, calc(100cqh * var(--ar))); aspect-ratio: var(--ar); }
-.scene .layer { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; animation: layer-in 0.7s ease-out; }
-.scene .layer.ghost { opacity: 0.38; filter: grayscale(0.7) sepia(0.4) brightness(1.15) drop-shadow(0 0 4px #e8c37a); animation: ghost 2.4s ease-in-out infinite; }
-.scene .layer.ghost.waiting { animation-duration: 1.1s; }
+.scene .layer, .biome-stage .layer { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; animation: layer-in 0.7s ease-out; }
+.scene .layer.ghost, .biome-stage .layer.ghost { opacity: 0.38; filter: grayscale(0.7) sepia(0.4) brightness(1.15) drop-shadow(0 0 4px #e8c37a); animation: ghost 2.4s ease-in-out infinite; }
+.scene .layer.ghost.waiting, .biome-stage .layer.ghost.waiting { animation-duration: 1.1s; }
 @keyframes layer-in { from { opacity: 0; transform: translateY(-6%); } to { opacity: 1; transform: none; } }
 @keyframes ghost { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.5; } }
 .sites { flex: none; display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none; }
@@ -435,3 +435,21 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 .rival-mini .wonder-view.painted { flex: 1 0 50px; max-height: 96px; }
 .rival-mini .scene-box { background: radial-gradient(50% 45% at 50% 55%, #efe6d2cc, #d9ccb000 100%); }
 .rival-city .wonder-view.painted { height: min(52dvh, 220px); flex: none; }
+
+/* Décor peint du biome : la merveille posée dans son paysage, fragment de carte qui se fond dans la brume.
+   La scène couvre la boîte en gardant la merveille près du centre ; trois plans dérivent très lentement. */
+.scene-box.biome { position: relative; display: block; overflow: hidden; background: #d9dcd4;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 92%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 92%, transparent);
+  mask-composite: intersect; }
+.biome-stage { --w: max(100cqw, calc(100cqh * var(--bar))); position: absolute; bottom: 0; width: var(--w); aspect-ratio: var(--bar);
+  left: clamp(calc(100cqw - var(--w)), calc(50cqw - var(--fx) * var(--w)), 0px); }
+.biome-stage .plane { position: absolute; inset: 0; --amp: 0%; transform: scale(1.03); animation: drift 26s ease-in-out infinite alternate; }
+.biome-stage .plane.far { --amp: -0.25%; }
+.biome-stage .plane.mid { --amp: 0.35%; }
+.biome-stage .plane.near { --amp: 0.9%; }
+.biome-stage .decor { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; }
+.biome-mist { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to right, #e6e9e3b3, #e6e9e300 14%, #e6e9e300 86%, #e6e9e3b3), linear-gradient(to top, #e6e9e340, #e6e9e300 30%); }
+@keyframes drift { from { transform: scale(1.03) translateX(calc(var(--amp) * -1)); } to { transform: scale(1.03) translateX(var(--amp)); } }
+@media (prefers-reduced-motion: reduce) { .biome-stage .plane { animation: none; } }

@@ -1,8 +1,10 @@
 // La merveille dessinée comme un plan : chaque étape a sa place (pied gauche, pied droit, buste…).
 // Les étapes ouvertes montrent leur recette et les matériaux déjà posés ; on touche un bloc pour le viser.
 // Quand la merveille a ses calques peints, on montre la peinture qui grandit bloc par bloc (le bloc visé
-// en fantôme) et les chantiers ouverts dessous ; sinon, le plan en blocs.
+// en fantôme) et les chantiers ouverts dessous ; sinon, le plan en blocs. Si le biome du joueur a son décor
+// peint, la merveille s'y pose (ciel, décor, débarcadère, merveille, promontoire, en légère parallaxe).
 import type { CSSProperties } from 'react';
+import { biomeArt } from '../data/biomeArt';
 import { wonderArt, type PlacedLayer } from '../data/wonderArt';
 import { getWonder } from '../data/wonders';
 import { availableSteps, remainingNeed } from '../engine/gameEngine';
@@ -45,14 +47,47 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
         style={{ left: `${l.left}%`, top: `${l.top}%`, width: `${l.width}%`, height: `${l.height}%` }}
       />
     );
+    const biome = compact ? null : biomeArt(player.biome);
+    const inBiome = (l: PlacedLayer, ghost = false) => {
+      const at = biome!.placeWonder(l.box);
+      return (
+        <img
+          key={(ghost ? 'g-' : '') + l.key}
+          className={`layer ${ghost ? 'ghost' : ''} ${ghost && waiting === focus ? 'waiting' : ''}`}
+          src={l.src}
+          alt=""
+          draggable={false}
+          style={{ left: `${at.left}%`, top: `${at.top}%`, width: `${at.width}%`, height: `${at.height}%` }}
+        />
+      );
+    };
+    const decor = (l: { key: string; src: string; left: number; top: number; width: number; height: number }) => (
+      <img key={l.key} className="decor" src={l.src} alt="" draggable={false}
+        style={{ left: `${l.left}%`, top: `${l.top}%`, width: `${l.width}%`, height: `${l.height}%` }} />
+    );
     return (
       <div className={`wonder-view painted ${compact ? 'compact' : ''}`} role="img" aria-label={label}>
-        <div className="scene-box">
-          <div className="scene" style={{ '--ar': art.ratio } as CSSProperties}>
-            {art.layers.map((l) => layer(l))}
-            {art.ghost.map((l) => layer(l, true))}
+        {biome ? (
+          <div className={`scene-box biome b-${player.biome}`} style={{ '--bar': biome.ratio, '--fx': biome.focusX } as CSSProperties}>
+            <div className="biome-stage">
+              <div className="plane far">{biome.back.filter((l) => l.key === 'ciel').map(decor)}</div>
+              <div className="plane mid">
+                {biome.back.filter((l) => l.key !== 'ciel').map(decor)}
+                {art.layers.map((l) => inBiome(l))}
+                {art.ghost.map((l) => inBiome(l, true))}
+              </div>
+              <div className="plane near">{biome.front.map(decor)}</div>
+            </div>
+            <div className="biome-mist" />
           </div>
-        </div>
+        ) : (
+          <div className="scene-box">
+            <div className="scene" style={{ '--ar': art.ratio } as CSSProperties}>
+              {art.layers.map((l) => layer(l))}
+              {art.ghost.map((l) => layer(l, true))}
+            </div>
+          </div>
+        )}
         {!compact && open.length > 0 && !player.wonderDone && (
           <div className="sites" aria-label="Chantiers ouverts">
             {open.map((i) => {
