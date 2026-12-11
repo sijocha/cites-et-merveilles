@@ -46,7 +46,7 @@ export function ScienceColumn({ me, ai, onOpen }: { me: PlayerState; ai: PlayerS
   const theirs = new Set(ai.symbols).size;
   return (
     <button className="scol" aria-label={`Science : toi ${mine}/${RULES.scienceVictory}, rival ${theirs}/${RULES.scienceVictory}`} onClick={onOpen}>
-      <span className="scol-head"><b title="Toi">{mine}/{RULES.scienceVictory}</b><b title="Rival">{theirs}/{RULES.scienceVictory}</b></span>
+      <span className="scol-head"><b title="Toi">{mine}/{RULES.scienceVictory}</b><b title={ai.name}>{theirs}/{RULES.scienceVictory}</b></span>
       {SCIENCE_SYMBOLS.map((s) => (
         <span key={s} className="scol-row" title={SYMBOL_LABEL[s]}>
           <span className={`symbol ${me.symbols.includes(s) ? 'lit' : ''}`}>

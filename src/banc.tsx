@@ -5,6 +5,7 @@ import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { GameScreen } from './App';
 import { CARDS } from './data/cards';
+import { aiName } from './data/names';
 import { beginAge, choosePrologue, createGame, emptyBag, isTakable } from './engine/gameEngine';
 import { getWonder } from './data/wonders';
 import type { BiomeId, GameState } from './types/game';
@@ -14,7 +15,7 @@ localStorage.setItem('cm-tutorial-v05', '1');
 const q = new URLSearchParams(location.search);
 
 function initial(): GameState {
-  let g = createGame([{ name: 'Toi', biome: (q.get('biome') as BiomeId) ?? undefined }, { name: 'Rival', isAI: true }], Number(q.get('graine') ?? 7));
+  let g = createGame([{ name: 'Toi', biome: (q.get('biome') as BiomeId) ?? undefined }, { name: aiName(Number(q.get('graine') ?? 7)), isAI: true }], Number(q.get('graine') ?? 7));
   g = choosePrologue(g, 0, q.get('merveille') ?? g.prologue[0].wonders[0], g.prologue[0].origins[0]);
   g = choosePrologue(g, 1, g.prologue[1].wonders[0], g.prologue[1].origins[0]);
   const age = Number(q.get('age') ?? 1);

@@ -21,6 +21,7 @@ import { Tutorial } from './components/Tutorial';
 import { WonderView } from './components/WonderView';
 import { WonderReveal } from './components/WonderReveal';
 import { COIN_ART } from './data/coinArt';
+import { aiName } from './data/names';
 import { isInstalled, isIOS, useFullscreen, useInstallPrompt } from './pwa';
 import { actionLabel, COIN, describeCard, fmtBag, RES_ICON, RES_LABEL, ROMAN } from './ui/labels';
 import { RESOURCES, type GameState, type PlayerState, type TurnAction, type TurnReport } from './types/game';
@@ -34,7 +35,7 @@ export default function App() {
   const start = () => {
     setStrategy(AI_STRATEGIES[Math.floor(Math.random() * AI_STRATEGIES.length)]);
     const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
-    let g = createGame([{ name: 'Toi' }, { name: 'Rival', isAI: true }], seed);
+    let g = createGame([{ name: 'Toi' }, { name: aiName(seed), isAI: true }], seed);
     const ai = g.prologue[1];
     g = choosePrologue(g, 1, ai.wonders[seed % 2], ai.origins[(seed >> 1) % 2]);
     setGame(g);
