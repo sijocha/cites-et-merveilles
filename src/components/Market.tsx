@@ -2,6 +2,7 @@
 // Une carte est prenable quand plus aucune carte de la rangée de devant ne la recouvre.
 // Les rangées alternent face visible / face cachée ; une carte cachée se retourne quand elle se libère.
 import { useEffect, useRef, useState } from 'react';
+import type React from 'react';
 import { CARD_BACK_MINI, cardArt } from '../data/cardArt';
 import { getCard } from '../data/cards';
 import { canAfford, cardCost, isTakable } from '../engine/gameEngine';
@@ -37,7 +38,7 @@ export function Market({ game, me, myTurn, selected, aiPick = null, onSelect }: 
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const scale = Math.max(0.5, Math.min(1.4, avail.w / width, avail.h / height));
+  const scale = Math.max(0.5, Math.min(2.4, avail.w / width, avail.h / height));
   return (
     <div className="market-wrap" ref={wrap}>
       <div className="market" style={{ width, height, transform: `scale(${scale})` }}>
@@ -74,6 +75,38 @@ export function Market({ game, me, myTurn, selected, aiPick = null, onSelect }: 
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Marché replié (vue cité) : seulement les cartes prenables et visibles, en éventail, assez grandes pour être lues.
+ * Un toucher sur une carte ouvre sa fiche ; le bandeau déplie le marché complet.
+ */
+export function MarketFan({ game, me, myTurn, selected, aiPick = null, onSelect }: Props) {
+  const cards = game.market.filter((s) => !s.taken && s.faceUp && isTakable(game.market, s));
+  return (
+    <div className="fan" style={{ '--n': cards.length } as React.CSSProperties}>
+      {cards.map((slot, i) => {
+        const card = getCard(slot.cardId);
+        const art = cardArt(card.family);
+        const affordable = canAfford(game, me, card);
+        return (
+          <button
+            key={slot.id}
+            className={`mcard fan-card ${FAMILY_CLASS[card.family]} ${art ? 'painted' : ''} takable ${selected === slot.id ? 'selected' : ''} ${aiPick === slot.id ? 'ai-pick' : ''}`}
+            style={{ '--i': i - (cards.length - 1) / 2 } as React.CSSProperties}
+            disabled={!myTurn}
+            onClick={() => onSelect(slot.id)}
+            aria-label={card.name}
+          >
+            {art && <img className="mc-art" src={art.mini} alt="" draggable={false} />}
+            <span className="mc-glyph">{cardGlyph(card.id)}</span>
+            <span className="mc-name">{card.name}</span>
+            <span className={`mc-cost ${affordable ? 'ok' : 'ko'}`}>{cardCost(game, me, card)}{art ? '' : COIN}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

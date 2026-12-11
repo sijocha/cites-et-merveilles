@@ -20,9 +20,11 @@ interface Props {
   compact?: boolean;
   /** Vue d'ensemble (cité rivale en grand) : tout le décor visible, la merveille entière, le reste à bâtir en fantôme. */
   overview?: boolean;
+  /** Scène plein écran (écran de jeu) : le paysage couvre tout, cadré sur l'emprise complète de la merveille. */
+  stage?: boolean;
 }
 
-export function WonderView({ player, focus = null, waiting = null, onFocus, compact = false, overview = false }: Props) {
+export function WonderView({ player, focus = null, waiting = null, onFocus, compact = false, overview = false, stage = false }: Props) {
   if (!player.wonderId) return null;
   const wonder = getWonder(player.wonderId);
   const open = availableSteps(player);
@@ -69,8 +71,10 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
     );
     // Vue d'ensemble : la scène se cadre sur la merveille entière (bâtie et à venir), pas seulement sur sa base.
     const frame = { '--bar': biome?.ratio, '--fx': biome?.focusX } as Record<string, number | undefined>;
-    if (biome && overview) {
-      const boxes = [...art.layers, ...art.ghost].map((l) => biome.placeWonder(l.box));
+    if (biome && (overview || stage)) {
+      // Cadrage stable : l'emprise de la merveille achevée (bâtie + à venir), pour que la scène ne saute pas à chaque étape.
+      const whole = stage ? wonderArt(wonder.id, player.doneSteps, wonder.steps.length, 'reste') : art;
+      const boxes = whole ? [...whole.layers, ...whole.ghost].map((l) => biome.placeWonder(l.box)) : [];
       if (boxes.length) {
         const x0 = Math.min(...boxes.map((b) => b.left)), x1 = Math.max(...boxes.map((b) => b.left + b.width));
         const y0 = Math.min(...boxes.map((b) => b.top)), y1 = Math.max(...boxes.map((b) => b.top + b.height));
@@ -79,9 +83,9 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
       }
     }
     return (
-      <div className={`wonder-view painted ${compact ? 'compact' : ''} ${overview ? 'overview' : ''}`} role="img" aria-label={label}>
+      <div className={`wonder-view painted ${compact ? 'compact' : ''} ${overview ? 'overview' : ''} ${stage ? 'stage' : ''}`} role="img" aria-label={label}>
         {biome ? (
-          <div className={`scene-box biome b-${player.biome} ${overview ? 'contain' : ''}`} style={frame as CSSProperties}>
+          <div className={`scene-box biome b-${player.biome} ${overview || stage ? 'contain' : ''}`} style={frame as CSSProperties}>
             <div className="biome-stage">
               <div className="plane far">{biome.back.filter((l) => l.key === 'ciel').map(decor)}</div>
               <div className="plane mid">
