@@ -479,3 +479,8 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 .mcard.painted .mc-cost.ok { color: #f4e8cd; }
 .mcard.painted .mc-glyph { position: relative; font-size: 0.6rem; line-height: 1; padding: 2px 3px 0; width: 100%; background: #efe4ccf0; }
 .mcard.painted .mc-name { position: relative; width: 100%; padding: 1px 2px 2px; background: #efe4ccf0; color: #2a2826; font-size: 0.5rem; line-height: 1.05; }
+
+/* Bourse : la pièce peinte, le montant gravé par-dessus */
+.purse.painted { position: relative; border: none; background: none; }
+.purse.painted .purse-coin { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); object-fit: contain; filter: drop-shadow(0 2px 4px #000a); pointer-events: none; }
+.purse.painted .purse-n { position: relative; color: #fff4dc; font-size: 1.25rem; text-shadow: 0 0 3px #3a2410, 0 0 6px #3a2410, 0 1px 2px #000; }
