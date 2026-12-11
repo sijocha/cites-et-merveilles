@@ -2,11 +2,14 @@
 import { useMemo, useState } from 'react';
 import { getCard } from '../data/cards';
 import { getWonder } from '../data/wonders';
+import { cardArt } from '../data/cardArt';
+import { CardFace } from './CardFace';
 import { DiscoveryList } from './Discoveries';
 import {
   autoPlace,
   awaitingSacrifice,
   bagTotal,
+  canAfford,
   buyPrice,
   canSabotage,
   cardCost,
@@ -103,9 +106,15 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-card">
-          <span className="family">{FAMILY_LABEL[card.family]} · Âge {ROMAN[card.age]}</span>
-          <strong>{card.name}</strong>
-          <span>{describeCard(card.id)}</span>
+          {cardArt(card.family) ? (
+            <CardFace cardId={card.id} cost={cardCost(game, me, card)} affordable={canAfford(game, me, card)} />
+          ) : (
+            <>
+              <span className="family">{FAMILY_LABEL[card.family]} · Âge {ROMAN[card.age]}</span>
+              <strong>{card.name}</strong>
+              <span>{describeCard(card.id)}</span>
+            </>
+          )}
         </div>
         <div className="sheet-body">
 

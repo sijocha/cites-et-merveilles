@@ -20,6 +20,7 @@ import { MilitaryTrack, ScienceColumn } from './components/TelemetrySidebars';
 import { Tutorial } from './components/Tutorial';
 import { WonderView } from './components/WonderView';
 import { WonderReveal } from './components/WonderReveal';
+import { COIN_ART } from './data/coinArt';
 import { actionLabel, COIN, describeCard, fmtBag, RES_ICON, RES_LABEL, ROMAN } from './ui/labels';
 import { RESOURCES, type GameState, type PlayerState, type TurnAction, type TurnReport } from './types/game';
 
@@ -233,9 +234,10 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
       </aside>
 
       <footer className="dock">
-        <div className="purse" title="Ta bourse">
+        <div className={`purse ${COIN_ART.face ? 'painted' : ''}`} title="Ta bourse">
+          {COIN_ART.face && <img className="purse-coin" src={COIN_ART.face} alt="" draggable={false} />}
           <span className="purse-n">{me.coins}</span>
-          <span>{COIN}</span>
+          {!COIN_ART.face && <span>{COIN}</span>}
         </div>
         <div className="stock" title="Ton stock de matériaux">
           {RESOURCES.map((r) => (
