@@ -484,3 +484,11 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 .purse.painted { position: relative; border: none; background: none; }
 .purse.painted .purse-coin { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); object-fit: contain; filter: drop-shadow(0 2px 4px #000a); pointer-events: none; }
 .purse.painted .purse-n { position: relative; color: #fff4dc; font-size: 1.25rem; text-shadow: 0 0 3px #3a2410, 0 0 6px #3a2410, 0 1px 2px #000; }
+
+/* Installation et plein écran */
+.home-actions { display: flex; align-items: stretch; gap: 10px; }
+.home-actions .primary { flex: 1; }
+.home-actions .install { flex: none; min-height: 44px; padding: 0 16px; background: none; border: 1px solid #c9a96e88; color: var(--gold); border-radius: 3px; font-variant: small-caps; letter-spacing: 0.05em; }
+.ios-hint { opacity: 0.75; font-style: italic; line-height: 1.35; }
+/* À côté du repère de temps, loin des coins arrondis de l'écran */
+.top .fs-toggle { grid-column: 3; grid-row: 1; justify-self: start; width: 36px; height: 32px; padding: 0; background: none; border: 1px solid #c9a96e66; border-radius: 3px; color: var(--gold); font-size: 1rem; line-height: 1; }
