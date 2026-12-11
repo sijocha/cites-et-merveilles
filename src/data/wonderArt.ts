@@ -139,12 +139,16 @@ function visible(id: string, done: Set<number>, total: number): PlacedLayer[] {
 }
 
 /** La pile à dessiner pour ces étapes achevées, et le fantôme du bloc visé. Null sans calques. */
-export function wonderArt(id: string, doneSteps: number[], totalSteps: number, ghostStep: number | null = null): WonderArt | null {
+export function wonderArt(id: string, doneSteps: number[], totalSteps: number, ghostStep: number | 'reste' | null = null): WonderArt | null {
   if (!hasWonderArt(id)) return null;
   const m = manifestOf(id);
   const done = new Set(doneSteps);
   let ghost: PlacedLayer[] = [];
-  if (ghostStep !== null && !done.has(ghostStep)) {
+  if (ghostStep === 'reste') {
+    // Vue d'ensemble : tout ce qui reste à bâtir, en fantôme, avec les variantes de la merveille achevée.
+    const all = new Set(Array.from({ length: totalSteps }, (_, i) => i));
+    ghost = visible(id, all, Number.POSITIVE_INFINITY).filter((l) => l.step !== null && !done.has(l.step));
+  } else if (ghostStep !== null && !done.has(ghostStep)) {
     // Le fantôme prend la variante qu'aurait le bloc une fois posé.
     const after = new Set(done).add(ghostStep);
     ghost = visible(id, after, Number.POSITIVE_INFINITY).filter((l) => l.step === ghostStep);

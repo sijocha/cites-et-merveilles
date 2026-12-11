@@ -3,9 +3,9 @@ import { getDiscovery } from '../data/discoveries';
 import { RULES } from '../engine/rules';
 import type { GameState } from '../types/game';
 
-export function DiscoveryList({ ids, selected, onSelect }: { ids: string[]; selected?: string; onSelect?: (id: string) => void }) {
+export function DiscoveryList({ ids, selected, onSelect, compact = false }: { ids: string[]; selected?: string; onSelect?: (id: string) => void; compact?: boolean }) {
   return (
-    <div className="disc-list">
+    <div className={`disc-list ${compact ? 'compact' : ''}`}>
       {ids.map((id) => {
         const d = getDiscovery(id);
         return (

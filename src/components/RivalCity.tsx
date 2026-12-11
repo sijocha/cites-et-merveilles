@@ -1,40 +1,45 @@
-// Visite de la cité adverse : sa merveille, son stock, ses bâtiments. Sa réserve reste cachée.
+// Visite de la cité adverse, en plein écran : son paysage et toute sa merveille (bâtie, et à venir en fantôme),
+// ses ressources en bandeau. Sa réserve reste cachée. Un toucher sur la scène ou sur « ‹ Ma cité » ramène chez soi.
 import { BIOMES } from '../data/biomes';
 import { getCard } from '../data/cards';
 import { getWonder } from '../data/wonders';
 import { distinctSymbols } from '../engine/gameEngine';
-import { COIN, FAMILY_CLASS, RES_ICON, SYMBOL_ICON } from '../ui/labels';
+import { RULES } from '../engine/rules';
+import { COIN, FAMILY_CLASS, RES_ICON, RES_LABEL, SYMBOL_ICON } from '../ui/labels';
 import { RESOURCES, type PlayerState } from '../types/game';
 import { WonderView } from './WonderView';
 
 export function RivalCity({ player, onClose }: { player: PlayerState; onClose: () => void }) {
+  const wonder = getWonder(player.wonderId);
   return (
-    <div className="modal" onClick={onClose}>
-      <div className="modal-box rival-city" onClick={(e) => e.stopPropagation()}>
-        <h2>Cité de {player.name}</h2>
-        <p className="first">
-          Biome {BIOMES[player.biome].name} · {getWonder(player.wonderId).name}
-        </p>
-        <WonderView player={player} />
-        <div className="wallet">
-          <span className="coins">{player.coins} {COIN}</span>
+    <div className="rival-view" role="dialog" aria-label={`Cité de ${player.name}`} onClick={onClose}>
+      <WonderView player={player} overview />
+      <header className="rv-head" onClick={(e) => e.stopPropagation()}>
+        <button className="rv-back" onClick={onClose}>‹ Ma cité</button>
+        <div className="rv-title">
+          <strong>Cité de {player.name}</strong>
+          <small>{BIOMES[player.biome].name} · {wonder.name} · {player.doneSteps.length}/{wonder.steps.length} étapes</small>
+        </div>
+      </header>
+      <aside className="rv-panel" onClick={(e) => e.stopPropagation()}>
+        <div className="rv-row">
+          <span className="rv-coins">{player.coins} {COIN}</span>
           {RESOURCES.map((r) => (
-            <span key={r}>{RES_ICON[r]} {player.stock[r]}</span>
+            <span key={r} title={RES_LABEL[r]}>{RES_ICON[r]} {player.stock[r]}</span>
           ))}
         </div>
-        <div className="wallet">
-          <span>⚔️ {player.force}</span>
-          <span>🔬 {distinctSymbols(player)}/5 {player.symbols.map((s) => SYMBOL_ICON[s]).join('')}</span>
-          <span>Réserve : {player.reserved ? '1 carte cachée' : 'vide'}</span>
+        <div className="rv-row">
+          <span title="Force">⚔️ {player.force}</span>
+          <span title="Science">🔬 {distinctSymbols(player)}/{RULES.scienceVictory} {player.symbols.map((s) => SYMBOL_ICON[s]).join('')}</span>
+          <span>🂠 {player.reserved ? 'réserve pleine' : 'réserve vide'}</span>
         </div>
         <div className="built-list">
-          {player.built.map((id) => (
-            <span key={id} className={`tag ${FAMILY_CLASS[getCard(id).family]}`}>{getCard(id).name}</span>
+          {player.built.map((id, i) => (
+            <span key={id + i} className={`tag ${FAMILY_CLASS[getCard(id).family]}`}>{getCard(id).name}</span>
           ))}
           {player.built.length === 0 && <small>Aucun bâtiment pour l'instant.</small>}
         </div>
-        <button className="primary" onClick={onClose}>Revenir à ma cité</button>
-      </div>
+      </aside>
     </div>
   );
 }

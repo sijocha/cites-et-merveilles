@@ -18,15 +18,17 @@ interface Props {
   onFocus?: (step: number) => void;
   /** Vue réduite (cité rivale) : les blocs sans texte. */
   compact?: boolean;
+  /** Vue d'ensemble (cité rivale en grand) : tout le décor visible, la merveille entière, le reste à bâtir en fantôme. */
+  overview?: boolean;
 }
 
-export function WonderView({ player, focus = null, waiting = null, onFocus, compact = false }: Props) {
+export function WonderView({ player, focus = null, waiting = null, onFocus, compact = false, overview = false }: Props) {
   if (!player.wonderId) return null;
   const wonder = getWonder(player.wonderId);
   const open = availableSteps(player);
-  const art = wonderArt(wonder.id, player.doneSteps, wonder.steps.length, compact ? null : focus);
+  const art = wonderArt(wonder.id, player.doneSteps, wonder.steps.length, overview ? 'reste' : compact ? null : focus);
   const label = `${wonder.name} : ${player.doneSteps.length} étapes sur ${wonder.steps.length}`;
-  const hint = !compact && onFocus && focus !== null && !player.wonderDone && (
+  const hint = !compact && !overview && onFocus && focus !== null && !player.wonderDone && (
     <div className="site-hint">
       {waiting === focus
         ? `✦ « ${wonder.steps[focus].name} » est remplie : sacrifie une carte du marché pour l'achever`
@@ -65,10 +67,21 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
       <img key={l.key} className="decor" src={l.src} alt="" draggable={false}
         style={{ left: `${l.left}%`, top: `${l.top}%`, width: `${l.width}%`, height: `${l.height}%` }} />
     );
+    // Vue d'ensemble : la scène se cadre sur la merveille entière (bâtie et à venir), pas seulement sur sa base.
+    const frame = { '--bar': biome?.ratio, '--fx': biome?.focusX } as Record<string, number | undefined>;
+    if (biome && overview) {
+      const boxes = [...art.layers, ...art.ghost].map((l) => biome.placeWonder(l.box));
+      if (boxes.length) {
+        const x0 = Math.min(...boxes.map((b) => b.left)), x1 = Math.max(...boxes.map((b) => b.left + b.width));
+        const y0 = Math.min(...boxes.map((b) => b.top)), y1 = Math.max(...boxes.map((b) => b.top + b.height));
+        frame['--fx'] = (x0 + x1) / 200;
+        frame['--fy'] = (y0 + y1) / 200;
+      }
+    }
     return (
-      <div className={`wonder-view painted ${compact ? 'compact' : ''}`} role="img" aria-label={label}>
+      <div className={`wonder-view painted ${compact ? 'compact' : ''} ${overview ? 'overview' : ''}`} role="img" aria-label={label}>
         {biome ? (
-          <div className={`scene-box biome b-${player.biome}`} style={{ '--bar': biome.ratio, '--fx': biome.focusX } as CSSProperties}>
+          <div className={`scene-box biome b-${player.biome} ${overview ? 'contain' : ''}`} style={frame as CSSProperties}>
             <div className="biome-stage">
               <div className="plane far">{biome.back.filter((l) => l.key === 'ciel').map(decor)}</div>
               <div className="plane mid">
@@ -88,7 +101,7 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
             </div>
           </div>
         )}
-        {!compact && open.length > 0 && !player.wonderDone && (
+        {!compact && !overview && open.length > 0 && !player.wonderDone && (
           <div className="sites" aria-label="Chantiers ouverts">
             {open.map((i) => {
               const step = wonder.steps[i];

@@ -15,6 +15,7 @@ export function AgeTransition({ game, onStart }: { game: GameState; onStart: () 
   return (
     <div className="modal">
       <div className="modal-box age">
+        <div className="age-col">
         <div className="age-number">Âge {ROMAN[game.age]}</div>
         <h2>{AGE_NAME[game.age]}</h2>
 
@@ -33,6 +34,8 @@ export function AgeTransition({ game, onStart }: { game: GameState; onStart: () 
           </p>
         )}
 
+        </div>
+        <div className="age-col">
         <div className="event">
           <span className="event-label">Événement de l'Âge</span>
           <strong>{event.name}</strong>
@@ -42,6 +45,7 @@ export function AgeTransition({ game, onStart }: { game: GameState; onStart: () 
 
         <p className="first">{first.isAI ? `${first.name} ouvre cet Âge.` : 'Tu ouvres cet Âge.'} Ordre : A, B, B, A…</p>
         <button className="primary" onClick={onStart}>Commencer l'Âge {ROMAN[game.age]}</button>
+        </div>
       </div>
     </div>
   );

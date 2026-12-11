@@ -1,0 +1,52 @@
+// Banc d'essai (en dev : /banc.html) : l'écran de jeu dans un état donné, pour vérifier la mise en page sans jouer.
+// Paramètres : age=1|2|3, fiche=<id de carte> (ouvre sa fiche sur la 1re carte prenable), intro=1 (fenêtre de début d'Âge),
+// merveille=<id>, biome=<id>. Pas inclus dans la version publiée.
+import { StrictMode, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { GameScreen } from './App';
+import { CARDS } from './data/cards';
+import { aiName } from './data/names';
+import { beginAge, choosePrologue, createGame, emptyBag, isTakable } from './engine/gameEngine';
+import { getWonder } from './data/wonders';
+import type { BiomeId, GameState } from './types/game';
+import './styles.css';
+
+localStorage.setItem('cm-tutorial-v05', '1');
+const q = new URLSearchParams(location.search);
+
+function initial(): GameState {
+  let g = createGame([{ name: 'Toi', biome: (q.get('biome') as BiomeId) ?? undefined }, { name: aiName(Number(q.get('graine') ?? 7)), isAI: true }], Number(q.get('graine') ?? 7));
+  g = choosePrologue(g, 0, q.get('merveille') ?? g.prologue[0].wonders[0], g.prologue[0].origins[0]);
+  g = choosePrologue(g, 1, g.prologue[1].wonders[0], g.prologue[1].origins[0]);
+  const age = Number(q.get('age') ?? 1);
+  if (q.get('intro') && age === 1) return g;
+  g = beginAge(g);
+  g = structuredClone(g);
+  g.current = 0;
+  if (q.get('rival')) {
+    const r = g.players[1];
+    if (q.get('rivalmerveille')) { r.wonderId = q.get('rivalmerveille')!; r.sites = getWonder(r.wonderId).steps.map(() => emptyBag()); }
+    if (q.get('rivalbiome')) r.biome = q.get('rivalbiome') as BiomeId;
+    r.doneSteps = q.get('rival')!.split(',').map(Number);
+    r.built = [CARDS[0].id, CARDS[3].id, CARDS[8].id];
+  }
+  const fiche = q.get('fiche');
+  if (fiche) {
+    const card = CARDS.find((c) => c.id === fiche || c.name === fiche)!;
+    const slot = g.market.find((s) => !s.taken && isTakable(g.market, s))!;
+    slot.cardId = card.id;
+    slot.faceUp = true;
+    const me = g.players[0];
+    me.coins = 12;
+    if (card.symbol) me.symbols.push(card.symbol);
+    if (q.get('reserve')) me.reserved = CARDS[0].id;
+  }
+  return g;
+}
+
+function Banc() {
+  const [game, setGame] = useState(initial);
+  return <GameScreen game={game} strategy="balanced" onChange={setGame} onQuit={() => location.reload()} initialVisit={!!q.get('rival')} initialSelect={q.get('fiche') ? game.market.find((s) => !s.taken && isTakable(game.market, s))!.id : null} />;
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><Banc /></StrictMode>);
