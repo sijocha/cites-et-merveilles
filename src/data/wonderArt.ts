@@ -4,7 +4,7 @@
 // calques.json donne, en pixels du cadre peint d'origine (1664×2408), la boîte de la scène et de chaque calque.
 // Une merveille sans calques garde le plan en blocs.
 
-type Box = [x: number, y: number, w: number, h: number];
+export type Box = [x: number, y: number, w: number, h: number];
 interface Manifest {
   cadre: [number, number];
   scene: Box;
@@ -103,6 +103,8 @@ export interface PlacedLayer {
   top: number;
   width: number;
   height: number;
+  /** Boîte en pixels du cadre peint d'origine (pour poser la merveille dans un décor de biome). */
+  box: Box;
 }
 
 export interface WonderArt {
@@ -120,7 +122,7 @@ function place(id: string, file: string, scene: Box, box: Box | undefined, step:
   if (!box || !src) return null;
   const [sx, sy, sw, sh] = scene;
   const [x, y, w, h] = box;
-  return { key: file, src, step, left: (100 * (x - sx)) / sw, top: (100 * (y - sy)) / sh, width: (100 * w) / sw, height: (100 * h) / sh };
+  return { key: file, src, step, box, left: (100 * (x - sx)) / sw, top: (100 * (y - sy)) / sh, width: (100 * w) / sw, height: (100 * h) / sh };
 }
 
 function visible(id: string, done: Set<number>, total: number): PlacedLayer[] {
