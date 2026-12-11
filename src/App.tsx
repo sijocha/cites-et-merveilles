@@ -160,10 +160,10 @@ function reportText(r: TurnReport, name: string, isMe: boolean): string {
   return parts.join(' · ');
 }
 
-export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = null }: { game: GameState; strategy: AIStrategy; onChange: (g: GameState) => void; onQuit: () => void; initialSelect?: number | null }) {
+export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = null, initialVisit = false }: { game: GameState; strategy: AIStrategy; onChange: (g: GameState) => void; onQuit: () => void; initialSelect?: number | null; initialVisit?: boolean }) {
   const [selected, setSelected] = useState<number | null>(initialSelect);
   const [journal, setJournal] = useState<string[]>([]);
-  const [visit, setVisit] = useState(false);
+  const [visit, setVisit] = useState(initialVisit);
   const [science, setScience] = useState(false);
   const [focusPick, setFocus] = useState<number | null>(null);
   const [aiPick, setAiPick] = useState<number | null>(null);

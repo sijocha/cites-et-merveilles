@@ -5,7 +5,8 @@ import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { GameScreen } from './App';
 import { CARDS } from './data/cards';
-import { beginAge, choosePrologue, createGame, isTakable } from './engine/gameEngine';
+import { beginAge, choosePrologue, createGame, emptyBag, isTakable } from './engine/gameEngine';
+import { getWonder } from './data/wonders';
 import type { BiomeId, GameState } from './types/game';
 import './styles.css';
 
@@ -21,6 +22,13 @@ function initial(): GameState {
   g = beginAge(g);
   g = structuredClone(g);
   g.current = 0;
+  if (q.get('rival')) {
+    const r = g.players[1];
+    if (q.get('rivalmerveille')) { r.wonderId = q.get('rivalmerveille')!; r.sites = getWonder(r.wonderId).steps.map(() => emptyBag()); }
+    if (q.get('rivalbiome')) r.biome = q.get('rivalbiome') as BiomeId;
+    r.doneSteps = q.get('rival')!.split(',').map(Number);
+    r.built = [CARDS[0].id, CARDS[3].id, CARDS[8].id];
+  }
   const fiche = q.get('fiche');
   if (fiche) {
     const card = CARDS.find((c) => c.id === fiche || c.name === fiche)!;
@@ -37,7 +45,7 @@ function initial(): GameState {
 
 function Banc() {
   const [game, setGame] = useState(initial);
-  return <GameScreen game={game} strategy="balanced" onChange={setGame} onQuit={() => location.reload()} initialSelect={q.get('fiche') ? game.market.find((s) => !s.taken && isTakable(game.market, s))!.id : null} />;
+  return <GameScreen game={game} strategy="balanced" onChange={setGame} onQuit={() => location.reload()} initialVisit={!!q.get('rival')} initialSelect={q.get('fiche') ? game.market.find((s) => !s.taken && isTakable(game.market, s))!.id : null} />;
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><Banc /></StrictMode>);
