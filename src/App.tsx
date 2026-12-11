@@ -21,6 +21,7 @@ import { Tutorial } from './components/Tutorial';
 import { WonderView } from './components/WonderView';
 import { WonderReveal } from './components/WonderReveal';
 import { COIN_ART } from './data/coinArt';
+import { isInstalled, isIOS, useFullscreen, useInstallPrompt } from './pwa';
 import { actionLabel, COIN, describeCard, fmtBag, RES_ICON, RES_LABEL, ROMAN } from './ui/labels';
 import { RESOURCES, type GameState, type PlayerState, type TurnAction, type TurnReport } from './types/game';
 
@@ -71,6 +72,30 @@ function RotateHint() {
   );
 }
 
+/** Accueil : installer le jeu (Android / Chrome) et passer en plein écran. Sur iPhone, voir la marche à suivre. */
+function InstallButtons() {
+  const { canInstall, install } = useInstallPrompt();
+  const fs = useFullscreen();
+  if (isInstalled()) return null;
+  return (
+    <>
+      {canInstall && <button className="install" onClick={install}>⤓ Installer le jeu</button>}
+      {fs.supported && !fs.active && <button className="install" onClick={fs.toggle}>⛶ Plein écran</button>}
+    </>
+  );
+}
+
+/** En jeu : bascule plein écran (absent sur iPhone et quand le jeu est déjà installé en plein écran). */
+function FullscreenButton() {
+  const fs = useFullscreen();
+  if (!fs.supported || (isInstalled() && !fs.active)) return null;
+  return (
+    <button className="fs-toggle" onClick={fs.toggle} aria-label={fs.active ? 'Quitter le plein écran' : 'Plein écran'} title={fs.active ? 'Quitter le plein écran' : 'Plein écran'}>
+      {fs.active ? '⤡' : '⛶'}
+    </button>
+  );
+}
+
 function Home({ onStart }: { onStart: () => void }) {
   return (
     <main className="app home">
@@ -79,7 +104,15 @@ function Home({ onStart }: { onStart: () => void }) {
       <p className="pitch">
         Architecte d'un jeune empire, bâtis ta merveille bloc par bloc avant ton rival. Ou écrase-le par la science, ou par les armes.
       </p>
-      <button className="primary big" onClick={onStart}>Nouvelle partie contre l'IA</button>
+      <div className="home-actions">
+        <button className="primary big" onClick={onStart}>Nouvelle partie contre l'IA</button>
+        <InstallButtons />
+      </div>
+      {isIOS() && !isInstalled() && (
+        <small className="ios-hint">
+          Pour jouer sans les barres de Safari : bouton Partager, puis « Sur l'écran d'accueil », et lance le jeu depuis son icône.
+        </small>
+      )}
       <button className="link" onClick={() => localStorage.removeItem(TUTORIAL_KEY)}>Revoir le tutoriel à la prochaine partie</button>
       <small className="version">Règles v0.5</small>
     </main>
@@ -179,6 +212,7 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
         <button className="age-ribbon" title={getEvent(game.eventId).description} onClick={() => setToast(`✨ ${getEvent(game.eventId).name} : ${getEvent(game.eventId).description}`)}>
           Âge {ROMAN[game.age]} · {game.layoutName} · {myPicksLeft} tour(s)
         </button>
+        <FullscreenButton />
       </header>
 
       {/* Équilibre : militaire à gauche, ta merveille et le marché au centre, rival et science à droite. */}
