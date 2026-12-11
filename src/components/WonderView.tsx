@@ -1,5 +1,9 @@
 // La merveille dessinée comme un plan : chaque étape a sa place (pied gauche, pied droit, buste…).
 // Les étapes ouvertes montrent leur recette et les matériaux déjà posés ; on touche un bloc pour le viser.
+// Quand la merveille a ses calques peints, on montre la peinture qui grandit bloc par bloc (le bloc visé
+// en fantôme) et les chantiers ouverts dessous ; sinon, le plan en blocs.
+import type { CSSProperties } from 'react';
+import { wonderArt, type PlacedLayer } from '../data/wonderArt';
 import { getWonder } from '../data/wonders';
 import { availableSteps, remainingNeed } from '../engine/gameEngine';
 import { RES_ICON, RES_LABEL } from '../ui/labels';
@@ -18,9 +22,74 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
   if (!player.wonderId) return null;
   const wonder = getWonder(player.wonderId);
   const open = availableSteps(player);
+  const art = wonderArt(wonder.id, player.doneSteps, wonder.steps.length, compact ? null : focus);
+  const label = `${wonder.name} : ${player.doneSteps.length} étapes sur ${wonder.steps.length}`;
+  const hint = !compact && onFocus && focus !== null && !player.wonderDone && (
+    <div className="site-hint">
+      {waiting === focus
+        ? `✦ « ${wonder.steps[focus].name} » est remplie : sacrifie une carte du marché pour l'achever`
+        : `Chantier visé : « ${wonder.steps[focus].name} », il manque ${RESOURCES.filter((r) => remainingNeed(player, focus)[r])
+            .map((r) => `${remainingNeed(player, focus)[r]} ${RES_ICON[r]}`)
+            .join(' ')}${wonder.steps[focus].major ? ' puis un sacrifice ✦' : ''}.${art ? '' : ' Touche un autre bloc ouvert pour changer.'}`}
+    </div>
+  );
+
+  if (art) {
+    const layer = (l: PlacedLayer, ghost = false) => (
+      <img
+        key={(ghost ? 'g-' : '') + l.key}
+        className={`layer ${ghost ? 'ghost' : ''} ${ghost && waiting === focus ? 'waiting' : ''}`}
+        src={l.src}
+        alt=""
+        draggable={false}
+        style={{ left: `${l.left}%`, top: `${l.top}%`, width: `${l.width}%`, height: `${l.height}%` }}
+      />
+    );
+    return (
+      <div className={`wonder-view painted ${compact ? 'compact' : ''}`} role="img" aria-label={label}>
+        <div className="scene-box">
+          <div className="scene" style={{ '--ar': art.ratio } as CSSProperties}>
+            {art.layers.map((l) => layer(l))}
+            {art.ghost.map((l) => layer(l, true))}
+          </div>
+        </div>
+        {!compact && open.length > 0 && !player.wonderDone && (
+          <div className="sites" aria-label="Chantiers ouverts">
+            {open.map((i) => {
+              const step = wonder.steps[i];
+              const site = player.sites[i];
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={`site ${step.major ? 'major' : ''} ${focus === i ? 'focus' : ''} ${waiting === i ? 'waiting' : ''}`}
+                  disabled={!onFocus}
+                  onClick={() => onFocus?.(i)}
+                  title={`${step.name} · ${step.pv} PV`}
+                >
+                  <span className="site-name">{step.major && '✦ '}{step.name}</span>
+                  <span className="slots">
+                    {RESOURCES.flatMap((r) =>
+                      Array.from({ length: step.recipe[r] ?? 0 }, (_, k) => (
+                        <span key={r + k} className={`slot ${k < site[r] ? 'full' : ''}`} title={RES_LABEL[r]}>
+                          {RES_ICON[r]}
+                        </span>
+                      )),
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {hint}
+      </div>
+    );
+  }
+
   const rows = Math.max(...wonder.steps.map((s) => s.cell[1])) + 1;
   return (
-    <div className={`wonder-view ${compact ? 'compact' : ''}`} aria-label={`${wonder.name} : ${player.doneSteps.length} étapes sur ${wonder.steps.length}`}>
+    <div className={`wonder-view ${compact ? 'compact' : ''}`} aria-label={label}>
       <div className="plan" style={{ gridTemplateRows: `repeat(${rows}, auto)` }}>
         {wonder.steps.map((step, i) => {
           const done = player.doneSteps.includes(i);
@@ -60,15 +129,7 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
           );
         })}
       </div>
-      {!compact && onFocus && focus !== null && !player.wonderDone && (
-        <div className="site-hint">
-          {waiting === focus
-            ? `✦ « ${wonder.steps[focus].name} » est remplie : sacrifie une carte du marché pour l'achever`
-            : `Chantier visé : « ${wonder.steps[focus].name} », il manque ${RESOURCES.filter((r) => remainingNeed(player, focus)[r])
-                .map((r) => `${remainingNeed(player, focus)[r]} ${RES_ICON[r]}`)
-                .join(' ')}${wonder.steps[focus].major ? ' puis un sacrifice ✦' : ''}. Touche un autre bloc ouvert pour changer.`}
-        </div>
-      )}
+      {hint}
     </div>
   );
 }
