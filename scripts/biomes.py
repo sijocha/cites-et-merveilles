@@ -25,6 +25,7 @@ MERVEILLE = {
     'littoral': [349.4, -31.0, 966.7, 1398.9],
     'desertique': [176.6, -217.2, 1089.1, 1576.1],  # Nécropole peinte dans le désert : ×0,6545
     'montagneux': [219.7, -206.5, 1021.3, 1477.9],  # Jardins peints sur l'éperon : ×0,6138
+    'fluvial': [337.3, -188.5, 1102.7, 1595.7],  # Colosse peint au bord du Nil : ×0,6627
 }
 COUCHES = [('ciel', '0_ciel.jpg'), ('decor', '1_decor.png'), ('debarcadere', '2_debarcadere.png'), ('promontoire', '4_promontoire.png')]
 
