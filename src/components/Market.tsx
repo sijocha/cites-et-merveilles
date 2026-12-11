@@ -2,6 +2,7 @@
 // Une carte est prenable quand plus aucune carte de la rangée de devant ne la recouvre.
 // Les rangées alternent face visible / face cachée ; une carte cachée se retourne quand elle se libère.
 import { useEffect, useRef, useState } from 'react';
+import { CARD_BACK_MINI, cardArt } from '../data/cardArt';
 import { getCard } from '../data/cards';
 import { canAfford, cardCost, isTakable } from '../engine/gameEngine';
 import { COIN, cardGlyph, FAMILY_CLASS } from '../ui/labels';
@@ -46,22 +47,28 @@ export function Market({ game, me, myTurn, selected, aiPick = null, onSelect }: 
           const takable = isTakable(game.market, slot);
           const card = getCard(slot.cardId);
           if (!slot.faceUp) {
-            return <div key={slot.id} className="mcard back" style={style} aria-label="Carte cachée" />;
+            return (
+              <div key={slot.id} className={`mcard back ${CARD_BACK_MINI ? 'painted' : ''}`} style={style} aria-label="Carte cachée">
+                {CARD_BACK_MINI && <img className="mc-art" src={CARD_BACK_MINI} alt="" draggable={false} />}
+              </div>
+            );
           }
           const affordable = canAfford(game, me, card);
+          const art = cardArt(card.family);
           return (
             <button
               key={slot.id}
-              className={`mcard ${FAMILY_CLASS[card.family]} ${takable ? 'takable' : 'covered'} ${selected === slot.id ? 'selected' : ''} ${aiPick === slot.id ? 'ai-pick' : ''}`}
+              className={`mcard ${FAMILY_CLASS[card.family]} ${art ? 'painted' : ''} ${takable ? 'takable' : 'covered'} ${selected === slot.id ? 'selected' : ''} ${aiPick === slot.id ? 'ai-pick' : ''}`}
               style={style}
               disabled={!takable || !myTurn}
               onClick={() => onSelect(slot.id)}
               aria-label={card.name}
             >
+              {art && <img className="mc-art" src={art.mini} alt="" draggable={false} />}
               <span className="mc-glyph">{cardGlyph(card.id)}</span>
               <span className="mc-name">{card.name}</span>
               <span className={`mc-cost ${affordable ? 'ok' : 'ko'}`}>
-                {cardCost(game, me, card)}{COIN}
+                {cardCost(game, me, card)}{art ? '' : COIN}
               </span>
             </button>
           );

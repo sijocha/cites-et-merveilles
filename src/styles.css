@@ -453,3 +453,29 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
   background: linear-gradient(to right, #e6e9e3b3, #e6e9e300 14%, #e6e9e300 86%, #e6e9e3b3), linear-gradient(to top, #e6e9e340, #e6e9e300 30%); }
 @keyframes drift { from { transform: scale(1.03) translateX(calc(var(--amp) * -1)); } to { transform: scale(1.03) translateX(var(--amp)); } }
 @media (prefers-reduced-motion: reduce) { .biome-stage .plane { animation: none; } }
+
+/* Cartes peintes : illustration pleine carte + surcouche (coût, plaque du nom, médaillon, parchemin).
+   Les coordonnées viennent du cadre 1664 × 2480 des surcouches ; le texte suit la taille de la carte (cqw). */
+.card-face { position: relative; width: 100%; aspect-ratio: 1664 / 2480; container-type: inline-size; color: #3a2a1c; filter: drop-shadow(0 4px 10px #000a); }
+.card-face img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; }
+.cf-illu { object-fit: cover; clip-path: inset(1.9% 2.8% round 4.2cqw); }
+.cf-cost { position: absolute; left: 15.9%; top: 10.6%; translate: -50% -50%; font-size: 9cqw; font-weight: 700; color: #f4e8cd; text-shadow: 0 0.3cqw 0.6cqw #000c; }
+.cf-cost.ko { color: #f0a58e; }
+.cf-name { position: absolute; left: 31%; width: 47%; top: 10.6%; translate: 0 -50%; font-size: 5.2cqw; font-weight: 700; line-height: 1; color: #f0e2c4;
+  font-variant: small-caps; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-glyph { position: absolute; left: 50%; top: 62.9%; translate: -50% -50%; font-size: 5.2cqw; letter-spacing: -0.05em; line-height: 1; white-space: nowrap; filter: drop-shadow(0 0.3cqw 0.4cqw #0008); }
+.cf-text { position: absolute; left: 12%; right: 12%; top: 69%; bottom: 7%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqw; text-align: center; }
+.cf-effect { font-size: 6.2cqw; font-weight: 700; line-height: 1.2; }
+.cf-family { font-size: 4.2cqw; font-style: italic; opacity: 0.75; padding-top: 2cqw; border-top: 0.3cqw solid #96703c88; }
+.sheet-card:has(.card-face) { background: none; padding: 0; }
+
+/* Mini-cartes du marché : l'illustration en fond, le coût en pastille, l'icône et le nom sur une bande de parchemin. */
+.mcard.painted { padding: 0; overflow: hidden; justify-content: flex-end; gap: 0; }
+.mcard.painted .mc-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; pointer-events: none; }
+.mcard.painted.back { border: 1px solid #5b6470; background: #36404a; }
+.mcard.painted .mc-cost { position: absolute; left: 2px; top: 2px; min-width: 15px; height: 15px; padding: 0 2px; border-radius: 8px; display: grid; place-items: center;
+  font-size: 0.55rem; font-weight: 700; background: radial-gradient(#6b5236, #3a2a1c); border: 1px solid #c9a96e; color: #f4e8cd; }
+.mcard.painted .mc-cost.ko { color: #f0a58e; }
+.mcard.painted .mc-cost.ok { color: #f4e8cd; }
+.mcard.painted .mc-glyph { position: relative; font-size: 0.6rem; line-height: 1; padding: 2px 3px 0; width: 100%; background: #efe4ccf0; }
+.mcard.painted .mc-name { position: relative; width: 100%; padding: 1px 2px 2px; background: #efe4ccf0; color: #2a2826; font-size: 0.5rem; line-height: 1.05; }
