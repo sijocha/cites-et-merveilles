@@ -99,3 +99,27 @@ export function useFullscreen() {
   };
   return { supported, active, toggle };
 }
+
+/**
+ * Retour sur le jeu : Android quitte le plein écran quand on change d'application. Si le jeu était en plein écran
+ * au moment de partir, le premier toucher au retour le rétablit (le navigateur exige un geste de l'utilisateur).
+ */
+export function restoreFullscreenOnReturn() {
+  if (typeof document === 'undefined' || !document.fullscreenEnabled) return;
+  let wanted = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') wanted = !!document.fullscreenElement || wanted;
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement) wanted = false;
+  });
+  const retry = () => {
+    if (!wanted || document.fullscreenElement || document.visibilityState !== 'visible') return;
+    wanted = false;
+    document.documentElement
+      .requestFullscreen({ navigationUI: 'hide' })
+      .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
+      .catch(() => {});
+  };
+  document.addEventListener('pointerdown', retry, true);
+}

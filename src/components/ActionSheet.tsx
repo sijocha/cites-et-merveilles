@@ -102,9 +102,15 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
   const placeBag = options.find((o) => o.action === 'sell')?.a.place ?? {};
   const full = bagTotal(me.stock) >= stockCap(game, me);
 
+  const placeStep = focus !== null ? getWonder(me.wonderId).steps[focus].name : null;
+  const primary = options.find((o) => o.action === 'sacrifice' || o.action === 'build');
+  const discoveryNeeded = needsDiscovery(card) || needsDiscovery(reserved);
+  const raidNeeded = hasRaid(card) || hasRaid(reserved);
+
+  // Tout tient sur l'écran, sans défilement : la carte à gauche, la préparation au centre, les choix à droite.
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={card.name}>
         <div className="sheet-card">
           {cardArt(card.family) ? (
             <CardFace cardId={card.id} cost={cardCost(game, me, card)} affordable={canAfford(game, me, card)} />
@@ -116,89 +122,83 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
             </>
           )}
         </div>
+
         <div className="sheet-body">
-
-        <div className="sheet-section">
-          <span className="sheet-title">1. Acheter 1 matériau (facultatif)</span>
-          <div className="chips">
-            {RESOURCES.map((r) => {
-              const locked = !isUnlocked(game, r);
-              const price = buyPrice(game, me, r);
-              return (
-                <button
-                  key={r}
-                  className={`chip ${buy === r ? 'on' : ''}`}
-                  disabled={locked || full || me.coins < price}
-                  onClick={() => setBuy(buy === r ? undefined : r)}
-                  title={RES_LABEL[r]}
-                >
-                  {RES_ICON[r]} {locked ? `Âge ${ROMAN[RULES.unlockAge[r]]}` : `${price}${COIN}`}
-                </button>
-              );
-            })}
+          <div className="sheet-section">
+            <span className="sheet-title">Acheter 1 matériau <small>(facultatif)</small></span>
+            <div className="chips">
+              {RESOURCES.map((r) => {
+                const locked = !isUnlocked(game, r);
+                const price = buyPrice(game, me, r);
+                return (
+                  <button
+                    key={r}
+                    className={`chip ${buy === r ? 'on' : ''}`}
+                    disabled={locked || full || me.coins < price}
+                    onClick={() => setBuy(buy === r ? undefined : r)}
+                    title={locked ? `${RES_LABEL[r]} : Âge ${ROMAN[RULES.unlockAge[r]]}` : RES_LABEL[r]}
+                  >
+                    {RES_ICON[r]} {locked ? '🔒' : `${price}${COIN}`}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
 
-        <div className="sheet-section">
-          <label className="check">
+          <label className="sheet-section check" title="Posés, les matériaux ne craignent plus les raids ni le pillage. Seul un sabotage peut les détruire.">
             <input type="checkbox" checked={place} onChange={(e) => setPlace(e.target.checked)} />
             <span>
-              2. Poser sur « {focus !== null ? getWonder(me.wonderId).steps[focus].name : '—'} » ce qui sert : <b>{bagTotal(placeBag) ? fmtBag(placeBag).replaceAll('+', '') : 'rien pour l’instant'}</b>
-              <br />
-              <small>Posés, les matériaux ne craignent plus les raids ni le pillage. Seul un sabotage peut les détruire.</small>
+              Poser sur « {placeStep ?? '—'} » : <b>{bagTotal(placeBag) ? fmtBag(placeBag).replaceAll('+', '') : 'rien pour l’instant'}</b>
             </span>
           </label>
+
+          {discoveryNeeded && (
+            <div className="sheet-section">
+              <span className="sheet-title">💡 Symbole en double : choisis ta découverte</span>
+              <DiscoveryList ids={game.discoveryOffer} selected={discovery} onSelect={setDiscovery} compact />
+            </div>
+          )}
+
+          {raidNeeded && (
+            <div className="sheet-section">
+              <span className="sheet-title">🔥 Raid : quel matériau détruire chez {opp.name} ?</span>
+              <div className="chips">
+                {RESOURCES.map((r) => (
+                  <button key={r} className={`chip ${raidTarget === r ? 'on' : ''}`} onClick={() => setRaidTarget(r)}>
+                    {RES_ICON[r]} {opp.stock[r]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="sheet-section toggles">
+            {reserved && (
+              <button className={`chip ${sellReserved ? 'on' : ''}`} onClick={() => setSellReserved(!sellReserved)} title={`Vendre aussi ta réserve (${reserved.name})`}>
+                Vendre ta réserve +{RULES.sellReservedCoins} {COIN}
+              </button>
+            )}
+            <button
+              className={`chip ${sabotage ? 'on' : ''}`}
+              disabled={!!sabotageWhy}
+              onClick={() => setSabotage(!sabotage)}
+              title={sabotageWhy ?? `−${RULES.sabotageForceCost} Force, détruit jusqu'à ${RULES.sabotageDamage} matériaux posés chez ${opp.name}`}
+            >
+              💥 Saboter {opp.name}
+            </button>
+          </div>
         </div>
 
-        {(needsDiscovery(card) || needsDiscovery(reserved)) && (
-          <div className="sheet-section">
-            <span className="sheet-title">💡 Symbole en double : choisis ta découverte</span>
-            <DiscoveryList ids={game.discoveryOffer} selected={discovery} onSelect={setDiscovery} />
-          </div>
-        )}
-
         <div className="sheet-actions">
-          <span className="sheet-title">3. Que fais-tu de la carte ?</span>
           {options.map((o) => (
-            <button key={o.action} className={o.action === 'build' || o.action === 'sacrifice' ? 'primary' : ''} disabled={!!o.error} onClick={() => onPlay(o.a)}>
+            <button key={o.action} className={o === primary ? 'primary' : ''} disabled={!!o.error} onClick={() => onPlay(o.a)}>
               <span>{o.label}</span>
               <small>{o.error ?? o.detail}</small>
             </button>
           ))}
-        </div>
-
-        {(hasRaid(card) || hasRaid(reserved)) && (
-          <div className="sheet-section">
-            <span className="sheet-title">🔥 Raid : quel matériau détruire chez {opp.name} ?</span>
-            <div className="chips">
-              {RESOURCES.map((r) => (
-                <button key={r} className={`chip ${raidTarget === r ? 'on' : ''}`} onClick={() => setRaidTarget(r)}>
-                  {RES_ICON[r]} {opp.stock[r]}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="sheet-section">
-          {reserved && (
-            <label className="check">
-              <input type="checkbox" checked={sellReserved} onChange={(e) => setSellReserved(e.target.checked)} />
-              <span>Vendre aussi ta réserve ({reserved.name}) : +{RULES.sellReservedCoins} {COIN}</span>
-            </label>
-          )}
-          <label className={`check ${sabotageWhy ? 'muted' : ''}`}>
-            <input type="checkbox" checked={sabotage} disabled={!!sabotageWhy} onChange={(e) => setSabotage(e.target.checked)} />
-            <span>
-              💥 Saboter le chantier de {opp.name} : −{RULES.sabotageForceCost} Force, détruit jusqu'à {RULES.sabotageDamage} matériaux posés
-              {sabotageWhy && <small> ({sabotageWhy})</small>}
-            </span>
-          </label>
-        </div>
-        <button className="link" onClick={onClose}>Choisir une autre carte</button>
+          <button className="link" onClick={onClose}>Choisir une autre carte</button>
         </div>
       </div>
     </div>
   );
 }
-

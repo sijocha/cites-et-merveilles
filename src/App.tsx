@@ -85,14 +85,40 @@ function InstallButtons() {
   );
 }
 
-/** En jeu : bascule plein écran (absent sur iPhone et quand le jeu est déjà installé en plein écran). */
-function FullscreenButton() {
+/** Menu ouvert en touchant son médaillon : reprendre, journal des actions, plein écran, tutoriel, quitter. */
+function GameMenu({ journal, onClose, onQuit }: { journal: string[]; onClose: () => void; onQuit: () => void }) {
   const fs = useFullscreen();
-  if (!fs.supported || (isInstalled() && !fs.active)) return null;
+  const [confirm, setConfirm] = useState(false);
   return (
-    <button className="fs-toggle" onClick={fs.toggle} aria-label={fs.active ? 'Quitter le plein écran' : 'Plein écran'} title={fs.active ? 'Quitter le plein écran' : 'Plein écran'}>
-      {fs.active ? '⤡' : '⛶'}
-    </button>
+    <div className="menu-backdrop" onClick={onClose}>
+      <div className="game-menu" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
+        <nav className="gm-items">
+          <button className="primary" onClick={onClose}>Reprendre la partie</button>
+          {fs.supported && !(isInstalled() && !fs.active) && (
+            <button onClick={fs.toggle}>{fs.active ? '⤡ Quitter le plein écran' : '⛶ Plein écran'}</button>
+          )}
+          <button disabled title="À venir">Règles du jeu <small>à venir</small></button>
+          <button disabled title="À venir">Réglages <small>à venir</small></button>
+          {confirm ? (
+            <div className="gm-confirm">
+              <span>Quitter ? La partie en cours sera perdue.</span>
+              <button className="danger" onClick={onQuit}>Oui, quitter</button>
+              <button onClick={() => setConfirm(false)}>Non</button>
+            </div>
+          ) : (
+            <button onClick={() => setConfirm(true)}>Quitter la partie</button>
+          )}
+        </nav>
+        <section className="gm-journal" aria-label="Journal des actions">
+          <h2>Journal des actions</h2>
+          {journal.length ? (
+            <ol>{journal.map((t, i) => <li key={i}>{t}</li>)}</ol>
+          ) : (
+            <p>Aucune action pour l’instant.</p>
+          )}
+        </section>
+      </div>
+    </div>
   );
 }
 
@@ -134,8 +160,8 @@ function reportText(r: TurnReport, name: string, isMe: boolean): string {
   return parts.join(' · ');
 }
 
-function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; strategy: AIStrategy; onChange: (g: GameState) => void; onQuit: () => void }) {
-  const [selected, setSelected] = useState<number | null>(null);
+export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = null }: { game: GameState; strategy: AIStrategy; onChange: (g: GameState) => void; onQuit: () => void; initialSelect?: number | null }) {
+  const [selected, setSelected] = useState<number | null>(initialSelect);
   const [journal, setJournal] = useState<string[]>([]);
   const [visit, setVisit] = useState(false);
   const [science, setScience] = useState(false);
@@ -143,6 +169,7 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
   const [aiPick, setAiPick] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [reveal, setReveal] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [tutorial, setTutorial] = useState(() => !localStorage.getItem(TUTORIAL_KEY));
   const me = game.players[0];
   const ai = game.players[1];
@@ -153,13 +180,13 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
     const r = g.lastReport;
     if (!r) return;
     const text = reportText(r, g.players[r.player].name, r.player === 0);
-    setJournal((j) => [text, ...j].slice(0, 5));
+    setJournal((j) => [text, ...j].slice(0, 40));
     if (r.player === 1) setToast(text);
   };
 
   // L'IA désigne d'abord sa carte, puis joue : on voit ce qu'elle prend et ce qu'elle en fait.
   useEffect(() => {
-    if (!playing || game.current !== 1 || tutorial || visit || science) return;
+    if (!playing || game.current !== 1 || tutorial || visit || science || menu) return;
     const action = chooseAction(game, 1, strategy);
     const t1 = setTimeout(() => setAiPick(action.slot), 700);
     const t2 = setTimeout(() => {
@@ -172,7 +199,7 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [game, strategy, tutorial, visit, science]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [game, strategy, tutorial, visit, science, menu]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Dernière pierre : un bandeau annonce l'inauguration. Le jour où la merveille s'illumine, la partie s'achève.
   useEffect(() => {
@@ -208,11 +235,13 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
   return (
     <main className="app game">
       <header className="top">
-        <Medallion player={me} label="Toi" sameBiome={me.biome === ai.biome} />
+        <button className="medallion-btn" onClick={() => setMenu(true)} aria-label="Ouvrir le menu" aria-haspopup="dialog">
+          <Medallion player={me} label="Toi" sameBiome={me.biome === ai.biome} />
+          <span className="menu-mark" aria-hidden>☰</span>
+        </button>
         <button className="age-ribbon" title={getEvent(game.eventId).description} onClick={() => setToast(`✨ ${getEvent(game.eventId).name} : ${getEvent(game.eventId).description}`)}>
           Âge {ROMAN[game.age]} · {game.layoutName} · {myPicksLeft} tour(s)
         </button>
-        <FullscreenButton />
       </header>
 
       {/* Équilibre : militaire à gauche, ta merveille et le marché au centre, rival et science à droite. */}
@@ -247,7 +276,6 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
               {canPlace > 0 && <> · {canPlace} matériau(x) à poser</>}
             </div>
           )}
-          {journal[0] && <div className="journal-line">{journal[0]}</div>}
         </div>
       </section>
 
@@ -296,15 +324,16 @@ function GameScreen({ game, strategy, onChange, onQuit }: { game: GameState; str
             <span key={d} className="effect" title={getDiscovery(d).name} onClick={() => setScience(true)}>💡</span>
           ))}
         </div>
-        <div className="dock-actions">
-          <button aria-label="Quitter la partie" onClick={onQuit}>✕</button>
-        </div>
+        <button className="dock-journal" onClick={() => setMenu(true)} aria-label="Journal des actions">
+          {journal[0] ?? 'Le journal des actions s’écrira ici.'}
+        </button>
       </footer>
 
       {selected !== null && myTurn && (
         <ActionSheet key={`${game.turn}-${selected}`} game={game} p={0} slot={selected} focus={focus} onPlay={play} onClose={() => setSelected(null)} />
       )}
       {toast && <div className="ai-toast" onClick={() => setToast(null)}>{toast}</div>}
+      {menu && <GameMenu journal={journal} onClose={() => setMenu(false)} onQuit={onQuit} />}
       {reveal && <WonderReveal player={me.wonderDone ? me : ai} isMe={me.wonderDone} first={(me.wonderDone ? me : ai).firstWonder} onClose={() => setReveal(false)} />}
       {science && <DiscoveriesModal game={game} onClose={() => setScience(false)} />}
       {visit && <RivalCity player={ai} onClose={() => setVisit(false)} />}
