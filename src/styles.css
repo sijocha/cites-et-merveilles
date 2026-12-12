@@ -933,3 +933,15 @@ body { position: fixed; inset: 0; touch-action: manipulation; -webkit-user-selec
 .ol-open span { font-size: 0.8rem; color: #c9bfaa; }
 .ol-forget { width: 44px; background: none; border: 1px solid #5a554e; border-radius: 3px; color: #a39a8a; }
 .ol-empty { margin: 0; font-style: italic; color: #c9bfaa; }
+
+/* ===== À deux sur ce téléphone (12/12) ===== */
+.hs-curtain { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background-size: cover; }
+.hs-curtain::before { content: ''; position: absolute; inset: 0; background: #141210d9; }
+.hs-box { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 26px; max-width: min(90vw, 480px); background: #1e1c1af2; border: 1px solid #c9a96e88; border-radius: 3px 3px 16px 3px; text-align: center; }
+.hs-pass { margin: 0; font-style: italic; color: #c9bfaa; }
+.hs-box h2 { margin: 0; font-size: 1.8rem; color: var(--gold); font-variant: small-caps; text-shadow: 0 0 14px #e8c37a55; }
+.hs-last { width: 100%; text-align: left; padding: 8px 10px; background: #2a2826; border-left: 3px solid var(--ai, #c0392b); border-radius: 3px; }
+.hs-box .primary { padding: 10px 24px; font-size: 1.05rem; }
+.pg-seat { position: absolute; top: 8px; right: max(28px, env(safe-area-inset-right)); padding: 2px 10px; border: 1px solid var(--gold); border-radius: 12px; color: var(--gold); font-variant: small-caps; font-size: 0.85rem; background: #1e1c1acc; z-index: 3; }
+.app.hs-curtain { max-width: none; width: 100%; margin: 0; padding: 0; background-color: #141210; }
+.pg-seat { top: auto; right: auto; left: 50%; translate: -50% 0; bottom: max(14px, env(safe-area-inset-bottom)); }
