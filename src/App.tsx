@@ -5,7 +5,7 @@ import { BIOMES } from './data/biomes';
 import { getCard } from './data/cards';
 import { getEvent } from './data/events';
 import { getWonder } from './data/wonders';
-import { autoPlace, availableSteps, awaitingSacrifice, bagTotal, beginAge, choosePrologue, createGame, isUnlocked, stockCap, submitAction, suggestedStep } from './engine/gameEngine';
+import { autoPlace, availableSteps, awaitingSacrifice, bagTotal, beginAge, isUnlocked, stockCap, submitAction, suggestedStep } from './engine/gameEngine';
 import { getDiscovery } from './data/discoveries';
 import { getOrigin } from './data/origins';
 import { DiscoveriesModal } from './components/Discoveries';
@@ -13,15 +13,14 @@ import { RULES } from './engine/rules';
 import { ActionSheet } from './components/ActionSheet';
 import { AgeTransition } from './components/AgeTransition';
 import { EndGameModal } from './components/EndGameModal';
-import { Market } from './components/Market';
-import { Prologue } from './components/Prologue';
+import { Market, MarketFan } from './components/Market';
+import { biomeBackground, loadArchitect, Pregame, type PlayMode } from './components/Pregame';
 import { RivalCity } from './components/RivalCity';
 import { MilitaryTrack, ScienceColumn } from './components/TelemetrySidebars';
 import { Tutorial } from './components/Tutorial';
 import { WonderView } from './components/WonderView';
 import { WonderReveal } from './components/WonderReveal';
 import { COIN_ART } from './data/coinArt';
-import { aiName } from './data/names';
 import { isInstalled, isIOS, useFullscreen, useInstallPrompt } from './pwa';
 import { actionLabel, COIN, describeCard, fmtBag, RES_ICON, RES_LABEL, ROMAN } from './ui/labels';
 import { RESOURCES, type GameState, type PlayerState, type TurnAction, type TurnReport } from './types/game';
@@ -30,23 +29,24 @@ const TUTORIAL_KEY = 'cm-tutorial-v05';
 
 export default function App() {
   const [game, setGame] = useState<GameState | null>(null);
+  const [mode, setMode] = useState<PlayMode | null>(null);
   const [strategy, setStrategy] = useState<AIStrategy>('balanced');
 
-  const start = () => {
+  const start = (g: GameState) => {
     setStrategy(AI_STRATEGIES[Math.floor(Math.random() * AI_STRATEGIES.length)]);
-    const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
-    let g = createGame([{ name: 'Toi' }, { name: aiName(seed), isAI: true }], seed);
-    const ai = g.prologue[1];
-    g = choosePrologue(g, 1, ai.wonders[seed % 2], ai.origins[(seed >> 1) % 2]);
     setGame(g);
   };
+  const home = () => {
+    setGame(null);
+    setMode(null);
+  };
 
-  const screen = !game ? (
-    <Home onStart={start} />
-  ) : game.phase === 'prologue' ? (
-    <Prologue game={game} onChoose={(w, o) => setGame(choosePrologue(game, 0, w, o))} />
+  const screen = game ? (
+    <GameScreen game={game} strategy={strategy} onChange={setGame} onQuit={home} />
+  ) : mode ? (
+    <Pregame mode={mode} onStart={start} onHome={home} />
   ) : (
-    <GameScreen game={game} strategy={strategy} onChange={setGame} onQuit={() => setGame(null)} />
+    <Home onPlay={setMode} />
   );
   return (
     <>
@@ -123,25 +123,53 @@ function GameMenu({ journal, onClose, onQuit }: { journal: string[]; onClose: ()
   );
 }
 
-function Home({ onStart }: { onStart: () => void }) {
+/** Accueil : le paysage peint en fond, les modes de jeu en cartes. Seul le jeu contre l'IA est ouvert pour l'instant. */
+function Home({ onPlay }: { onPlay: (m: PlayMode) => void }) {
+  const arch = loadArchitect();
+  const soon: [string, string, string][] = [
+    ['🌐', 'Mes parties en ligne', 'Tes parties en cours, à ton tour'],
+    ['📱', 'À plusieurs sur ce téléphone', 'On se passe le téléphone'],
+    ['✚', 'Créer une partie', 'Inviter un ami en ligne'],
+    ['➜', 'Rejoindre une partie', 'Avec un code ou un lien'],
+  ];
   return (
-    <main className="app home">
-      <div className="home-sky" aria-hidden />
-      <h1>Cités &amp; Merveilles</h1>
-      <p className="pitch">
-        Architecte d'un jeune empire, bâtis ta merveille bloc par bloc avant ton rival. Ou écrase-le par la science, ou par les armes.
-      </p>
-      <div className="home-actions">
-        <button className="primary big" onClick={onStart}>Nouvelle partie contre l'IA</button>
-        <InstallButtons />
-      </div>
+    <main className="app home2" style={biomeBackground('littoral')}>
+      <div className="home2-shade" aria-hidden />
+      <header className="home2-title">
+        <h1>Cités &amp; Merveilles</h1>
+        <p>Bâtis ta merveille avant ton rival.</p>
+      </header>
+      <section className="modes" aria-label="Modes de jeu">
+        <div className="mode main">
+          <span className="mode-icon" aria-hidden>⚔</span>
+          <strong>Contre l'IA</strong>
+          <span>Un architecte rival, en 20 à 30 minutes.</span>
+          <button className="primary" onClick={() => onPlay('rapide')}>Partie rapide</button>
+          <button className="mode-alt" onClick={() => onPlay('complete')}>Partie complète <small>tu choisis ta terre</small></button>
+        </div>
+        {soon.map(([icon, title, text]) => (
+          <button key={title} className="mode soon" disabled>
+            <span className="mode-icon" aria-hidden>{icon}</span>
+            <strong>{title}</strong>
+            <span>{text}</span>
+            <em>Bientôt</em>
+          </button>
+        ))}
+      </section>
+      <footer className="home2-foot">
+        <span className="home2-arch">
+          <span className="portrait" aria-hidden>{arch.name.slice(0, 1)}</span>
+          <span><strong>{arch.name}</strong><small>Portrait et bannière : à venir</small></span>
+        </span>
+        <span className="home2-tools">
+          <InstallButtons />
+          <button className="install" onClick={() => localStorage.removeItem(TUTORIAL_KEY)} title="Le tutoriel s'affichera à la prochaine partie">Tutoriel</button>
+          <small className="version">Règles v0.5</small>
+        </span>
+      </footer>
       {isIOS() && !isInstalled() && (
-        <small className="ios-hint">
-          Pour jouer sans les barres de Safari : bouton Partager, puis « Sur l'écran d'accueil », et lance le jeu depuis son icône.
-        </small>
+        <small className="ios-hint home2-ios">Pour jouer sans les barres de Safari : Partager, puis « Sur l'écran d'accueil ».</small>
       )}
-      <button className="link" onClick={() => localStorage.removeItem(TUTORIAL_KEY)}>Revoir le tutoriel à la prochaine partie</button>
-      <small className="version">Règles v0.5</small>
     </main>
   );
 }
@@ -171,6 +199,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   const [toast, setToast] = useState<string | null>(null);
   const [reveal, setReveal] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [marketOpen, setMarketOpen] = useState(false);
   const [tutorial, setTutorial] = useState(() => !localStorage.getItem(TUTORIAL_KEY));
   const me = game.players[0];
   const ai = game.players[1];
@@ -233,68 +262,72 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   const canPlace = focus === null ? 0 : bagTotal(autoPlace(me, focus));
   const cap = stockCap(game, me);
 
+  const rivalWonder = getWonder(ai.wonderId);
+  const turnText =
+    game.phase === 'finished' ? 'Partie terminée' : myTurn ? 'À toi : touche une carte' : `${ai.name} réfléchit…`;
+
+  // Écran de jeu plein écran : le paysage et ta merveille couvrent tout l'écran, les informations sont posées sur les bords.
+  // Le marché a deux états : replié (les cartes prenables en éventail, en bas) ou ouvert (le marché complet, en grand, à droite).
   return (
-    <main className="app game">
-      <header className="top">
+    <main className={`app game stage-mode ${marketOpen ? 'market-open' : ''}`}>
+      <section className="city mine" aria-label="Ta cité">
+        <WonderView player={me} focus={focus} waiting={waiting} onFocus={setFocus} stage />
+      </section>
+      <div className="stage-shade" aria-hidden />
+
+      <header className="hud-top">
         <button className="medallion-btn" onClick={() => setMenu(true)} aria-label="Ouvrir le menu" aria-haspopup="dialog">
-          <Medallion player={me} label="Toi" sameBiome={me.biome === ai.biome} />
+          <Medallion player={me} label={me.name} sameBiome={me.biome === ai.biome} />
           <span className="menu-mark" aria-hidden>☰</span>
         </button>
-        <button className="age-ribbon" title={getEvent(game.eventId).description} onClick={() => setToast(`✨ ${getEvent(game.eventId).name} : ${getEvent(game.eventId).description}`)}>
-          Âge {ROMAN[game.age]} · {game.layoutName} · {myPicksLeft} tour(s)
-        </button>
-      </header>
-
-      {/* Équilibre : militaire à gauche, ta merveille et le marché au centre, rival et science à droite. */}
-      <MilitaryTrack me={me} ai={ai} />
-
-      <section className="city mine" aria-label="Ta cité">
-        <div className="wonder-title">
-          <strong>{wonder.name}</strong>
-          <span>{me.doneSteps.length}/{wonder.steps.length}</span>
-        </div>
-        <WonderView player={me} focus={focus} waiting={waiting} onFocus={setFocus} />
-        {game.graceTurnsLeft !== null && game.phase !== 'finished' && (
-          <div className="grace">
-            🕯️ {me.firstWonder ? 'Inauguration' : `${ai.name} prépare son inauguration`} dans {game.graceTurnsLeft} tour(s)
-          </div>
-        )}
-      </section>
-
-      <section className="mid">
-        <div className={`turn-banner ${myTurn ? 'me' : 'ai'}`}>
-          {game.phase === 'finished'
-            ? 'Partie terminée'
-            : myTurn
-              ? 'À toi : touche une carte à bord doré'
-              : `${ai.name} réfléchit…`}
-        </div>
-        <Market game={game} me={me} myTurn={myTurn} selected={selected} aiPick={aiPick} onSelect={setSelected} />
-        <div className="mid-foot">
-          {income && (
-            <div className="income">
+        <div className="hud-center">
+          <button className="age-ribbon" title={getEvent(game.eventId).description} onClick={() => setToast(`✨ ${getEvent(game.eventId).name} : ${getEvent(game.eventId).description}`)}>
+            Âge {ROMAN[game.age]} · {game.layoutName} · {myPicksLeft} tour(s)
+          </button>
+          {game.graceTurnsLeft !== null && game.phase !== 'finished' ? (
+            <div className="hud-sub grace">
+              🕯️ {me.firstWonder ? 'Inauguration' : `${ai.name} prépare son inauguration`} dans {game.graceTurnsLeft} tour(s)
+            </div>
+          ) : income ? (
+            <div className="hud-sub income">
               Ce tour : +{income.coins} {COIN} {fmtBag(income.resources)}
               {canPlace > 0 && <> · {canPlace} matériau(x) à poser</>}
             </div>
-          )}
+          ) : null}
         </div>
-      </section>
-
-      <aside className="side-right">
-        <section className="rival-mini" aria-label={`Cité de ${ai.name}`} onClick={() => setVisit(true)}>
-          <div className="rm-head">
+        <button className="rival-badge" onClick={() => setVisit(true)} aria-label={`Voir la cité de ${ai.name}`} title={`${ai.name} · ${AI_STRATEGY_LABEL[strategy]} · ${BIOMES[ai.biome].name}`}>
+          <span className="rb-head">
             <span className={`banner b-${ai.biome} ${me.biome === ai.biome ? 'edged' : ''}`} aria-hidden />
-            <strong title={`${ai.name} · ${AI_STRATEGY_LABEL[strategy]} · ${BIOMES[ai.biome].name}`}>{ai.name}</strong>
-          </div>
-          <WonderView player={ai} compact />
-          <div className="rm-steps">
-            <span>{ai.doneSteps.length}/{getWonder(ai.wonderId).steps.length} étapes</span>
-            <i style={{ width: `${(100 * ai.doneSteps.length) / getWonder(ai.wonderId).steps.length}%` }} />
-          </div>
-          <button className="visit" onClick={(e) => { e.stopPropagation(); setVisit(true); }}>Voir en grand</button>
+            <strong>{ai.name}</strong>
+            <span className="rb-see">Voir ›</span>
+          </span>
+          <span className="rb-wonder">{rivalWonder.name.replace(/^(Le|La|Les|L’|L') ?/, '')} · {ai.doneSteps.length}/{rivalWonder.steps.length}</span>
+          <span className="rb-bar"><i style={{ width: `${(100 * ai.doneSteps.length) / rivalWonder.steps.length}%` }} /></span>
+        </button>
+      </header>
+
+      <MilitaryTrack me={me} ai={ai} />
+      <ScienceColumn me={me} ai={ai} onOpen={() => setScience(true)} />
+      <div className="wonder-tag">
+        <strong>{wonder.name}</strong> <span>{me.doneSteps.length}/{wonder.steps.length}</span>
+      </div>
+
+      {marketOpen ? (
+        <section className="market-panel" aria-label="Marché">
+          <button className={`market-head ${myTurn ? 'me' : 'ai'}`} onClick={() => setMarketOpen(false)}>
+            <span>{turnText}</span>
+            <span className="mh-toggle">▼ Ma cité</span>
+          </button>
+          <Market game={game} me={me} myTurn={myTurn} selected={selected} aiPick={aiPick} onSelect={setSelected} />
         </section>
-        <ScienceColumn me={me} ai={ai} onOpen={() => setScience(true)} />
-      </aside>
+      ) : (
+        <section className="fan-drawer" aria-label="Cartes à prendre">
+          <button className={`fan-tab ${myTurn ? 'me' : 'ai'}`} onClick={() => setMarketOpen(true)}>
+            {turnText} · <span className="mh-toggle">▲ Tout le marché</span>
+          </button>
+          <MarketFan game={game} me={me} myTurn={myTurn} selected={selected} aiPick={aiPick} onSelect={setSelected} />
+        </section>
+      )}
 
       <footer className="dock">
         <div className={`purse ${COIN_ART.face ? 'painted' : ''}`} title="Ta bourse">
@@ -303,10 +336,10 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
           {!COIN_ART.face && <span>{COIN}</span>}
         </div>
         <div className="stock" title="Ton stock de matériaux">
-          {RESOURCES.map((r) => (
-            <span key={r} className={`res ${r} ${isUnlocked(game, r) ? '' : 'locked'}`} title={isUnlocked(game, r) ? RES_LABEL[r] : `${RES_LABEL[r]} : Âge ${ROMAN[RULES.unlockAge[r]]}`}>
+          {RESOURCES.filter((r) => isUnlocked(game, r)).map((r) => (
+            <span key={r} className={`res ${r}`} title={RES_LABEL[r]}>
               <span className="res-icon">{RES_ICON[r]}</span>
-              <b>{isUnlocked(game, r) ? me.stock[r] : '🔒'}</b>
+              <b>{me.stock[r]}</b>
             </span>
           ))}
           <small className="cap">{bagTotal(me.stock)}/{cap}</small>
@@ -320,15 +353,15 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
         </button>
         <div className="effects">
           <span className="effect" title={`${BIOMES[me.biome].name} : ${BIOMES[me.biome].description}`} onClick={() => setToast(`🌍 ${BIOMES[me.biome].name} : ${BIOMES[me.biome].description}`)}>🌍</span>
-          <span className="effect" title={getOrigin(me.originId).name} onClick={() => setToast(`🎖️ ${getOrigin(me.originId).name}`)}>🎖️</span>
+          <span className="effect" title={getOrigin(me.originId).name} onClick={() => setToast(`🎖️ ${getOrigin(me.originId).name} : ${getOrigin(me.originId).description}`)}>🎖️</span>
           {me.discoveries.map((d) => (
             <span key={d} className="effect" title={getDiscovery(d).name} onClick={() => setScience(true)}>💡</span>
           ))}
         </div>
-        <button className="dock-journal" onClick={() => setMenu(true)} aria-label="Journal des actions">
-          {journal[0] ?? 'Le journal des actions s’écrira ici.'}
-        </button>
       </footer>
+      <button className="dock-journal" onClick={() => setMenu(true)} aria-label="Journal des actions">
+        {journal[0] ?? 'Le journal des actions s’écrira ici.'}
+      </button>
 
       {selected !== null && myTurn && (
         <ActionSheet key={`${game.turn}-${selected}`} game={game} p={0} slot={selected} focus={focus} onPlay={play} onClose={() => setSelected(null)} />

@@ -23,6 +23,11 @@ function initial(): GameState {
   g = beginAge(g);
   g = structuredClone(g);
   g.current = 0;
+  if (q.get('etapes') || q.get('mamerveille')) {
+    const m = g.players[0];
+    if (q.get('mamerveille')) { m.wonderId = q.get('mamerveille')!; m.sites = getWonder(m.wonderId).steps.map(() => emptyBag()); }
+    if (q.get('etapes')) m.doneSteps = q.get('etapes')!.split(',').map(Number);
+  }
   if (q.get('rival')) {
     const r = g.players[1];
     if (q.get('rivalmerveille')) { r.wonderId = q.get('rivalmerveille')!; r.sites = getWonder(r.wonderId).steps.map(() => emptyBag()); }
