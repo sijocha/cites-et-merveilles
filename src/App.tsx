@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { OnlineGame, OnlineList } from './online/OnlineGame';
 import { Hotseat } from './components/Hotseat';
+import { Rules } from './components/Rules';
 import { savedGames } from './online/client';
 import { AI_STRATEGIES, AI_STRATEGY_LABEL, chooseAction, type AIStrategy } from './ai/simpleAI';
 import { BIOMES } from './data/biomes';
@@ -110,6 +111,8 @@ function InstallButtons() {
 function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[]; onClose: () => void; onQuit: () => void; onCity: () => void }) {
   const fs = useFullscreen();
   const [confirm, setConfirm] = useState(false);
+  const [rules, setRules] = useState(false);
+  if (rules) return <Rules onClose={() => setRules(false)} />;
   return (
     <div className="menu-backdrop" onClick={onClose}>
       <div className="game-menu" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
@@ -119,7 +122,7 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
           {fs.supported && !(isInstalled() && !fs.active) && (
             <button onClick={fs.toggle}>{fs.active ? '⤡ Quitter le plein écran' : '⛶ Plein écran'}</button>
           )}
-          <button disabled title="À venir">Règles du jeu <small>à venir</small></button>
+          <button onClick={() => setRules(true)}>📜 Règles du jeu</button>
           <button disabled title="À venir">Réglages <small>à venir</small></button>
           {confirm ? (
             <div className="gm-confirm">
@@ -147,6 +150,8 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
 /** Accueil : le paysage peint en fond, les modes de jeu en cartes. Seul le jeu contre l'IA est ouvert pour l'instant. */
 function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
   const arch = loadArchitect();
+  const [rules, setRules] = useState(false);
+  if (rules) return <Rules onClose={() => setRules(false)} />;
   const n = savedGames().filter((g) => g.status !== 'finished').length;
   const modes: [string, string, string, PlayMode | 'liste' | null][] = [
     ['🌐', 'Mes parties en ligne', n ? `${n} partie(s) en cours` : 'Tes parties en cours', 'liste'],
@@ -185,6 +190,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
         </span>
         <span className="home2-tools">
           <InstallButtons />
+          <button className="install" onClick={() => setRules(true)}>Règles</button>
           <button className="install" onClick={() => localStorage.removeItem(TUTORIAL_KEY)} title="Le tutoriel s'affichera à la prochaine partie">Tutoriel</button>
           <small className="version">Règles v0.5</small>
         </span>
