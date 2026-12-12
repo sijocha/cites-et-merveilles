@@ -1,5 +1,7 @@
 // Interface mobile en paysage (DOM) : ta cité à gauche, la cité rivale à droite, le marché au centre. La scène PixiJS remplacera la merveille dessinée en blocs à l'étape suivante.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { OnlineGame, OnlineList } from './online/OnlineGame';
+import { savedGames } from './online/client';
 import { AI_STRATEGIES, AI_STRATEGY_LABEL, chooseAction, type AIStrategy } from './ai/simpleAI';
 import { BIOMES } from './data/biomes';
 import { getCard } from './data/cards';
@@ -31,7 +33,10 @@ const MARKET_KEY = 'cm-marche';
 
 export default function App() {
   const [game, setGame] = useState<GameState | null>(null);
-  const [mode, setMode] = useState<PlayMode | null>(null);
+  // Lien d'invitation (?partie=CODE) : on arrive directement sur « Rejoindre une partie ».
+  const invited = new URLSearchParams(location.search).get('partie')?.toUpperCase() ?? '';
+  const [mode, setMode] = useState<PlayMode | 'liste' | null>(invited ? 'rejoindre' : null);
+  const [onlineCode, setOnlineCode] = useState<string | null>(null);
   const [strategy, setStrategy] = useState<AIStrategy>('balanced');
 
   const start = (g: GameState) => {
@@ -41,12 +46,18 @@ export default function App() {
   const home = () => {
     setGame(null);
     setMode(null);
+    setOnlineCode(null);
+    if (location.search) history.replaceState(null, '', location.pathname);
   };
 
-  const screen = game ? (
+  const screen = onlineCode ? (
+    <OnlineGame key={onlineCode} code={onlineCode} onHome={home} />
+  ) : game ? (
     <GameScreen game={game} strategy={strategy} onChange={setGame} onQuit={home} />
+  ) : mode === 'liste' ? (
+    <OnlineList onOpen={setOnlineCode} onHome={home} />
   ) : mode ? (
-    <Pregame mode={mode} onStart={start} onHome={home} />
+    <Pregame mode={mode} joinCode={invited} onStart={start} onOnline={setOnlineCode} onHome={home} />
   ) : (
     <Home onPlay={setMode} />
   );
@@ -131,13 +142,14 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
 }
 
 /** Accueil : le paysage peint en fond, les modes de jeu en cartes. Seul le jeu contre l'IA est ouvert pour l'instant. */
-function Home({ onPlay }: { onPlay: (m: PlayMode) => void }) {
+function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
   const arch = loadArchitect();
-  const soon: [string, string, string][] = [
-    ['🌐', 'Mes parties en ligne', 'Tes parties en cours, à ton tour'],
-    ['📱', 'À plusieurs sur ce téléphone', 'On se passe le téléphone'],
-    ['✚', 'Créer une partie', 'Inviter un ami en ligne'],
-    ['➜', 'Rejoindre une partie', 'Avec un code ou un lien'],
+  const n = savedGames().filter((g) => g.status !== 'finished').length;
+  const modes: [string, string, string, PlayMode | 'liste' | null][] = [
+    ['🌐', 'Mes parties en ligne', n ? `${n} partie(s) en cours` : 'Tes parties en cours', 'liste'],
+    ['✚', 'Créer une partie', 'Inviter un ami en ligne', 'creer'],
+    ['➜', 'Rejoindre une partie', 'Avec un code ou un lien', 'rejoindre'],
+    ['📱', 'À plusieurs sur ce téléphone', 'On se passe le téléphone', null],
   ];
   return (
     <main className="app home2" style={biomeBackground('littoral')}>
@@ -154,12 +166,12 @@ function Home({ onPlay }: { onPlay: (m: PlayMode) => void }) {
           <button className="primary" onClick={() => onPlay('rapide')}>Partie rapide</button>
           <button className="mode-alt" onClick={() => onPlay('complete')}>Partie complète <small>tu choisis ta terre</small></button>
         </div>
-        {soon.map(([icon, title, text]) => (
-          <button key={title} className="mode soon" disabled>
+        {modes.map(([icon, title, text, m]) => (
+          <button key={title} className={`mode ${m ? 'online' : 'soon'}`} disabled={!m} onClick={() => m && onPlay(m)}>
             <span className="mode-icon" aria-hidden>{icon}</span>
             <strong>{title}</strong>
             <span>{text}</span>
-            <em>Bientôt</em>
+            {!m && <em>Bientôt</em>}
           </button>
         ))}
       </section>
@@ -196,7 +208,13 @@ function reportText(r: TurnReport, name: string, isMe: boolean): string {
   return parts.join(' · ');
 }
 
-export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = null, initialVisit = false }: { game: GameState; strategy: AIStrategy; onChange: (g: GameState) => void; onQuit: () => void; initialSelect?: number | null; initialVisit?: 0 | 1 | false }) {
+/** En ligne : les coups partent vers l'arbitre, l'état revient par `game`. */
+export interface OnlinePlay {
+  send: (a: TurnAction) => Promise<void>;
+  begin: () => void;
+}
+
+export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = null, initialVisit = false, online }: { game: GameState; strategy: AIStrategy; onChange: (g: GameState) => void; onQuit: () => void; initialSelect?: number | null; initialVisit?: 0 | 1 | false; online?: OnlinePlay }) {
   const [selected, setSelected] = useState<number | null>(initialSelect);
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const [rivalTurn, setRivalTurn] = useState<JournalEntry | null>(null);
@@ -219,12 +237,17 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   const playing = game.phase === 'play';
   const myTurn = playing && game.current === 0;
 
+  const logSeen = useRef(game.log.length);
+  const reportSeen = useRef(game.lastReport);
   const record = (g: GameState) => {
     const r = g.lastReport;
-    if (!r) return;
+    const since = logSeen.current;
+    logSeen.current = g.log.length;
+    if (!r || r === reportSeen.current) return;
+    reportSeen.current = r;
     const text = reportText(r, g.players[r.player].name, r.player === 0);
     // Les grands moments du moteur (Assaut, fin d'Âge, inauguration) rejoignent le journal entre les tours.
-    const events = g.log.slice(game.log.length).filter((l) => /^(Assaut|Fin de l'Âge|Inauguration|Âge )/.test(l.text));
+    const events = g.log.slice(since).filter((l) => /^(Assaut|Fin de l'Âge|Inauguration|Âge )/.test(l.text));
     const seq = Date.now();
     const entry: JournalEntry = { kind: 'turn', id: seq, age: g.age, name: g.players[r.player].name, isMe: r.player === 0, report: r, text };
     const extra: JournalEntry[] = events.map((l, i) => ({ kind: 'event', id: seq + 1 + i, age: g.age, text: l.text }));
@@ -234,7 +257,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
 
   // L'IA désigne d'abord sa carte, puis joue : on voit ce qu'elle prend et ce qu'elle en fait.
   useEffect(() => {
-    if (!playing || game.current !== 1 || tutorial || visit !== null || science || menu) return;
+    if (online || !playing || game.current !== 1 || tutorial || visit !== null || science || menu) return;
     const action = chooseAction(game, 1, strategy);
     const t1 = setTimeout(() => setAiPick(action.slot), 700);
     const t2 = setTimeout(() => {
@@ -274,7 +297,17 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
     return () => clearTimeout(t);
   }, [toast]);
 
+  // En ligne, chaque nouvel état reçu de l'arbitre alimente le journal et le résumé du tour.
+  useEffect(() => {
+    if (online) record(game);
+  }, [game]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const play = (action: TurnAction) => {
+    if (online) {
+      setSelected(null);
+      online.send(action).catch((e: Error) => setToast(`⚠️ ${e.message}`));
+      return;
+    }
     const next = submitAction(game, 0, action);
     setSelected(null);
     record(next);
@@ -293,7 +326,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   const rivalWonder = getWonder(ai.wonderId);
   const rivalPulse = ai.doneSteps.length;
   const turnText =
-    game.phase === 'finished' ? 'Partie terminée' : myTurn ? 'À toi : touche une carte' : `${ai.name} réfléchit…`;
+    game.phase === 'finished' ? 'Partie terminée' : myTurn ? 'À toi : touche une carte' : online ? `À ${ai.name} de jouer…` : `${ai.name} réfléchit…`;
 
   // Écran de jeu plein écran : le paysage et ta merveille couvrent tout l'écran, les informations sont posées sur les bords.
   // Le marché a deux états : replié (les cartes prenables en éventail, en bas) ou ouvert (le marché complet, en grand, à droite).
@@ -324,7 +357,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
             </div>
           ) : null}
         </div>
-        <button key={`rb-${rivalPulse}`} className={`rival-badge ${rivalPulse ? 'pulse' : ''}`} onClick={() => setVisit(1)} aria-label={`Voir la cité de ${ai.name}`} title={`${ai.name} · ${AI_STRATEGY_LABEL[strategy]} · ${BIOMES[ai.biome].name}`}>
+        <button key={`rb-${rivalPulse}`} className={`rival-badge ${rivalPulse ? 'pulse' : ''}`} onClick={() => setVisit(1)} aria-label={`Voir la cité de ${ai.name}`} title={`${ai.name} · ${online ? 'en ligne' : AI_STRATEGY_LABEL[strategy]} · ${BIOMES[ai.biome].name}`}>
           <span className="rb-head">
             <span className={`banner b-${ai.biome} ${me.biome === ai.biome ? 'edged' : ''}`} aria-hidden />
             <strong>{ai.name}</strong>
@@ -407,7 +440,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
       {reveal && <WonderReveal player={me.wonderDone ? me : ai} isMe={me.wonderDone} first={(me.wonderDone ? me : ai).firstWonder} onClose={() => setReveal(false)} />}
       {science && <DiscoveriesModal game={game} onClose={() => setScience(false)} />}
       {visit !== null && <RivalCity me={me} rival={ai} start={visit} onClose={() => setVisit(null)} />}
-      {game.phase === 'ageIntro' && !tutorial && <AgeTransition game={game} onStart={() => onChange(beginAge(game))} />}
+      {game.phase === 'ageIntro' && !tutorial && <AgeTransition game={game} onStart={() => (online ? online.begin() : onChange(beginAge(game)))} />}
       {tutorial && (
         <Tutorial
           onDone={() => {

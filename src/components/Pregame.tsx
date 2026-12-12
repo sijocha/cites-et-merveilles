@@ -12,8 +12,10 @@ import { choosePrologue, createGame } from '../engine/gameEngine';
 import { RULES } from '../engine/rules';
 import { RES_ICON, RES_LABEL } from '../ui/labels';
 import { RESOURCES, type BiomeId, type GameState } from '../types/game';
+import { choosePrologueOnline, createOnline, fetchOnline, inviteLink, joinOnline, watchOnline } from '../online/client';
 
-export type PlayMode = 'rapide' | 'complete';
+/** rapide / complete : contre l'IA. creer / rejoindre : en ligne contre un ami. */
+export type PlayMode = 'rapide' | 'complete' | 'creer' | 'rejoindre';
 
 const ARCHITECT_KEY = 'cm-architecte';
 export interface Architect {
@@ -46,17 +48,23 @@ export function biomeBackground(id: BiomeId): CSSProperties {
 
 const STEPS = ['Architecte', 'Ta terre', 'Ton origine', 'Ta merveille'];
 
-export function Pregame({ mode, onStart, onHome }: { mode: PlayMode; onStart: (g: GameState) => void; onHome: () => void }) {
-  const [stage, setStage] = useState(0);
+export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome }: { mode: PlayMode; joinCode?: string; resume?: { code: string; game: GameState }; onStart: (g: GameState) => void; onOnline: (code: string) => void; onHome: () => void }) {
+  const online = mode === 'creer' || mode === 'rejoindre';
+  const dieMode = mode === 'rapide' ? 'rapide' : 'complete';
+  const [stage, setStage] = useState(resume ? 2 : 0);
+  const [code, setCode] = useState(resume?.code ?? joinCode);
+  const [lobby, setLobby] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [arch, setArch] = useState<Architect>(loadArchitect);
   const [face, setFace] = useState<number | null>(null);
   const [rolling, setRolling] = useState(false);
   const [biome, setBiome] = useState<BiomeId | null>(null);
-  const [game, setGame] = useState<GameState | null>(null);
-  const [origin, setOrigin] = useState<string | null>(null);
-  const [wonder, setWonder] = useState<string | null>(null);
+  const [game, setGame] = useState<GameState | null>(resume?.game ?? null);
+  const [origin, setOrigin] = useState<string | null>(resume?.game.prologue[0].origins[0] ?? null);
+  const [wonder, setWonder] = useState<string | null>(resume?.game.prologue[0].wonders[0] ?? null);
 
-  const offered: BiomeId[] = face === null ? [] : mode === 'rapide' ? [BIOME_IDS[face - 1]] : PAIRS[face - 1];
+  const offered: BiomeId[] = face === null ? [] : dieMode === 'rapide' ? [BIOME_IDS[face - 1]] : PAIRS[face - 1];
 
   // Le dé roule un instant, puis s'arrête. En partie rapide, 5 et 6 se relancent (4 terres).
   const roll = () => {
@@ -67,10 +75,10 @@ export function Pregame({ mode, onStart, onHome }: { mode: PlayMode; onStart: (g
       n += 1;
       const f = 1 + Math.floor(Math.random() * 6);
       setFace(f);
-      if (n >= 12 && (mode === 'complete' || f <= 4)) {
+      if (n >= 12 && (dieMode === 'complete' || f <= 4)) {
         clearInterval(t);
         setRolling(false);
-        if (mode === 'rapide') setBiome(BIOME_IDS[f - 1]);
+        if (dieMode === 'rapide') setBiome(BIOME_IDS[f - 1]);
       }
     }, 90);
   };
@@ -86,16 +94,79 @@ export function Pregame({ mode, onStart, onHome }: { mode: PlayMode; onStart: (g
   };
 
   // La terre fixée, la partie est créée : les origines et les merveilles proposées sont tirées.
+  const enterPrologue = (g: GameState) => {
+    setGame(g);
+    setOrigin(g.prologue[0].origins[0]);
+    setWonder(g.prologue[0].wonders[0]);
+    setStage(2);
+  };
+  // En ligne, l'arbitre crée la partie : l'hôte attend son ami dans le salon, l'invité arrive directement au prologue.
+  const toOrigineOnline = async () => {
+    if (!biome) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (mode === 'creer') {
+        const v = await createOnline(arch.name, biome);
+        setLobby(v.code);
+      } else {
+        const v = await joinOnline(code, arch.name, biome);
+        if (v.state?.phase === 'prologue' && !v.state.prologue[0].chosen) enterPrologue(v.state);
+        else onOnline(v.code);
+      }
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  // Salon : dès que l'ami a rejoint, la partie existe et le prologue commence.
+  useEffect(() => {
+    if (!lobby) return;
+    let done = false;
+    const check = async () => {
+      if (done) return;
+      const v = await fetchOnline(lobby).catch(() => null);
+      if (v?.state && !done) {
+        done = true;
+        setLobby(null);
+        enterPrologue(v.state);
+      }
+    };
+    const stop = watchOnline(lobby, check);
+    const t = setInterval(check, 8000); // filet de sécurité si le temps réel décroche
+    return () => {
+      done = true;
+      stop();
+      clearInterval(t);
+    };
+  }, [lobby]); // eslint-disable-line react-hooks/exhaustive-deps
+  const finishOnline = async () => {
+    if (!game || !wonder || !origin) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const v = await choosePrologueOnline(lobbyCode(), origin, wonder);
+      onOnline(v.code);
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  };
+  const [madeCode, setMadeCode] = useState('');
+  const lobbyCode = () => madeCode || code;
+  useEffect(() => {
+    if (lobby) setMadeCode(lobby);
+  }, [lobby]);
+
   const toOrigine = () => {
+    if (online) return void toOrigineOnline();
     if (!biome) return;
     const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
     let g = createGame([{ name: arch.name, biome }, { name: aiName(seed), isAI: true }], seed);
     const ai = g.prologue[1];
     g = choosePrologue(g, 1, ai.wonders[seed % 2], ai.origins[(seed >> 1) % 2]);
-    setGame(g);
-    setOrigin(g.prologue[0].origins[0]);
-    setWonder(g.prologue[0].wonders[0]);
-    setStage(2);
+    enterPrologue(g);
   };
 
   const nav = (
@@ -118,6 +189,12 @@ export function Pregame({ mode, onStart, onHome }: { mode: PlayMode; onStart: (g
             <span>Portrait {arch.portrait + 1}<br />à venir</span>
           </div>
           <div className="pg-arch-right">
+            {mode === 'rejoindre' && (
+              <label className="pg-name pg-code">
+                Code de la partie
+                <input value={code} placeholder="ex. K7M2QX" maxLength={6} autoCapitalize="characters" onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
+              </label>
+            )}
             <label className="pg-name">
               Nom de l'architecte
               <input value={arch.name === 'Toi' ? '' : arch.name} placeholder="Ton nom" maxLength={18} onChange={(e) => setArch({ ...arch, name: e.target.value })} />
@@ -141,7 +218,7 @@ export function Pregame({ mode, onStart, onHome }: { mode: PlayMode; onStart: (g
           </div>
           <footer className="pg-foot">
             <button className="pg-back" onClick={onHome}>‹ Accueil</button>
-            <button className="primary pg-next" onClick={toTerre}>Choisir ma terre ›</button>
+            <button className="primary pg-next" onClick={toTerre} disabled={mode === 'rejoindre' && code.length !== 6}>Choisir ma terre ›</button>
           </footer>
         </section>
       )}
@@ -151,18 +228,18 @@ export function Pregame({ mode, onStart, onHome }: { mode: PlayMode; onStart: (g
           <p className="pg-lead">
             {rolling
               ? 'Le dé roule…'
-              : mode === 'rapide'
+              : dieMode === 'rapide'
                 ? 'Partie rapide : le dé t’attribue ta terre.'
                 : `Le dé a fait ${face} : deux terres te sont offertes. Choisis celle où tu bâtiras.`}
           </p>
-          <div className={`pg-lands n${mode === 'rapide' ? 1 : 2}`}>
+          <div className={`pg-lands n${dieMode === 'rapide' ? 1 : 2}`}>
             {(rolling ? [] : offered).map((id, i) => (
               <button
                 key={id}
                 className={`pg-land ${biome === id ? 'on' : ''}`}
                 style={{ ...biomeBackground(id), order: i * 2 }}
                 onClick={() => setBiome(id)}
-                disabled={mode === 'rapide'}
+                disabled={dieMode === 'rapide'}
               >
                 <span className="pg-land-text">
                   <strong>{BIOMES[id].name}</strong>
@@ -172,13 +249,14 @@ export function Pregame({ mode, onStart, onHome }: { mode: PlayMode; onStart: (g
             ))}
             <div className="pg-die-box" style={{ order: 1 }}>
               <Die face={face ?? 1} rolling={rolling} />
-              {!rolling && face !== null && mode === 'complete' && <small>Faces : une paire de terres chacune</small>}
+              {!rolling && face !== null && dieMode === 'complete' && <small>Faces : une paire de terres chacune</small>}
             </div>
           </div>
           <footer className="pg-foot">
             <button className="pg-back" onClick={() => setStage(0)}>‹ Retour</button>
-            <button className="primary pg-next" disabled={!biome || rolling} onClick={toOrigine}>
-              {biome ? `Bâtir en terre ${BIOMES[biome].name.toLowerCase()} ›` : 'Choisis ta terre'}
+            {error && <span className="pg-error">{error}</span>}
+            <button className="primary pg-next" disabled={!biome || rolling || busy} onClick={toOrigine}>
+              {busy ? 'Connexion…' : !biome ? 'Choisis ta terre' : mode === 'creer' ? 'Créer la partie ›' : mode === 'rejoindre' ? `Rejoindre ${code} ›` : `Bâtir en terre ${BIOMES[biome].name.toLowerCase()} ›`}
             </button>
           </footer>
         </section>
@@ -203,7 +281,7 @@ export function Pregame({ mode, onStart, onHome }: { mode: PlayMode; onStart: (g
             })}
           </div>
           <footer className="pg-foot">
-            <button className="pg-back" onClick={() => { setGame(null); setStage(1); }}>‹ Retour</button>
+            {online ? <span /> : <button className="pg-back" onClick={() => { setGame(null); setStage(1); }}>‹ Retour</button>}
             <button className="primary pg-next" disabled={!origin} onClick={() => setStage(3)}>Voir les merveilles ›</button>
           </footer>
         </section>
@@ -222,13 +300,39 @@ export function Pregame({ mode, onStart, onHome }: { mode: PlayMode; onStart: (g
           <WonderLegend wonderId={wonder} />
           <footer className="pg-foot">
             <button className="pg-back" onClick={() => setStage(2)}>‹ Retour</button>
-            <button className="primary pg-next" onClick={() => onStart(choosePrologue(game, 0, wonder, origin!))}>
-              Bâtir {getWonder(wonder).name.replace(/^(Le|La|Les) /, (m) => m.toLowerCase())}
+            {error && <span className="pg-error">{error}</span>}
+            <button className="primary pg-next" disabled={busy} onClick={() => (online ? void finishOnline() : onStart(choosePrologue(game, 0, wonder, origin!)))}>
+              {busy ? 'Envoi…' : `Bâtir ${getWonder(wonder).name.replace(/^(Le|La|Les) /, (m) => m.toLowerCase())}`}
             </button>
           </footer>
         </section>
       )}
+      {lobby && <Lobby code={lobby} onHome={onHome} />}
     </main>
+  );
+}
+
+/** Salon de l'hôte : le code à transmettre, le lien à partager, et l'attente de l'ami. */
+export function Lobby({ code, onHome }: { code: string; onHome: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const link = inviteLink(code);
+  const share = async () => {
+    const text = `Viens bâtir ta merveille contre moi dans Cités & Merveilles ! Code ${code}`;
+    if (navigator.share) {
+      await navigator.share({ title: 'Cités & Merveilles', text, url: link }).catch(() => {});
+    } else {
+      await navigator.clipboard?.writeText(`${text} : ${link}`).catch(() => {});
+      setCopied(true);
+    }
+  };
+  return (
+    <section className="pg-lobby" role="dialog" aria-label="Salon de la partie">
+      <p className="pg-lead">Ta partie est prête. Donne ce code à ton ami :</p>
+      <strong className="pg-lobby-code">{code.split('').join(' ')}</strong>
+      <button className="primary" onClick={share}>{copied ? 'Lien copié ✓' : 'Partager le lien d’invitation'}</button>
+      <p className="pg-wait"><span className="pg-dots" aria-hidden>⏳</span> En attente de ton rival… Tu peux fermer l'appli : la partie t'attend dans « Mes parties en ligne ».</p>
+      <button className="pg-back" onClick={onHome}>‹ Accueil</button>
+    </section>
   );
 }
 
