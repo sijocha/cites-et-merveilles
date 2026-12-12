@@ -3,7 +3,7 @@
 // Quand la merveille a ses calques peints, on montre la peinture qui grandit bloc par bloc (le bloc visé
 // en fantôme) et les chantiers ouverts dessous ; sinon, le plan en blocs. Si le biome du joueur a son décor
 // peint, la merveille s'y pose (ciel, décor, débarcadère, merveille, promontoire, en légère parallaxe).
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { biomeArt } from '../data/biomeArt';
 import { wonderArt, type PlacedLayer } from '../data/wonderArt';
 import { getWonder } from '../data/wonders';
@@ -22,9 +22,29 @@ interface Props {
   overview?: boolean;
   /** Scène plein écran (écran de jeu) : le paysage couvre tout, cadré sur l'emprise complète de la merveille. */
   stage?: boolean;
+  /** Inauguration : la merveille achevée se révèle bloc par bloc, de la base au sommet, puis s'illumine. */
+  inaugurate?: boolean;
 }
 
-export function WonderView({ player, focus = null, waiting = null, onFocus, compact = false, overview = false, stage = false }: Props) {
+/** Les étapes qui viennent d'être achevées (pour les faire se poser avec poussière et lumière), pendant 2,4 s. */
+function useFreshSteps(wonderId: string, done: number[]): number[] {
+  const prev = useRef<{ id: string; done: number[] }>({ id: wonderId, done });
+  const [fresh, setFresh] = useState<number[]>([]);
+  useEffect(() => {
+    const before = prev.current;
+    prev.current = { id: wonderId, done };
+    if (before.id !== wonderId) return;
+    const added = done.filter((s) => !before.done.includes(s));
+    if (!added.length) return;
+    setFresh(added);
+    const t = setTimeout(() => setFresh([]), 2400);
+    return () => clearTimeout(t);
+  }, [wonderId, done.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  return fresh;
+}
+
+export function WonderView({ player, focus = null, waiting = null, onFocus, compact = false, overview = false, stage = false, inaugurate = false }: Props) {
+  const fresh = useFreshSteps(player.wonderId ?? '', player.doneSteps);
   if (!player.wonderId) return null;
   const wonder = getWonder(player.wonderId);
   const open = availableSteps(player);
@@ -44,24 +64,37 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
     const layer = (l: PlacedLayer, ghost = false) => (
       <img
         key={(ghost ? 'g-' : '') + l.key}
-        className={`layer ${ghost ? 'ghost' : ''} ${ghost && waiting === focus ? 'waiting' : ''}`}
+        className={`layer ${ghost ? 'ghost' : ''} ${ghost && waiting === focus ? 'waiting' : ''} ${!ghost && l.step !== null && fresh.includes(l.step) ? 'fresh' : ''}`}
         src={l.src}
         alt=""
         draggable={false}
         style={{ left: `${l.left}%`, top: `${l.top}%`, width: `${l.width}%`, height: `${l.height}%` }}
       />
     );
+    // Ordre de révélation à l'inauguration : de la base (bas de l'image) vers le sommet.
+    const sorted = [...art.layers].sort((a, b) => b.box[1] + b.box[3] - (a.box[1] + a.box[3]));
+    const order = (l: PlacedLayer) => Math.max(0, sorted.indexOf(l));
     const biome = compact ? null : biomeArt(player.biome);
+    // Poussière et éclat au pied de chaque bloc qui vient de se poser.
+    const dust = (l: PlacedLayer) => {
+      const at = biome ? biome.placeWonder(l.box) : l;
+      return (
+        <span key={'d-' + l.key} className="dust" style={{ left: `${at.left + at.width / 2}%`, top: `${at.top + at.height * 0.92}%`, width: `${at.width * 0.9}%` }} aria-hidden>
+          {Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--k': i } as CSSProperties} />)}
+        </span>
+      );
+    };
+    const freshLayers = art.layers.filter((l) => l.step !== null && fresh.includes(l.step));
     const inBiome = (l: PlacedLayer, ghost = false) => {
       const at = biome!.placeWonder(l.box);
       return (
         <img
           key={(ghost ? 'g-' : '') + l.key}
-          className={`layer ${ghost ? 'ghost' : ''} ${ghost && waiting === focus ? 'waiting' : ''}`}
+          className={`layer ${ghost ? 'ghost' : ''} ${ghost && waiting === focus ? 'waiting' : ''} ${!ghost && l.step !== null && fresh.includes(l.step) ? 'fresh' : ''}`}
           src={l.src}
           alt=""
           draggable={false}
-          style={{ left: `${at.left}%`, top: `${at.top}%`, width: `${at.width}%`, height: `${at.height}%` }}
+          style={{ left: `${at.left}%`, top: `${at.top}%`, width: `${at.width}%`, height: `${at.height}%`, ...(inaugurate ? { animationDelay: `${0.5 + order(l) * 0.38}s` } : {}) }}
         />
       );
     };
@@ -71,6 +104,7 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
     );
     // Vue d'ensemble : la scène se cadre sur la merveille entière (bâtie et à venir), pas seulement sur sa base.
     const frame = { '--bar': biome?.ratio, '--fx': biome?.focusX } as Record<string, number | undefined>;
+    let union: { x0: number; x1: number; y0: number; y1: number } | null = null;
     if (biome && (overview || stage)) {
       // Cadrage stable : l'emprise de la merveille achevée (bâtie + à venir), pour que la scène ne saute pas à chaque étape.
       const whole = stage || overview ? wonderArt(wonder.id, player.doneSteps, wonder.steps.length, 'reste') : art;
@@ -80,10 +114,11 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
         const y0 = Math.min(...boxes.map((b) => b.top)), y1 = Math.max(...boxes.map((b) => b.top + b.height));
         frame['--fx'] = (x0 + x1) / 200;
         frame['--fy'] = (y0 + y1) / 200;
+        union = { x0, x1, y0, y1 };
       }
     }
     return (
-      <div className={`wonder-view painted ${compact ? 'compact' : ''} ${overview ? 'overview' : ''} ${stage ? 'stage' : ''}`} role="img" aria-label={label}>
+      <div className={`wonder-view painted ${compact ? 'compact' : ''} ${overview ? 'overview' : ''} ${stage ? 'stage' : ''} ${inaugurate ? 'inaugurate' : ''}`} role="img" aria-label={label}>
         {biome ? (
           <div className={`scene-box biome b-${player.biome} ${overview || stage ? 'contain' : ''}`} style={frame as CSSProperties}>
             <div className="biome-stage">
@@ -92,6 +127,10 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
                 {biome.back.filter((l) => l.key !== 'ciel').map(decor)}
                 {art.layers.map((l) => inBiome(l))}
                 {art.ghost.map((l) => inBiome(l, true))}
+                {freshLayers.map(dust)}
+                {inaugurate && union && (
+                  <div className="inaug-glow" style={{ left: `${union.x0}%`, top: `${union.y0}%`, width: `${union.x1 - union.x0}%`, height: `${union.y1 - union.y0}%`, animationDelay: `${0.8 + sorted.length * 0.38}s` }} />
+                )}
               </div>
               <div className="plane near">{biome.front.map(decor)}</div>
             </div>
@@ -102,8 +141,12 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
             <div className="scene" style={{ '--ar': art.ratio } as CSSProperties}>
               {art.layers.map((l) => layer(l))}
               {art.ghost.map((l) => layer(l, true))}
+              {freshLayers.map(dust)}
             </div>
           </div>
+        )}
+        {stage && fresh.length > 0 && (
+          <div className="step-banner" key={fresh.join(',')}>✦ « {wonder.steps[fresh[0]].name} » achevée{fresh.length > 1 ? ` (+${fresh.length - 1})` : ''} ✦</div>
         )}
         {!compact && !overview && open.length > 0 && !player.wonderDone && (
           <div className="sites" aria-label="Chantiers ouverts">
