@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { OnlineGame, OnlineList } from './online/OnlineGame';
 import { Hotseat } from './components/Hotseat';
 import { Rules } from './components/Rules';
+import { SettingsPanel } from './components/SettingsPanel';
+import { AI_DELAYS, BANNER_MS, useSettings } from './ui/settings';
 import { savedGames } from './online/client';
 import { AI_STRATEGIES, AI_STRATEGY_LABEL, chooseAction, type AIStrategy } from './ai/simpleAI';
 import { BIOMES } from './data/biomes';
@@ -112,7 +114,9 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
   const fs = useFullscreen();
   const [confirm, setConfirm] = useState(false);
   const [rules, setRules] = useState(false);
+  const [settings, setSettings] = useState(false);
   if (rules) return <Rules onClose={() => setRules(false)} />;
+  if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
   return (
     <div className="menu-backdrop" onClick={onClose}>
       <div className="game-menu" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
@@ -123,7 +127,7 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
             <button onClick={fs.toggle}>{fs.active ? '⤡ Quitter le plein écran' : '⛶ Plein écran'}</button>
           )}
           <button onClick={() => setRules(true)}>📜 Règles du jeu</button>
-          <button disabled title="À venir">Réglages <small>à venir</small></button>
+          <button onClick={() => setSettings(true)}>⚙️ Réglages</button>
           {confirm ? (
             <div className="gm-confirm">
               <span>Quitter ? La partie en cours sera perdue.</span>
@@ -150,7 +154,9 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
 /** Accueil : le paysage peint en fond, les modes de jeu en cartes. Seul le jeu contre l'IA est ouvert pour l'instant. */
 function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
   const arch = loadArchitect();
+  const [settings, setSettings] = useState(false);
   const [rules, setRules] = useState(false);
+  if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
   if (rules) return <Rules onClose={() => setRules(false)} />;
   const n = savedGames().filter((g) => g.status !== 'finished').length;
   const modes: [string, string, string, PlayMode | 'liste' | null][] = [
@@ -191,7 +197,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
         <span className="home2-tools">
           <InstallButtons />
           <button className="install" onClick={() => setRules(true)}>Règles</button>
-          <button className="install" onClick={() => localStorage.removeItem(TUTORIAL_KEY)} title="Le tutoriel s'affichera à la prochaine partie">Tutoriel</button>
+          <button className="install" onClick={() => setSettings(true)}>Réglages</button>
           <small className="version">Règles v0.5</small>
         </span>
       </footer>
@@ -241,6 +247,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
     setPinnedState(v);
   };
   const [tutorial, setTutorial] = useState(() => !localStorage.getItem(TUTORIAL_KEY));
+  const prefs = useSettings();
   const me = game.players[0];
   const ai = game.players[1];
   const playing = game.phase === 'play';
@@ -268,13 +275,14 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   useEffect(() => {
     if (online || !playing || game.current !== 1 || tutorial || visit !== null || science || menu) return;
     const action = chooseAction(game, 1, strategy);
-    const t1 = setTimeout(() => setAiPick(action.slot), 700);
+    const [pickMs, playMs] = AI_DELAYS[prefs.aiSpeed];
+    const t1 = setTimeout(() => setAiPick(action.slot), pickMs);
     const t2 = setTimeout(() => {
       setAiPick(null);
       const next = submitAction(game, 1, action);
       record(next);
       onChange(next);
-    }, 1900);
+    }, playMs);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -293,7 +301,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   // Le résumé du tour du rival reste 6 s (barre qui se vide), ou jusqu'à ce que tu touches une carte.
   useEffect(() => {
     if (!rivalTurn) return;
-    const t = setTimeout(() => setRivalTurn(null), 6000);
+    const t = setTimeout(() => setRivalTurn(null), BANNER_MS[prefs.turnBanner]);
     return () => clearTimeout(t);
   }, [rivalTurn]);
   useEffect(() => {
@@ -437,11 +445,11 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
       {selected !== null && myTurn && (
         <ActionSheet key={`${game.turn}-${selected}`} game={game} p={0} slot={selected} focus={focus} onPlay={play} onClose={() => setSelected(null)} />
       )}
-      {rivalTurn && !toast && (
+      {rivalTurn && !toast && prefs.turnBanner !== 'aucun' && (
         <button key={rivalTurn.id} className="turn-card" onClick={() => setRivalTurn(null)} aria-label="Résumé du tour du rival (toucher pour fermer)">
           <span className="tc-head">Tour de {ai.name}</span>
           <TurnSummary entry={rivalTurn} />
-          <i className="tc-timer" />
+          <i className="tc-timer" style={{ animationDuration: `${BANNER_MS[prefs.turnBanner]}ms` }} />
         </button>
       )}
       {toast && <div className="ai-toast" onClick={() => setToast(null)}>{toast}</div>}

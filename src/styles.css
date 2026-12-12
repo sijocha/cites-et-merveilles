@@ -978,3 +978,19 @@ body { position: fixed; inset: 0; touch-action: manipulation; -webkit-user-selec
 .rl-foot .pg-back { color: #6b3a1e; border-color: #a8875a; min-height: 36px; }
 .rl-foot .pg-back:disabled { opacity: 0.35; }
 .rl-foot .primary { min-height: 36px; padding: 0 18px; }
+
+/* ===== Réglages (12/12) ===== */
+.settings { width: min(92vw, 560px); max-height: calc(100% - 16px); display: flex; flex-direction: column; gap: 8px; padding: 12px 18px; background: #24211ff7; border: 1px solid #c9a96e88; border-radius: 3px 3px 16px 3px; color: #f3e9d6; }
+.settings h1 { margin: 0; font-size: 1.2rem; color: var(--gold); font-variant: small-caps; letter-spacing: 0.06em; }
+.st-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; border-bottom: 1px solid #5a554e55; padding-bottom: 4px; }
+.st-label { font-size: 0.9rem; }
+.st-seg { display: flex; border: 1px solid #c9a96e88; border-radius: 18px; overflow: hidden; }
+.st-seg button { min-height: 32px; padding: 0 12px; background: none; border: none; color: #c9bfaa; font: inherit; font-size: 0.85rem; }
+.st-seg button.on { background: #c9a96e; color: #1e1c1a; font-weight: 700; }
+.st-input { width: 200px; height: 32px; padding: 0 10px; background: #2a2826; border: 1px solid #c9a96e88; border-radius: 2px; color: #f3e9d6; font: inherit; -webkit-user-select: text; user-select: text; }
+.st-btn { min-height: 32px; padding: 0 12px; background: none; border: 1px solid #c9a96e88; border-radius: 2px; color: var(--gold); font: inherit; font-size: 0.85rem; }
+.st-close { align-self: center; min-height: 36px; padding: 0 28px; }
+/* Animations réduites */
+html.calme *, html.calme *::before, html.calme *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+html.calme .dust, html.calme .step-banner, html.calme .inaug-sparks { display: none !important; }
+.settings { margin: auto; }
