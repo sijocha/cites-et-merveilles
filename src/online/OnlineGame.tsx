@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { GameScreen } from '../App';
 import { Lobby, Pregame, biomeBackground } from '../components/Pregame';
+import { enablePush, pushPermission } from './push';
 import { actOnline, beginAgeOnline, fetchOnline, forget, savedGames, watchOnline, type OnlineView } from './client';
 import type { TurnAction } from '../types/game';
 
@@ -10,6 +11,15 @@ export function OnlineGame({ code, onHome }: { code: string; onHome: () => void 
   const [view, setView] = useState<OnlineView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const version = useRef(-1);
+  const [push, setPush] = useState(pushPermission);
+  // Permission déjà donnée : ce téléphone est abonné à chaque partie ouverte, sans rien demander.
+  useEffect(() => {
+    if (push === 'granted') void enablePush(code, false).catch(() => {});
+  }, [code]); // eslint-disable-line react-hooks/exhaustive-deps
+  const askPush = () => enablePush(code).then((ok) => setPush(ok ? 'granted' : pushPermission())).catch(() => setPush(pushPermission()));
+  const bell = push === 'default' && (
+    <button className="push-ask" onClick={askPush}>🔔 Me prévenir quand c'est mon tour</button>
+  );
 
   const apply = (v: OnlineView) => {
     if (v.version < version.current) return; // une réponse plus ancienne arrive en retard : on l'ignore
@@ -54,6 +64,7 @@ export function OnlineGame({ code, onHome }: { code: string; onHome: () => void 
     return (
       <main className="app pregame">
         <Lobby code={code} onHome={onHome} />
+        {bell}
       </main>
     );
   }
@@ -67,6 +78,7 @@ export function OnlineGame({ code, onHome }: { code: string; onHome: () => void 
           <h2>Partie {code}</h2>
           <p>⏳ {g.players[1].name} choisit son origine et sa merveille…</p>
           <small>Tu peux fermer l'appli : la partie t'attend dans « Mes parties en ligne ».</small>
+          {bell}
           <button className="pg-back" onClick={onHome}>‹ Accueil</button>
         </div>
       </main>
@@ -76,7 +88,12 @@ export function OnlineGame({ code, onHome }: { code: string; onHome: () => void 
     send: async (a: TurnAction) => apply(await actOnline(code, a)),
     begin: () => void beginAgeOnline(code).then(apply).catch((e: Error) => setError(e.message)),
   };
-  return <GameScreen game={g} strategy="balanced" onChange={() => {}} onQuit={onHome} online={online} />;
+  return (
+    <>
+      <GameScreen game={g} strategy="balanced" onChange={() => {}} onQuit={onHome} online={online} />
+      {bell && g.phase === 'play' && g.current !== 0 && bell}
+    </>
+  );
 }
 
 /** Mes parties en ligne : celles de ce téléphone, la plus récente d'abord. */
