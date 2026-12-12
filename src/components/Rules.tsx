@@ -1,0 +1,184 @@
+// Règles du jeu, consultables à tout moment (menu de partie et accueil) : huit chapitres courts en onglets,
+// chacun tient dans l'écran sans défilement. Les nombres viennent de RULES : la page suit les réglages.
+import { useState, type ReactNode } from 'react';
+import { cardArt, CARD_BACK_MINI } from '../data/cardArt';
+import { COIN_ART } from '../data/coinArt';
+import { RULES } from '../engine/rules';
+import { RES_ICON, RES_LABEL, ROMAN, SYMBOL_ICON } from '../ui/labels';
+import { RESOURCES, SCIENCE_SYMBOLS, type Family } from '../types/game';
+
+const plans = import.meta.glob<string>('../assets/plans/*.webp', { eager: true, query: '?url', import: 'default' });
+const PLAN = plans['../assets/plans/phare.webp'];
+
+const Mini = ({ family, label }: { family: Family; label: string }) => {
+  const art = cardArt(family);
+  return (
+    <figure className="rl-card">
+      {art && <img src={art.mini} alt="" />}
+      <figcaption>{label}</figcaption>
+    </figure>
+  );
+};
+
+const [loot1, loot2] = RULES.militaryLoot;
+
+const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode }[] = [
+  {
+    icon: '🏛️',
+    title: 'Le but',
+    art: PLAN && <img className="rl-plan" src={PLAN} alt="" />,
+    body: (
+      <>
+        <p>Deux architectes rivaux bâtissent chacun leur merveille. Trois chemins mènent à la victoire :</p>
+        <ul>
+          <li><b>La merveille</b> : achève-la la première. Après {RULES.graceTurnsPerPlayer} tours de préparatifs chacun, elle est inaugurée, la partie s'arrête et on compte les points de victoire (PV).</li>
+          <li><b>La science</b> : réunis les {RULES.scienceVictory} symboles différents, et tu gagnes aussitôt.</li>
+          <li><b>L'armée</b> : prends {RULES.militaryVictory} cases d'avance sur la piste militaire, et tu gagnes aussitôt.</li>
+        </ul>
+        <p>Si personne ne l'emporte avant la fin de l'Âge {ROMAN[3]}, le décompte des PV désigne le vainqueur.</p>
+      </>
+    ),
+  },
+  {
+    icon: '⏳',
+    title: 'Ton tour',
+    art: COIN_ART.bigPile && <img className="rl-coin" src={COIN_ART.bigPile} alt="" />,
+    body: (
+      <ol>
+        <li><b>Revenus</b> : le souverain te verse {RULES.salary} pièces, et tes bâtiments produisent.</li>
+        <li><b>Achat</b> (facultatif) : 1 matériau, pour {RULES.buyPrice} pièces.</li>
+        <li><b>Une carte</b> du marché, au choix :
+          <ul>
+            <li><b>Construire</b> : paie son coût, son effet s'applique.</li>
+            <li><b>Vendre</b> : +{RULES.sellCoins} pièces.</li>
+            <li><b>Réserver</b> (1 fois par Âge) : cachée à ton rival, à jouer ou vendre plus tard.</li>
+            <li><b>Sacrifier</b> sous ta merveille, pour sceller une grande étape ✦.</li>
+          </ul>
+        </li>
+        <li><b>Chantier</b> : pose tes matériaux sur une étape de ta merveille.</li>
+      </ol>
+    ),
+  },
+  {
+    icon: '🂠',
+    title: 'Le marché',
+    art: (
+      <div className="rl-market">
+        {CARD_BACK_MINI && <img src={CARD_BACK_MINI} alt="" className="back" />}
+        <Mini family="INFRASTRUCTURE" label="prenable" />
+      </div>
+    ),
+    body: (
+      <>
+        <p>Chaque Âge, les cartes sont posées en rangées qui se chevauchent, certaines face cachée.</p>
+        <ul>
+          <li>Seules les cartes que <b>rien ne recouvre</b> sont prenables : elles ont une bordure dorée.</li>
+          <li>Une carte cachée se retourne dès qu'elle est libérée. Prendre une carte peut donc en offrir une meilleure à ton rival.</li>
+          <li>On joue chacun son tour, en ordre « serpent » (A, B, B, A…). L'Âge s'achève quand le marché est vide.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    icon: '🏗️',
+    title: 'Ta merveille',
+    art: PLAN && <img className="rl-plan" src={PLAN} alt="" />,
+    body: (
+      <ul>
+        <li>Elle se bâtit comme un plan : chaque étape a ses <b>prérequis</b> (une base avant une tour…) et sa <b>recette</b> de matériaux.</li>
+        <li>Touche une étape ouverte pour y envoyer tes matériaux. Posés, ils ne craignent plus les raids, seulement le sabotage.</li>
+        <li>Les grandes étapes ✦ demandent en plus le <b>sacrifice</b> d'une carte du marché.</li>
+        <li>Chaque étape rapporte des PV. Le premier à achever sa merveille gagne +{RULES.firstWonderPv} PV. Son rival n'a plus que les {RULES.graceTurnsPerPlayer} tours de préparatifs pour avancer la sienne.</li>
+      </ul>
+    ),
+  },
+  {
+    icon: '🧱',
+    title: 'Les matériaux',
+    body: (
+      <>
+        <div className="rl-res">
+          {RESOURCES.map((r) => (
+            <span key={r}><b>{RES_ICON[r]}</b>{RES_LABEL[r]}<small>Âge {ROMAN[RULES.unlockAge[r]]}</small></span>
+          ))}
+        </div>
+        <ul>
+          <li>Chaque matériau n'existe qu'à partir de son Âge : aucune merveille ne s'achève avant l'Âge {ROMAN[3]}.</li>
+          <li>Ton stock est limité à {RULES.stockCap} matériaux. Au-delà, le surplus est perdu.</li>
+          <li>Les cartes de Production rapportent des matériaux ou des pièces à chaque tour.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    icon: '⚔️',
+    title: "L'armée",
+    art: <Mini family="MILITARY" label="Militaire" />,
+    body: (
+      <ul>
+        <li>Un seul jeton pour deux armées : chaque point de Force le pousse vers ton camp. C'est la colonne de gauche.</li>
+        <li>À {loot1.at} cases d'avance, ton rival perd {loot1.coins} pièces ; à {loot2.at}, il en perd {loot2.coins}. À {RULES.militaryVictory}, tu gagnes.</li>
+        <li>En fin d'Âge, l'armée la plus forte lance un <b>Assaut</b> : {RULES.assaultPv.join(', ')} PV selon l'Âge, et des matériaux pillés.</li>
+        <li><b>Raid</b> : certaines cartes détruisent des matériaux dans le stock adverse. <b>Sabotage</b> (1 fois par Âge) : sacrifie {RULES.sabotageForceCost} de Force pour détruire jusqu'à {RULES.sabotageDamage} matériaux sur son chantier.</li>
+      </ul>
+    ),
+  },
+  {
+    icon: '🔬',
+    title: 'La science',
+    art: <Mini family="SCIENTIFIC" label="Science" />,
+    body: (
+      <>
+        <p className="rl-symbols">{SCIENCE_SYMBOLS.map((s) => SYMBOL_ICON[s]).join('  ')}</p>
+        <ul>
+          <li>Les cartes de Science portent un symbole. Réunis les {RULES.scienceVictory} différents pour gagner aussitôt.</li>
+          <li>Un symbole en double n'est jamais perdu : il te fait choisir une <b>découverte</b> parmi celles exposées, un bonus permanent.</li>
+          <li>Au décompte, chaque symbole différent vaut {RULES.pvPerSymbol} PV. Touche la colonne de droite pour voir les découvertes.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    icon: '🏆',
+    title: 'Le décompte',
+    art: <Mini family="PRESTIGE" label="Monument" />,
+    body: (
+      <ul>
+        <li><b>Merveille</b> : les PV de chaque étape achevée, et +{RULES.firstWonderPv} pour la première achevée.</li>
+        <li><b>Monuments</b> : ces cartes ne font rien en partie, elles rapportent leurs PV à la fin.</li>
+        <li><b>Armée</b> : les PV gagnés par tes Assauts.</li>
+        <li><b>Science</b> : {RULES.pvPerSymbol} PV par symbole différent.</li>
+        <li><b>Trésor</b> : 1 PV pour {RULES.coinsPerPv} pièces.</li>
+      </ul>
+    ),
+  },
+];
+
+export function Rules({ onClose }: { onClose: () => void }) {
+  const [i, setI] = useState(0);
+  const ch = CHAPTERS[i];
+  return (
+    <div className="rules" role="dialog" aria-label="Règles du jeu">
+      <nav className="rl-tabs" role="tablist">
+        <h1>Règles</h1>
+        {CHAPTERS.map((c, k) => (
+          <button key={c.title} role="tab" aria-selected={k === i} className={k === i ? 'on' : ''} onClick={() => setI(k)}>
+            <span aria-hidden>{c.icon}</span> {c.title}
+          </button>
+        ))}
+      </nav>
+      <article className="rl-page" key={i}>
+        <h2>{ch.icon} {ch.title}</h2>
+        <div className={`rl-body ${ch.art ? 'with-art' : ''}`}>
+          <div className="rl-text">{ch.body}</div>
+          {ch.art && <div className="rl-art">{ch.art}</div>}
+        </div>
+        <footer className="rl-foot">
+          <button className="pg-back" disabled={i === 0} onClick={() => setI(i - 1)}>‹ Précédent</button>
+          <button className="primary" onClick={onClose}>Retour au jeu</button>
+          <button className="pg-back" disabled={i === CHAPTERS.length - 1} onClick={() => setI(i + 1)}>Suivant ›</button>
+        </footer>
+      </article>
+    </div>
+  );
+}
