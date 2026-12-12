@@ -15,7 +15,7 @@ import { RESOURCES, type BiomeId, type GameState } from '../types/game';
 import { choosePrologueOnline, createOnline, fetchOnline, inviteLink, joinOnline, watchOnline } from '../online/client';
 
 /** rapide / complete : contre l'IA. creer / rejoindre : en ligne contre un ami. */
-export type PlayMode = 'rapide' | 'complete' | 'creer' | 'rejoindre';
+export type PlayMode = 'rapide' | 'complete' | 'creer' | 'rejoindre' | 'local2';
 
 const ARCHITECT_KEY = 'cm-architecte';
 export interface Architect {
@@ -48,7 +48,15 @@ export function biomeBackground(id: BiomeId): CSSProperties {
 
 const STEPS = ['Architecte', 'Ta terre', 'Ton origine', 'Ta merveille'];
 
-export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome }: { mode: PlayMode; joinCode?: string; resume?: { code: string; game: GameState }; onStart: (g: GameState) => void; onOnline: (code: string) => void; onHome: () => void }) {
+/** À deux sur ce téléphone : chaque joueur passe par les mêmes écrans ; `seatName` s'affiche en tête, `guest` = second joueur. */
+export interface LocalHooks {
+  seatName?: string;
+  guest?: boolean;
+  onLand?: (arch: Architect, biome: BiomeId) => void;
+  onPick?: (origin: string, wonder: string) => void;
+}
+
+export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome, local }: { mode: PlayMode; joinCode?: string; resume?: { code: string; game: GameState }; onStart: (g: GameState) => void; onOnline: (code: string) => void; onHome: () => void; local?: LocalHooks }) {
   const online = mode === 'creer' || mode === 'rejoindre';
   const dieMode = mode === 'rapide' ? 'rapide' : 'complete';
   const [stage, setStage] = useState(resume ? 2 : 0);
@@ -56,7 +64,7 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
   const [lobby, setLobby] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [arch, setArch] = useState<Architect>(loadArchitect);
+  const [arch, setArch] = useState<Architect>(() => (local?.guest ? { name: 'Toi', portrait: 1, banner: 1 } : loadArchitect()));
   const [face, setFace] = useState<number | null>(null);
   const [rolling, setRolling] = useState(false);
   const [biome, setBiome] = useState<BiomeId | null>(null);
@@ -89,7 +97,7 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
   const toTerre = () => {
     const a = { ...arch, name: arch.name.trim() || 'Toi' };
     setArch(a);
-    localStorage.setItem(ARCHITECT_KEY, JSON.stringify(a));
+    if (!local?.guest) localStorage.setItem(ARCHITECT_KEY, JSON.stringify(a));
     setStage(1);
   };
 
@@ -162,6 +170,7 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
   const toOrigine = () => {
     if (online) return void toOrigineOnline();
     if (!biome) return;
+    if (local?.onLand) return local.onLand(arch, biome);
     const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
     let g = createGame([{ name: arch.name, biome }, { name: aiName(seed), isAI: true }], seed);
     const ai = g.prologue[1];
@@ -182,6 +191,7 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
   return (
     <main className="app pregame">
       {nav}
+      {local?.seatName && <span className="pg-seat">{local.seatName}</span>}
 
       {stage === 0 && (
         <section className="pg-body pg-arch">
@@ -281,7 +291,7 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
             })}
           </div>
           <footer className="pg-foot">
-            {online ? <span /> : <button className="pg-back" onClick={() => { setGame(null); setStage(1); }}>‹ Retour</button>}
+            {online || resume ? <span /> : <button className="pg-back" onClick={() => { setGame(null); setStage(1); }}>‹ Retour</button>}
             <button className="primary pg-next" disabled={!origin} onClick={() => setStage(3)}>Voir les merveilles ›</button>
           </footer>
         </section>
@@ -301,7 +311,7 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
           <footer className="pg-foot">
             <button className="pg-back" onClick={() => setStage(2)}>‹ Retour</button>
             {error && <span className="pg-error">{error}</span>}
-            <button className="primary pg-next" disabled={busy} onClick={() => (online ? void finishOnline() : onStart(choosePrologue(game, 0, wonder, origin!)))}>
+            <button className="primary pg-next" disabled={busy} onClick={() => (online ? void finishOnline() : local?.onPick ? local.onPick(origin!, wonder) : onStart(choosePrologue(game, 0, wonder, origin!)))}>
               {busy ? 'Envoi…' : `Bâtir ${getWonder(wonder).name.replace(/^(Le|La|Les) /, (m) => m.toLowerCase())}`}
             </button>
           </footer>

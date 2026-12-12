@@ -1,6 +1,7 @@
 // Interface mobile en paysage (DOM) : ta cité à gauche, la cité rivale à droite, le marché au centre. La scène PixiJS remplacera la merveille dessinée en blocs à l'étape suivante.
 import { useEffect, useRef, useState } from 'react';
 import { OnlineGame, OnlineList } from './online/OnlineGame';
+import { Hotseat } from './components/Hotseat';
 import { savedGames } from './online/client';
 import { AI_STRATEGIES, AI_STRATEGY_LABEL, chooseAction, type AIStrategy } from './ai/simpleAI';
 import { BIOMES } from './data/biomes';
@@ -54,6 +55,8 @@ export default function App() {
     <OnlineGame key={onlineCode} code={onlineCode} onHome={home} />
   ) : game ? (
     <GameScreen game={game} strategy={strategy} onChange={setGame} onQuit={home} />
+  ) : mode === 'local2' ? (
+    <Hotseat onHome={home} />
   ) : mode === 'liste' ? (
     <OnlineList onOpen={setOnlineCode} onHome={home} />
   ) : mode ? (
@@ -149,7 +152,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
     ['🌐', 'Mes parties en ligne', n ? `${n} partie(s) en cours` : 'Tes parties en cours', 'liste'],
     ['✚', 'Créer une partie', 'Inviter un ami en ligne', 'creer'],
     ['➜', 'Rejoindre une partie', 'Avec un code ou un lien', 'rejoindre'],
-    ['📱', 'À plusieurs sur ce téléphone', 'On se passe le téléphone', null],
+    ['📱', 'À deux sur ce téléphone', 'On se passe le téléphone', 'local2'],
   ];
   return (
     <main className="app home2" style={biomeBackground('littoral')}>
