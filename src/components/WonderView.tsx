@@ -18,7 +18,7 @@ interface Props {
   onFocus?: (step: number) => void;
   /** Vue réduite (cité rivale) : les blocs sans texte. */
   compact?: boolean;
-  /** Vue d'ensemble (cité rivale en grand) : tout le décor visible, la merveille entière, le reste à bâtir en fantôme. */
+  /** Vue d'ensemble (cité rivale en grand) : tout le décor visible, la merveille entière, seulement la partie bâtie (cadrage sur l'enveloppe entière). */
   overview?: boolean;
   /** Scène plein écran (écran de jeu) : le paysage couvre tout, cadré sur l'emprise complète de la merveille. */
   stage?: boolean;
@@ -28,7 +28,7 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
   if (!player.wonderId) return null;
   const wonder = getWonder(player.wonderId);
   const open = availableSteps(player);
-  const art = wonderArt(wonder.id, player.doneSteps, wonder.steps.length, overview ? 'reste' : compact ? null : focus);
+  const art = wonderArt(wonder.id, player.doneSteps, wonder.steps.length, overview || compact ? null : focus);
   const label = `${wonder.name} : ${player.doneSteps.length} étapes sur ${wonder.steps.length}`;
   const hint = !compact && !overview && onFocus && focus !== null && !player.wonderDone && (
     <div className="site-hint">
@@ -73,7 +73,7 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
     const frame = { '--bar': biome?.ratio, '--fx': biome?.focusX } as Record<string, number | undefined>;
     if (biome && (overview || stage)) {
       // Cadrage stable : l'emprise de la merveille achevée (bâtie + à venir), pour que la scène ne saute pas à chaque étape.
-      const whole = stage ? wonderArt(wonder.id, player.doneSteps, wonder.steps.length, 'reste') : art;
+      const whole = stage || overview ? wonderArt(wonder.id, player.doneSteps, wonder.steps.length, 'reste') : art;
       const boxes = whole ? [...whole.layers, ...whole.ghost].map((l) => biome.placeWonder(l.box)) : [];
       if (boxes.length) {
         const x0 = Math.min(...boxes.map((b) => b.left)), x1 = Math.max(...boxes.map((b) => b.left + b.width));

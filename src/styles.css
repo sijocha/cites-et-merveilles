@@ -627,6 +627,7 @@ body { position: fixed; inset: 0; touch-action: manipulation; -webkit-user-selec
 .stage-mode.market-open .scol { display: none; }
 .wonder-tag { position: absolute; z-index: 3; left: calc(var(--side) + 40px); top: 54px; font-size: 0.95rem; color: var(--gold); text-shadow: 0 1px 3px #000, 0 0 8px #000; }
 .wonder-tag strong { color: #f3e9d6; }
+.wonder-tag { background: none; border: none; padding: 0; font: inherit; font-size: 0.95rem; cursor: pointer; } .wonder-tag::after { content: " ›"; opacity: 0.7; }
 
 /* Marché replié : les cartes prenables en éventail, en bas au centre ; un toucher ouvre la fiche */
 .fan-drawer { position: absolute; z-index: 5; left: calc(var(--side) + 250px); right: calc(var(--side-r) + 180px); bottom: 0; display: flex; flex-direction: column; align-items: center; }
@@ -768,3 +769,67 @@ body { position: fixed; inset: 0; touch-action: manipulation; -webkit-user-selec
 .pg-legend li span { display: inline-block; width: calc(100% - 44px); }
 .pg-legend li b { color: var(--gold); font-weight: 400; }
 .pg-res { margin: 2px 0 0; display: flex; gap: 10px; font-size: 0.85rem; }
+
+/* 12/12 : science en colonne tout à droite, comme la piste militaire à gauche */
+.stage-mode .scol { top: 84px; bottom: calc(var(--bottom) + 64px); width: 58px; padding: 6px 4px; justify-content: space-between; border-radius: 3px; }
+.stage-mode .scol-head { flex-direction: column; align-items: center; gap: 0; font-size: 0.7rem; }
+.stage-mode .scol-head b { font-size: 0.8rem; }
+.stage-mode .scol-head b:first-child::before { content: 'Toi '; }
+.stage-mode .scol-head b:last-child { color: var(--ai); }
+.stage-mode .scol-row { justify-content: center; gap: 4px; }
+.stage-mode .scol .symbol { width: 24px; height: 24px; font-size: 0.75rem; }
+.stage-mode .scol .symbol.small { width: 16px; height: 16px; font-size: 0.5rem; }
+.stage-mode.market-open .scol { display: flex; }
+.stage-mode.market-open .market-panel { right: calc(var(--side-r) + 66px); }
+.stage-mode .rival-badge { width: 170px; }
+.rotate-fs { margin-top: 4px; padding: 12px 20px; font-size: 1.05rem; }
+
+/* Bandeau du marché : l'onglet et le bouton « marché fixe » côte à côte */
+.market-head-row { display: flex; align-items: flex-end; gap: 6px; }
+.market-pin { min-height: 26px; padding: 2px 10px; background: #1e1c1add; border: 1px solid #c9a96e88; border-bottom: none; border-radius: 10px 10px 0 0; color: var(--gold); font-size: 0.8rem; font-variant: small-caps; white-space: nowrap; }
+.market-panel .market-head-row { align-self: center; }
+.market-panel .market-head { border-bottom: 1px solid; border-radius: 10px 10px 0 0; }
+
+/* Marché fixe : toujours affiché entre la merveille et la colonne de science ; le journal reste visible dessous */
+.stage-mode.market-pinned .market-panel { left: calc(var(--side) + 330px); right: calc(var(--side-r) + 66px); top: 78px; bottom: calc(var(--bottom) + 40px); }
+.stage-mode.market-pinned .dock-journal { display: -webkit-box; -webkit-line-clamp: 2; width: auto; left: calc(var(--side) + 330px); right: calc(var(--side-r) + 66px); text-align: center; }
+.stage-mode.market-pinned .stage-shade { background: linear-gradient(to bottom, #1e1c1aa6, #1e1c1a00 22%, #1e1c1a00 70%, #1e1c1ad9), linear-gradient(to right, #1e1c1a00 34%, #1e1c1aaa 46%); }
+.stage-mode.market-pinned .wonder-view.stage .sites, .stage-mode.market-pinned .wonder-view.stage .site-hint { max-width: 34%; }
+/* 12/12 (bis) : marché affiché par défaut ; « Réduire » tout en bas le replie en éventail, « Agrandir » le rouvre */
+.stage-mode.market-pinned .market-panel { bottom: calc(var(--bottom) + 38px); }
+.stage-mode.market-pinned .market-panel .market-head { border-bottom: none; }
+.market-reduce { position: absolute; z-index: 5; right: calc(var(--side-r) + 66px); bottom: var(--bottom); min-height: 32px; padding: 0 14px; background: #1e1c1add; border: 1px solid #c9a96e88; border-radius: 3px; color: var(--gold); font-size: 0.85rem; font-variant: small-caps; letter-spacing: 0.04em; }
+.stage-mode.market-pinned .dock-journal { left: calc(var(--side) + 330px); right: calc(var(--side-r) + 66px + 170px); text-align: left; }
+
+/* ===== Visite d'une cité (12/12) : piste militaire | merveille bâtie | cartes par famille | science ===== */
+.city-view { --side: max(28px, env(safe-area-inset-left)); --side-r: max(28px, env(safe-area-inset-right)); --bottom: max(6px, env(safe-area-inset-bottom)); }
+.city-view .biome-mist { background: linear-gradient(to bottom, #1e1c1aaa, transparent 22%), linear-gradient(to left, #1e1c1aee 40%, transparent 62%); }
+.city-view .wonder-view.overview { right: 52%; }
+.city-view .rv-head { left: var(--side); right: var(--side-r); z-index: 4; }
+.cv-tabs { display: flex; gap: 4px; padding: 3px; background: #1e1c1acc; border: 1px solid #c9a96e55; border-radius: 20px; }
+.cv-tabs button { min-height: 34px; padding: 0 14px; border-radius: 16px; background: none; border: none; color: #c9bfaa; font-variant: small-caps; letter-spacing: 0.04em; font-size: 0.95rem; }
+.cv-tabs button.on { background: #c9a96e; color: #1e1c1a; font-weight: 700; }
+.cv-title { position: absolute; z-index: 3; left: calc(var(--side) + 40px); bottom: calc(var(--bottom) + 6px); }
+.city-view .mtrack { position: absolute; z-index: 3; left: var(--side); top: 58px; bottom: calc(var(--bottom) + 52px); padding: 4px !important; background: #1e1c1a99; border-radius: 3px; }
+.cv-board { position: absolute; z-index: 3; top: 54px; bottom: var(--bottom); left: 46%; right: calc(var(--side-r) + 50px); display: flex; flex-direction: column; gap: 6px; }
+.cv-stats { font-size: 0.9rem; gap: 2px 10px; }
+.cv-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cv-col { display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow: hidden; padding: 4px; background: #1e1c1acc; border: 1px solid #c9a96e33; border-top: 3px solid; border-radius: 3px; }
+.cv-col.infra { border-top-color: #8b5a2b; } .cv-col.mil { border-top-color: #c0392b; } .cv-col.sci { border-top-color: #2e8b57; } .cv-col.pre { border-top-color: #d4a72c; }
+.cv-col h3 { margin: 0 0 2px; font-size: 0.8rem; font-variant: small-caps; letter-spacing: 0.04em; color: var(--gold); display: flex; justify-content: space-between; }
+.cv-col h3 span { color: #f3e9d6; }
+.cv-card { flex: none; min-height: 26px; padding: 2px 6px; text-align: left; font-size: 0.75rem; line-height: 1.1; color: #f3e9d6; background: #34312d; border: none; border-left: 3px solid; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-card.infra { border-color: #8b5a2b; } .cv-card.mil { border-color: #c0392b; } .cv-card.sci { border-color: #2e8b57; } .cv-card.pre { border-color: #d4a72c; }
+.cv-card.on { outline: 1px solid var(--gold); }
+.cv-cols.dense .cv-card { min-height: 20px; font-size: 0.68rem; padding: 1px 5px; }
+.cv-empty { opacity: 0.5; font-style: italic; font-size: 0.75rem; }
+.cv-sci { position: absolute; z-index: 3; right: var(--side-r); top: 54px; bottom: var(--bottom); width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px 2px;
+  background: #1e1c1abb; border: 1px solid #c9a96e55; border-radius: 3px; }
+.cv-sci-head { font-size: 0.75rem; text-align: center; color: var(--gold); line-height: 1.1; }
+.cv-sci .symbol { position: relative; font-size: 1.2rem; opacity: 0.3; filter: grayscale(1); }
+.cv-sci .symbol.lit { opacity: 1; filter: none; }
+.cv-sci .dup { position: absolute; right: -8px; bottom: -4px; font-size: 0.6rem; color: var(--gold); }
+.cv-disc { font-size: 0.95rem; }
+.cv-zoom { position: absolute; z-index: 6; inset: 0; display: flex; align-items: center; justify-content: center; background: #0009; }
+.cv-zoom .card-face { height: 86%; width: auto; }
+.cv-card { width: 100%; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

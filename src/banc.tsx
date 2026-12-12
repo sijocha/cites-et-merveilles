@@ -33,7 +33,9 @@ function initial(): GameState {
     if (q.get('rivalmerveille')) { r.wonderId = q.get('rivalmerveille')!; r.sites = getWonder(r.wonderId).steps.map(() => emptyBag()); }
     if (q.get('rivalbiome')) r.biome = q.get('rivalbiome') as BiomeId;
     r.doneSteps = q.get('rival')!.split(',').map(Number);
-    r.built = [CARDS[0].id, CARDS[3].id, CARDS[8].id];
+    r.built = CARDS.filter((_, i) => i % 4 === 1).slice(0, Number(q.get('cartes') ?? 14)).map((c) => c.id);
+    r.symbols = ['rouage', 'astrolabe', 'rouage'];
+    g.players[0].built = CARDS.filter((_, i) => i % 5 === 0).slice(0, 9).map((c) => c.id);
   }
   const fiche = q.get('fiche');
   if (fiche) {
@@ -51,7 +53,7 @@ function initial(): GameState {
 
 function Banc() {
   const [game, setGame] = useState(initial);
-  return <GameScreen game={game} strategy="balanced" onChange={setGame} onQuit={() => location.reload()} initialVisit={!!q.get('rival')} initialSelect={q.get('fiche') ? game.market.find((s) => !s.taken && isTakable(game.market, s))!.id : null} />;
+  return <GameScreen game={game} strategy="balanced" onChange={setGame} onQuit={() => location.reload()} initialVisit={q.get('rival') ? (q.get('vue') === 'moi' ? 0 : 1) : false} initialSelect={q.get('fiche') ? game.market.find((s) => !s.taken && isTakable(game.market, s))!.id : null} />;
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><Banc /></StrictMode>);
