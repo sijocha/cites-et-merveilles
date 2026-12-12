@@ -8,6 +8,35 @@ import { beginAge, BIOME_IDS, choosePrologue, CODE_ALPHABET, createGame, redact,
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 
+// Notifications « à ton tour » : clé VAPID privée dans les secrets de la fonction (VAPID_PRIVATE_KEY).
+const VAPID_PUBLIC = 'BEEx53tpCLk0itHhcgawic-Mrc3OkheGYJ5NhTe6qYfx7_-146FSuz2NiglKed_WVyJmg_a0pH34z0PuWLpiloQ';
+const VAPID_PRIVATE = Deno.env.get('VAPID_PRIVATE_KEY');
+// Chargé à la demande : si la bibliothèque manque, seules les notifications tombent, jamais la partie.
+let webpush: any = null;
+async function pusher() {
+  if (!webpush) {
+    webpush = (await import('npm:web-push@3.6.7')).default;
+    webpush.setVapidDetails('https://sijocha.github.io/cites-et-merveilles/', VAPID_PUBLIC, VAPID_PRIVATE);
+  }
+  return webpush;
+}
+
+/** Prévient un joueur (s'il s'est abonné) ; un abonnement expiré est oublié. Ne bloque jamais le coup. */
+async function notify(code: string, push: Record<string, unknown> | null, seat: number, body: string) {
+  const sub = push?.[seat];
+  if (!VAPID_PRIVATE || !sub) return;
+  try {
+    await (await pusher()).sendNotification(sub as any, JSON.stringify({ title: 'Cités & Merveilles', body, code }), { TTL: 86400 });
+  } catch (e) {
+    const status = (e as { statusCode?: number }).statusCode;
+    if (status === 404 || status === 410) {
+      const next = { ...(push ?? {}) };
+      delete next[seat];
+      await db.from('cm_secrets').update({ push: next }).eq('code', code);
+    }
+  }
+}
+
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -84,11 +113,18 @@ async function handle(body: any) {
     const state = createGame([s.host_setup, guest], newSeed());
     const version = await save(code, g.version, state, { guest_name: guest.name });
     await db.from('cm_secrets').update({ tokens: [...s.tokens, h] }).eq('code', code);
+    await notify(code, s.push, 0, `${guest.name} a rejoint ta partie : choisis ton origine et ta merveille !`);
     return view(state, 1, version, 'prologue');
   }
 
   const seat = await seatOf(s, body.token);
   if (op === 'state') return s.state ? view(s.state, seat, g.version, g.status) : { code, seat, version: g.version, status: g.status, state: null };
+  if (op === 'subscribe') {
+    const sub = body.sub;
+    if (!sub || typeof sub.endpoint !== 'string' || !/^https:\/\//.test(sub.endpoint)) throw new Refus('Abonnement invalide');
+    await db.from('cm_secrets').update({ push: { ...(s.push ?? {}), [seat]: sub } }).eq('code', code);
+    return s.state ? view(s.state, seat, g.version, g.status) : { code, seat, version: g.version, status: g.status, state: null };
+  }
   if (!s.state) throw new Refus("Ton rival n'est pas encore arrivé");
 
   let next;
@@ -106,6 +142,12 @@ async function handle(body: any) {
     throw new Refus('Opération inconnue');
   }
   const version = await save(code, g.version, next);
+  // Prévenir l'autre joueur quand la main lui revient (ou que la partie se termine).
+  const otherSeat = seat === 0 ? 1 : 0;
+  const me = next.players[seat].name;
+  if (next.phase === 'finished') await notify(code, s.push, otherSeat, `La partie contre ${me} est terminée : viens voir le décompte !`);
+  else if (next.phase === 'play' && next.current === otherSeat && s.state.current !== otherSeat) await notify(code, s.push, otherSeat, `${me} a joué : à toi !`);
+  else if (next.phase === 'ageIntro' && s.state.phase !== 'ageIntro') await notify(code, s.push, otherSeat, `Un nouvel Âge commence contre ${me}.`);
   return view(next, seat, version, statusOf(next));
 }
 
