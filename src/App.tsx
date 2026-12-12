@@ -18,6 +18,7 @@ import { biomeBackground, loadArchitect, Pregame, type PlayMode } from './compon
 import { RivalCity } from './components/RivalCity';
 import { MilitaryTrack, ScienceColumn } from './components/TelemetrySidebars';
 import { Tutorial } from './components/Tutorial';
+import { TurnSummary, type JournalEntry } from './components/TurnSummary';
 import { WonderView } from './components/WonderView';
 import { WonderReveal } from './components/WonderReveal';
 import { COIN_ART } from './data/coinArt';
@@ -26,6 +27,7 @@ import { actionLabel, COIN, describeCard, fmtBag, RES_ICON, RES_LABEL, ROMAN } f
 import { RESOURCES, type GameState, type PlayerState, type TurnAction, type TurnReport } from './types/game';
 
 const TUTORIAL_KEY = 'cm-tutorial-v05';
+const MARKET_KEY = 'cm-marche';
 
 export default function App() {
   const [game, setGame] = useState<GameState | null>(null);
@@ -58,6 +60,7 @@ export default function App() {
 
 /** Safari sur iPhone ne bloque pas l'orientation : en portrait, on demande de tourner le téléphone. */
 function RotateHint() {
+  const fs = useFullscreen();
   return (
     <div className="rotate-hint" role="alert">
       <svg width="96" height="96" viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
@@ -68,6 +71,9 @@ function RotateHint() {
       </svg>
       <h2>Tourne ton téléphone</h2>
       <p>Cités &amp; Merveilles se joue à l'horizontale : ta cité à gauche, celle de ton rival à droite, le marché entre les deux.</p>
+      {fs.supported && !fs.active && !isInstalled() && (
+        <button className="primary rotate-fs" onClick={fs.toggle}>⛶ Plein écran en paysage</button>
+      )}
       <small>La partie reprend dès que l'écran est en paysage.</small>
     </div>
   );
@@ -87,7 +93,7 @@ function InstallButtons() {
 }
 
 /** Menu ouvert en touchant son médaillon : reprendre, journal des actions, plein écran, tutoriel, quitter. */
-function GameMenu({ journal, onClose, onQuit }: { journal: string[]; onClose: () => void; onQuit: () => void }) {
+function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[]; onClose: () => void; onQuit: () => void; onCity: () => void }) {
   const fs = useFullscreen();
   const [confirm, setConfirm] = useState(false);
   return (
@@ -95,6 +101,7 @@ function GameMenu({ journal, onClose, onQuit }: { journal: string[]; onClose: ()
       <div className="game-menu" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
         <nav className="gm-items">
           <button className="primary" onClick={onClose}>Reprendre la partie</button>
+          <button onClick={onCity}>🏛️ Ma cité et mes cartes</button>
           {fs.supported && !(isInstalled() && !fs.active) && (
             <button onClick={fs.toggle}>{fs.active ? '⤡ Quitter le plein écran' : '⛶ Plein écran'}</button>
           )}
@@ -113,7 +120,7 @@ function GameMenu({ journal, onClose, onQuit }: { journal: string[]; onClose: ()
         <section className="gm-journal" aria-label="Journal des actions">
           <h2>Journal des actions</h2>
           {journal.length ? (
-            <ol>{journal.map((t, i) => <li key={i}>{t}</li>)}</ol>
+            <ol>{journal.map((e) => <li key={e.id}><TurnSummary entry={e} compact /></li>)}</ol>
           ) : (
             <p>Aucune action pour l’instant.</p>
           )}
@@ -189,17 +196,23 @@ function reportText(r: TurnReport, name: string, isMe: boolean): string {
   return parts.join(' · ');
 }
 
-export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = null, initialVisit = false }: { game: GameState; strategy: AIStrategy; onChange: (g: GameState) => void; onQuit: () => void; initialSelect?: number | null; initialVisit?: boolean }) {
+export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = null, initialVisit = false }: { game: GameState; strategy: AIStrategy; onChange: (g: GameState) => void; onQuit: () => void; initialSelect?: number | null; initialVisit?: 0 | 1 | false }) {
   const [selected, setSelected] = useState<number | null>(initialSelect);
-  const [journal, setJournal] = useState<string[]>([]);
-  const [visit, setVisit] = useState(initialVisit);
+  const [journal, setJournal] = useState<JournalEntry[]>([]);
+  const [rivalTurn, setRivalTurn] = useState<JournalEntry | null>(null);
+  const [visit, setVisit] = useState<0 | 1 | null>(initialVisit === false ? null : initialVisit);
   const [science, setScience] = useState(false);
   const [focusPick, setFocus] = useState<number | null>(null);
   const [aiPick, setAiPick] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [reveal, setReveal] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [marketOpen, setMarketOpen] = useState(false);
+  // Par défaut, le marché est affiché entre la merveille et la colonne de science ; « Réduire » le replie en éventail en bas (choix gardé).
+  const [marketPinned, setPinnedState] = useState(() => localStorage.getItem(MARKET_KEY) !== 'tiroir');
+  const setPinned = (v: boolean) => {
+    localStorage.setItem(MARKET_KEY, v ? 'fixe' : 'tiroir');
+    setPinnedState(v);
+  };
   const [tutorial, setTutorial] = useState(() => !localStorage.getItem(TUTORIAL_KEY));
   const me = game.players[0];
   const ai = game.players[1];
@@ -210,13 +223,18 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
     const r = g.lastReport;
     if (!r) return;
     const text = reportText(r, g.players[r.player].name, r.player === 0);
-    setJournal((j) => [text, ...j].slice(0, 40));
-    if (r.player === 1) setToast(text);
+    // Les grands moments du moteur (Assaut, fin d'Âge, inauguration) rejoignent le journal entre les tours.
+    const events = g.log.slice(game.log.length).filter((l) => /^(Assaut|Fin de l'Âge|Inauguration|Âge )/.test(l.text));
+    const seq = Date.now();
+    const entry: JournalEntry = { kind: 'turn', id: seq, age: g.age, name: g.players[r.player].name, isMe: r.player === 0, report: r, text };
+    const extra: JournalEntry[] = events.map((l, i) => ({ kind: 'event', id: seq + 1 + i, age: g.age, text: l.text }));
+    setJournal((j) => [...extra.reverse(), entry, ...j].slice(0, 60));
+    setRivalTurn(r.player === 1 ? entry : null);
   };
 
   // L'IA désigne d'abord sa carte, puis joue : on voit ce qu'elle prend et ce qu'elle en fait.
   useEffect(() => {
-    if (!playing || game.current !== 1 || tutorial || visit || science || menu) return;
+    if (!playing || game.current !== 1 || tutorial || visit !== null || science || menu) return;
     const action = chooseAction(game, 1, strategy);
     const t1 = setTimeout(() => setAiPick(action.slot), 700);
     const t2 = setTimeout(() => {
@@ -239,6 +257,16 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   useEffect(() => {
     if (game.phase === 'finished' && game.result?.kind === 'points' && game.players.some((p) => p.wonderDone)) setReveal(true);
   }, [game.phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Le résumé du tour du rival reste 6 s (barre qui se vide), ou jusqu'à ce que tu touches une carte.
+  useEffect(() => {
+    if (!rivalTurn) return;
+    const t = setTimeout(() => setRivalTurn(null), 6000);
+    return () => clearTimeout(t);
+  }, [rivalTurn]);
+  useEffect(() => {
+    if (selected !== null) setRivalTurn(null);
+  }, [selected]);
 
   useEffect(() => {
     if (!toast) return;
@@ -263,13 +291,14 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   const cap = stockCap(game, me);
 
   const rivalWonder = getWonder(ai.wonderId);
+  const rivalPulse = ai.doneSteps.length;
   const turnText =
     game.phase === 'finished' ? 'Partie terminée' : myTurn ? 'À toi : touche une carte' : `${ai.name} réfléchit…`;
 
   // Écran de jeu plein écran : le paysage et ta merveille couvrent tout l'écran, les informations sont posées sur les bords.
   // Le marché a deux états : replié (les cartes prenables en éventail, en bas) ou ouvert (le marché complet, en grand, à droite).
   return (
-    <main className={`app game stage-mode ${marketOpen ? 'market-open' : ''}`}>
+    <main className={`app game stage-mode ${marketPinned ? 'market-pinned' : ''}`}>
       <section className="city mine" aria-label="Ta cité">
         <WonderView player={me} focus={focus} waiting={waiting} onFocus={setFocus} stage />
       </section>
@@ -295,38 +324,38 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
             </div>
           ) : null}
         </div>
-        <button className="rival-badge" onClick={() => setVisit(true)} aria-label={`Voir la cité de ${ai.name}`} title={`${ai.name} · ${AI_STRATEGY_LABEL[strategy]} · ${BIOMES[ai.biome].name}`}>
+        <button key={`rb-${rivalPulse}`} className={`rival-badge ${rivalPulse ? 'pulse' : ''}`} onClick={() => setVisit(1)} aria-label={`Voir la cité de ${ai.name}`} title={`${ai.name} · ${AI_STRATEGY_LABEL[strategy]} · ${BIOMES[ai.biome].name}`}>
           <span className="rb-head">
             <span className={`banner b-${ai.biome} ${me.biome === ai.biome ? 'edged' : ''}`} aria-hidden />
             <strong>{ai.name}</strong>
             <span className="rb-see">Voir ›</span>
           </span>
-          <span className="rb-wonder">{rivalWonder.name.replace(/^(Le|La|Les|L’|L') ?/, '')} · {ai.doneSteps.length}/{rivalWonder.steps.length}</span>
+          <span className="rb-wonder">{rivalWonder.name.replace(/^(Les|Le|La|L’|L') ?/, '')} · {ai.doneSteps.length}/{rivalWonder.steps.length}</span>
           <span className="rb-bar"><i style={{ width: `${(100 * ai.doneSteps.length) / rivalWonder.steps.length}%` }} /></span>
         </button>
       </header>
 
       <MilitaryTrack me={me} ai={ai} />
       <ScienceColumn me={me} ai={ai} onOpen={() => setScience(true)} />
-      <div className="wonder-tag">
+      <button className="wonder-tag" onClick={() => setVisit(0)} title="Voir ma cité et mes cartes">
         <strong>{wonder.name}</strong> <span>{me.doneSteps.length}/{wonder.steps.length}</span>
-      </div>
+      </button>
 
-      {marketOpen ? (
+      {marketPinned ? (
         <section className="market-panel" aria-label="Marché">
-          <button className={`market-head ${myTurn ? 'me' : 'ai'}`} onClick={() => setMarketOpen(false)}>
-            <span>{turnText}</span>
-            <span className="mh-toggle">▼ Ma cité</span>
-          </button>
+          <span className={`market-head ${myTurn ? 'me' : 'ai'}`}>{turnText}</span>
           <Market game={game} me={me} myTurn={myTurn} selected={selected} aiPick={aiPick} onSelect={setSelected} />
         </section>
       ) : (
         <section className="fan-drawer" aria-label="Cartes à prendre">
-          <button className={`fan-tab ${myTurn ? 'me' : 'ai'}`} onClick={() => setMarketOpen(true)}>
-            {turnText} · <span className="mh-toggle">▲ Tout le marché</span>
+          <button className={`fan-tab ${myTurn ? 'me' : 'ai'}`} onClick={() => setPinned(true)}>
+            {turnText} · <span className="mh-toggle">▲ Agrandir le marché</span>
           </button>
           <MarketFan game={game} me={me} myTurn={myTurn} selected={selected} aiPick={aiPick} onSelect={setSelected} />
         </section>
+      )}
+      {marketPinned && (
+        <button className="market-reduce" onClick={() => setPinned(false)} title="Replier le marché en éventail en bas de l'écran">▼ Réduire le marché</button>
       )}
 
       <footer className="dock">
@@ -360,17 +389,24 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
         </div>
       </footer>
       <button className="dock-journal" onClick={() => setMenu(true)} aria-label="Journal des actions">
-        {journal[0] ?? 'Le journal des actions s’écrira ici.'}
+        {journal[0]?.text ?? 'Le journal des actions s’écrira ici.'}
       </button>
 
       {selected !== null && myTurn && (
         <ActionSheet key={`${game.turn}-${selected}`} game={game} p={0} slot={selected} focus={focus} onPlay={play} onClose={() => setSelected(null)} />
       )}
+      {rivalTurn && !toast && (
+        <button key={rivalTurn.id} className="turn-card" onClick={() => setRivalTurn(null)} aria-label="Résumé du tour du rival (toucher pour fermer)">
+          <span className="tc-head">Tour de {ai.name}</span>
+          <TurnSummary entry={rivalTurn} />
+          <i className="tc-timer" />
+        </button>
+      )}
       {toast && <div className="ai-toast" onClick={() => setToast(null)}>{toast}</div>}
-      {menu && <GameMenu journal={journal} onClose={() => setMenu(false)} onQuit={onQuit} />}
+      {menu && <GameMenu journal={journal} onClose={() => setMenu(false)} onQuit={onQuit} onCity={() => { setMenu(false); setVisit(0); }} />}
       {reveal && <WonderReveal player={me.wonderDone ? me : ai} isMe={me.wonderDone} first={(me.wonderDone ? me : ai).firstWonder} onClose={() => setReveal(false)} />}
       {science && <DiscoveriesModal game={game} onClose={() => setScience(false)} />}
-      {visit && <RivalCity player={ai} onClose={() => setVisit(false)} />}
+      {visit !== null && <RivalCity me={me} rival={ai} start={visit} onClose={() => setVisit(null)} />}
       {game.phase === 'ageIntro' && !tutorial && <AgeTransition game={game} onStart={() => onChange(beginAge(game))} />}
       {tutorial && (
         <Tutorial
