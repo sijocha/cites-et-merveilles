@@ -1020,3 +1020,137 @@ html.calme .dust, html.calme .step-banner, html.calme .inaug-sparks { display: n
 .turn-card .tc-timer { display: none; }
 @keyframes tc-inscribe { 0% { opacity: 0; filter: blur(4px); letter-spacing: 0.02em; } 10% { opacity: 1; filter: blur(0); } 85% { opacity: 1; filter: blur(0); } 100% { opacity: 0; filter: blur(3px); } }
 html.calme .turn-card { animation: none; }
+
+/* ===== Habillage des boutons et menus v1 (16/12) =====
+   Trois matières seulement (bible visuelle) : ARDOISE (panneaux, boutons secondaires), LAITON (bouton principal,
+   gravé comme une plaque), PARCHEMIN (contenu). Filets or fins doublés, coins ornés, rubans ROUILLE réservés aux titres
+   de panneau et aux actions irréversibles. Typo : serif en petites capitales. */
+:root {
+  --slate-hi: #35312c;
+  --slate: #262320;
+  --slate-lo: #1b1917;
+  --brass-hi: #ecd49c;
+  --brass: #c9a96e;
+  --brass-lo: #9b7b45;
+  --brass-edge: #5e4826;
+  --ink: #2a1f13;
+  --cream: #f1e6cf;
+  /* Coin orné (équerre + losange), répété aux quatre angles d'un panneau. */
+  --corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform=''%3E%3Cpath d='M1 15V1h14' fill='none' stroke='%23c9a96e' stroke-width='1.2'/%3E%3Cpath d='M4 10V4h6' fill='none' stroke='%23c9a96e' stroke-opacity='.55' stroke-width='.8'/%3E%3Cpath d='M1 1l3.2 3.2' stroke='%23c9a96e' stroke-width='.8'/%3E%3Crect x='5.6' y='5.6' width='2.6' height='2.6' transform='rotate(45 6.9 6.9)' fill='%23c9a96e'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='matrix(-1 0 0 1 22 0)'%3E%3Cpath d='M1 15V1h14' fill='none' stroke='%23c9a96e' stroke-width='1.2'/%3E%3Cpath d='M4 10V4h6' fill='none' stroke='%23c9a96e' stroke-opacity='.55' stroke-width='.8'/%3E%3Cpath d='M1 1l3.2 3.2' stroke='%23c9a96e' stroke-width='.8'/%3E%3Crect x='5.6' y='5.6' width='2.6' height='2.6' transform='rotate(45 6.9 6.9)' fill='%23c9a96e'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='matrix(1 0 0 -1 0 22)'%3E%3Cpath d='M1 15V1h14' fill='none' stroke='%23c9a96e' stroke-width='1.2'/%3E%3Cpath d='M4 10V4h6' fill='none' stroke='%23c9a96e' stroke-opacity='.55' stroke-width='.8'/%3E%3Cpath d='M1 1l3.2 3.2' stroke='%23c9a96e' stroke-width='.8'/%3E%3Crect x='5.6' y='5.6' width='2.6' height='2.6' transform='rotate(45 6.9 6.9)' fill='%23c9a96e'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='matrix(-1 0 0 -1 22 22)'%3E%3Cpath d='M1 15V1h14' fill='none' stroke='%23c9a96e' stroke-width='1.2'/%3E%3Cpath d='M4 10V4h6' fill='none' stroke='%23c9a96e' stroke-opacity='.55' stroke-width='.8'/%3E%3Cpath d='M1 1l3.2 3.2' stroke='%23c9a96e' stroke-width='.8'/%3E%3Crect x='5.6' y='5.6' width='2.6' height='2.6' transform='rotate(45 6.9 6.9)' fill='%23c9a96e'/%3E%3C/g%3E%3C/svg%3E");
+  --grain: repeating-linear-gradient(115deg, #ffffff05 0 2px, #00000000 2px 5px), repeating-linear-gradient(25deg, #00000010 0 1px, #00000000 1px 4px);
+}
+
+/* --- Panneaux d'ardoise : menu de partie, réglages, fiche d'action, fenêtres --- */
+.game-menu, .settings, .sheet, .modal-box {
+  position: relative;
+  background-color: var(--slate);
+  background-image:
+    var(--corner-tl), var(--corner-tr), var(--corner-bl), var(--corner-br),
+    radial-gradient(120% 90% at 50% 0%, #3a352f, #00000000 70%),
+    var(--grain);
+  background-position: 5px 5px, calc(100% - 5px) 5px, 5px calc(100% - 5px), calc(100% - 5px) calc(100% - 5px), 0 0, 0 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  border: 1px solid #c9a96eaa;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 3px var(--slate-lo), inset 0 0 0 4px #c9a96e33, 0 18px 44px #000d;
+}
+.settings { border-radius: 3px; }
+.gm-journal { border-left: none; background: linear-gradient(to bottom, #c9a96e00, #c9a96e55 20%, #c9a96e55 80%, #c9a96e00) left / 1px 100% no-repeat; }
+
+/* --- Titres de panneau : ruban rouille à bouts fendus --- */
+.settings h1, .gm-journal h2, .modal-box h2 {
+  align-self: flex-start; position: relative; margin: 0 0 4px; padding: 3px 22px 4px 16px;
+  font-size: 1.05rem; font-variant: small-caps; letter-spacing: 0.08em; line-height: 1.1; color: var(--cream);
+  background: linear-gradient(#b05a3b, #8a3e26);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 6px 50%);
+  text-shadow: 0 1px 0 #0006;
+}
+.modal-box h2 { align-self: center; padding: 4px 26px 5px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%); }
+.modal-box.age h2 { align-self: start; font-size: 1.35rem; }
+
+/* --- Bouton principal : plaque de laiton gravée --- */
+.primary, .sheet-actions button.primary, .gm-items button.primary {
+  background: linear-gradient(var(--brass-hi), var(--brass) 48%, var(--brass-lo));
+  color: var(--ink);
+  border: 1px solid var(--brass-edge);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 #fff7, inset 0 -2px 0 #0000002e, inset 0 0 0 2px #f6e3b43a, 0 2px 0 #0009, 0 4px 10px #0006;
+  text-shadow: 0 1px 0 #fff5;
+  font-variant: small-caps; letter-spacing: 0.06em; font-weight: 700;
+  transition: transform 80ms, box-shadow 80ms, filter 120ms;
+}
+.primary:not(:disabled):active, .sheet-actions button.primary:not(:disabled):active, .gm-items button.primary:active {
+  transform: translateY(1px); box-shadow: inset 0 1px 0 #fff5, inset 0 -1px 0 #0003, 0 1px 0 #0009; filter: brightness(0.96);
+}
+.primary:disabled, .sheet-actions button.primary:disabled { opacity: 1; filter: grayscale(0.85) brightness(0.62); box-shadow: inset 0 1px 0 #fff3, 0 1px 0 #0008; }
+.sheet-actions button.primary small { color: #3b2c1a; opacity: 1; font-variant: normal; letter-spacing: 0; text-shadow: none; }
+
+/* --- Bouton secondaire : ardoise à double filet or --- */
+.gm-items button:not(.primary), .sheet-actions button:not(.link):not(.primary), .st-btn, .home2-tools .install, .mode-alt, .gm-confirm button:not(.danger) {
+  background: linear-gradient(var(--slate-hi), var(--slate) 60%, var(--slate-lo));
+  border: 1px solid #c9a96e88;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--slate-lo), inset 0 0 0 3px #c9a96e22, 0 2px 0 #0008;
+  color: var(--cream);
+  transition: transform 80ms, border-color 120ms;
+}
+.gm-items button:not(.primary):active, .sheet-actions button:not(.link):not(.primary):not(:disabled):active, .st-btn:active, .home2-tools .install:active, .mode-alt:active {
+  transform: translateY(1px); border-color: var(--brass);
+}
+.home2-tools .install, .st-btn, .mode-alt { color: var(--brass-hi); }
+.sheet-actions button:not(.link):not(.primary):disabled { opacity: 0.5; }
+
+/* Menu de partie : entrées comme une liste gravée, puce en losange. */
+.gm-items { gap: 6px; }
+.gm-items button { position: relative; padding-left: 30px; }
+.gm-items button::before { content: ''; position: absolute; left: 12px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; transform: rotate(45deg); background: var(--brass); box-shadow: 0 0 0 2px #0005; }
+.gm-items button.primary::before { background: var(--ink); box-shadow: none; }
+
+/* Action irréversible : rouille (quitter, abandonner). */
+.gm-confirm .danger { background: linear-gradient(#b65e3e, #8a3e26); border: 1px solid #4a1d10; border-radius: 3px; box-shadow: inset 0 1px 0 #ffffff40, 0 2px 0 #0009; color: var(--cream); font-variant: small-caps; letter-spacing: 0.05em; }
+
+/* --- Réglages : sélecteurs en rainure gravée --- */
+.st-row { border-bottom: none; background: linear-gradient(to right, #c9a96e00, #c9a96e40 15%, #c9a96e40 85%, #c9a96e00) bottom / 100% 1px no-repeat; }
+.st-seg { border: 1px solid #c9a96e66; border-radius: 3px; background: var(--slate-lo); box-shadow: inset 0 2px 4px #000a; padding: 2px; gap: 2px; }
+.st-seg button { border-radius: 2px; min-height: 28px; font-variant: small-caps; letter-spacing: 0.04em; }
+.st-seg button.on { background: linear-gradient(var(--brass-hi), var(--brass) 50%, var(--brass-lo)); color: var(--ink); box-shadow: inset 0 1px 0 #fff6, 0 1px 2px #000a; text-shadow: 0 1px 0 #fff5; }
+.st-input { background: var(--slate-lo); box-shadow: inset 0 2px 4px #000a; border-color: #c9a96e66; border-radius: 3px; }
+
+/* --- Accueil : cartes de mode encadrées comme des panneaux --- */
+.mode.online, .mode.soon { box-shadow: inset 0 0 0 3px #1e1c1acc, inset 0 0 0 4px #c9a96e26, 0 8px 18px #0008; }
+.mode.main { box-shadow: inset 0 0 0 3px #1e1c1a99, inset 0 0 0 4px #e8c37a40, 0 0 24px #e8c37a44; }
+
+/* --- Liens : soulignement en filet or --- */
+.link { text-decoration: none; background: linear-gradient(var(--brass), var(--brass)) bottom / 100% 1px no-repeat; padding: 2px 0; margin: 4px; font-variant: small-caps; letter-spacing: 0.05em; }
+
+/* Icônes d'interface au trait (UiIcon) */
+.ui-icon { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; }
+.gm-items button, .home2-tools .install { display: flex; align-items: center; justify-content: flex-start; gap: 10px; }
+.gm-items button { padding-left: 12px; }
+.gm-items button::before { content: none; }
+.gm-items button .ui-icon { width: 20px; height: 20px; color: var(--brass-hi); }
+.gm-items button.primary .ui-icon { color: var(--ink); }
+.home2-tools .install .ui-icon { width: 17px; height: 17px; }
+.mode .ui-icon.mode-icon { width: 34px; height: 34px; stroke-width: 1.3; filter: drop-shadow(0 1px 0 #0008); }
+.mode.main .ui-icon.mode-icon { width: 42px; height: 42px; }
+.mode.soon .ui-icon.mode-icon { filter: none; }
+
+/* Mêmes matières pour les boutons des autres écrans (parcours, visite de cité, parties en ligne). */
+.pg-back:not(.rl-foot .pg-back), .rv-back, .ol-open, .ol-forget {
+  background: linear-gradient(var(--slate-hi), var(--slate) 60%, var(--slate-lo));
+  border: 1px solid #c9a96e88; border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--slate-lo), inset 0 0 0 3px #c9a96e22, 0 2px 0 #0008;
+  color: var(--brass-hi);
+}
+.ol-open { color: var(--cream); }
+.pg-back:active, .rv-back:active, .ol-open:active { transform: translateY(1px); border-color: var(--brass); }
+.pg-steps span { border-radius: 3px; background: #1e1c1acc; }
+.pg-steps .on { background: linear-gradient(var(--brass-hi), var(--brass) 50%, var(--brass-lo)); border-color: var(--brass-edge); color: var(--ink); box-shadow: inset 0 1px 0 #fff6; }
+.cv-tabs { border-radius: 3px; }
+.cv-tabs button { border-radius: 2px; }
+.cv-tabs button.on { background: linear-gradient(var(--brass-hi), var(--brass) 50%, var(--brass-lo)); color: var(--ink); box-shadow: inset 0 1px 0 #fff6; }
+.gm-items .gm-confirm button.danger { background: linear-gradient(#b65e3e, #8a3e26); border: 1px solid #4a1d10; box-shadow: inset 0 1px 0 #ffffff40, 0 2px 0 #0009; color: var(--cream); justify-content: center; }
+.gm-items .gm-confirm button { justify-content: center; }

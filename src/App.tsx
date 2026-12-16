@@ -27,6 +27,7 @@ import { MilitaryTrack, ScienceColumn } from './components/TelemetrySidebars';
 import { Tutorial } from './components/Tutorial';
 import { TurnSummary, type JournalEntry } from './components/TurnSummary';
 import { WonderView } from './components/WonderView';
+import { UiIcon, type UiIconName } from './ui/UiIcon';
 import { WonderReveal } from './components/WonderReveal';
 import { COIN_ART } from './data/coinArt';
 import { isInstalled, isIOS, useFullscreen, useInstallPrompt } from './pwa';
@@ -104,8 +105,8 @@ function InstallButtons() {
   if (isInstalled()) return null;
   return (
     <>
-      {canInstall && <button className="install" onClick={install}>⤓ Installer le jeu</button>}
-      {fs.supported && !fs.active && <button className="install" onClick={fs.toggle}>⛶ Plein écran</button>}
+      {canInstall && <button className="install" onClick={install}><UiIcon name="install" /> Installer le jeu</button>}
+      {fs.supported && !fs.active && <button className="install" onClick={fs.toggle}><UiIcon name="fullscreen" /> Plein écran</button>}
     </>
   );
 }
@@ -122,13 +123,13 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
     <div className="menu-backdrop" onClick={onClose}>
       <div className="game-menu" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
         <nav className="gm-items">
-          <button className="primary" onClick={onClose}>Reprendre la partie</button>
-          <button onClick={onCity}>🏛️ Ma cité et mes cartes</button>
+          <button className="primary" onClick={onClose}><UiIcon name="resume" /> Reprendre la partie</button>
+          <button onClick={onCity}><UiIcon name="city" /> Ma cité et mes cartes</button>
           {fs.supported && !(isInstalled() && !fs.active) && (
-            <button onClick={fs.toggle}>{fs.active ? '⤡ Quitter le plein écran' : '⛶ Plein écran'}</button>
+            <button onClick={fs.toggle}>{fs.active ? <><UiIcon name="windowed" /> Quitter le plein écran</> : <><UiIcon name="fullscreen" /> Plein écran</>}</button>
           )}
-          <button onClick={() => setRules(true)}>📜 Règles du jeu</button>
-          <button onClick={() => setSettings(true)}>⚙️ Réglages</button>
+          <button onClick={() => setRules(true)}><UiIcon name="rules" /> Règles du jeu</button>
+          <button onClick={() => setSettings(true)}><UiIcon name="settings" /> Réglages</button>
           {confirm ? (
             <div className="gm-confirm">
               <span>Quitter ? La partie en cours sera perdue.</span>
@@ -136,7 +137,7 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
               <button onClick={() => setConfirm(false)}>Non</button>
             </div>
           ) : (
-            <button onClick={() => setConfirm(true)}>Quitter la partie</button>
+            <button onClick={() => setConfirm(true)}><UiIcon name="leave" /> Quitter la partie</button>
           )}
         </nav>
         <section className="gm-journal" aria-label="Journal des actions">
@@ -160,11 +161,11 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
   if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
   if (rules) return <Rules onClose={() => setRules(false)} />;
   const n = savedGames().filter((g) => g.status !== 'finished').length;
-  const modes: [string, string, string, PlayMode | 'liste' | null][] = [
-    ['🌐', 'Mes parties en ligne', n ? `${n} partie(s) en cours` : 'Tes parties en cours', 'liste'],
-    ['✚', 'Créer une partie', 'Inviter un ami en ligne', 'creer'],
-    ['➜', 'Rejoindre une partie', 'Avec un code ou un lien', 'rejoindre'],
-    ['📱', 'À deux sur ce téléphone', 'On se passe le téléphone', 'local2'],
+  const modes: [UiIconName, string, string, PlayMode | 'liste' | null][] = [
+    ['online', 'Mes parties en ligne', n ? `${n} partie(s) en cours` : 'Tes parties en cours', 'liste'],
+    ['create', 'Créer une partie', 'Inviter un ami en ligne', 'creer'],
+    ['join', 'Rejoindre une partie', 'Avec un code ou un lien', 'rejoindre'],
+    ['duo', 'À deux sur ce téléphone', 'On se passe le téléphone', 'local2'],
   ];
   return (
     <main className="app home2" style={biomeBackground('littoral')}>
@@ -175,7 +176,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
       </header>
       <section className="modes" aria-label="Modes de jeu">
         <div className="mode main">
-          <span className="mode-icon" aria-hidden>⚔</span>
+          <UiIcon name="duel" className="mode-icon" />
           <strong>Contre l'IA</strong>
           <span>Un architecte rival, en 20 à 30 minutes.</span>
           <button className="primary" onClick={() => onPlay('rapide')}>Partie rapide</button>
@@ -183,7 +184,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
         </div>
         {modes.map(([icon, title, text, m]) => (
           <button key={title} className={`mode ${m ? 'online' : 'soon'}`} disabled={!m} onClick={() => m && onPlay(m)}>
-            <span className="mode-icon" aria-hidden>{icon}</span>
+            <UiIcon name={icon} className="mode-icon" />
             <strong>{title}</strong>
             <span>{text}</span>
             {!m && <em>Bientôt</em>}
@@ -197,8 +198,8 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
         </span>
         <span className="home2-tools">
           <InstallButtons />
-          <button className="install" onClick={() => setRules(true)}>Règles</button>
-          <button className="install" onClick={() => setSettings(true)}>Réglages</button>
+          <button className="install" onClick={() => setRules(true)}><UiIcon name="rules" /> Règles</button>
+          <button className="install" onClick={() => setSettings(true)}><UiIcon name="settings" /> Réglages</button>
           <small className="version">Règles v0.5</small>
         </span>
       </footer>
