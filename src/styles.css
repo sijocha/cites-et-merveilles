@@ -1455,3 +1455,4 @@ html.calme .book { animation: none; }
 .book .book-tab:nth-child(4) { font-size: 0.78em; }
 .book .book-tab { overflow: visible; }
 .book .book-tab:nth-child(4) { left: 12.1%; width: 7.4%; font-size: 0.74em; letter-spacing: 0; }
+.book .book-tab:nth-child(4) { font-size: 0.84em; left: 11.8%; width: 7.8%; }
