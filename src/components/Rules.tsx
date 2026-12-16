@@ -4,8 +4,10 @@ import { useState, type ReactNode } from 'react';
 import { cardArt, CARD_BACK_MINI } from '../data/cardArt';
 import { COIN_ART } from '../data/coinArt';
 import { RULES } from '../engine/rules';
-import { RES_ICON, RES_LABEL, ROMAN, SYMBOL_ICON } from '../ui/labels';
+import { RES_LABEL, ROMAN, SYMBOL_ICON } from '../ui/labels';
 import { RESOURCES, SCIENCE_SYMBOLS, type Family } from '../types/game';
+import { ResIcon } from './ResIcon';
+import { IconText } from './ResIcon';
 
 const plans = import.meta.glob<string>('../assets/plans/*.webp', { eager: true, query: '?url', import: 'default' });
 const PLAN = plans['../assets/plans/phare.webp'];
@@ -104,7 +106,7 @@ const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode 
       <>
         <div className="rl-res">
           {RESOURCES.map((r) => (
-            <span key={r}><b>{RES_ICON[r]}</b>{RES_LABEL[r]}<small>Âge {ROMAN[RULES.unlockAge[r]]}</small></span>
+            <span key={r}><b><ResIcon r={r} big /></b>{RES_LABEL[r]}<small>Âge {ROMAN[RULES.unlockAge[r]]}</small></span>
           ))}
         </div>
         <ul>
@@ -168,12 +170,12 @@ export function Rules({ onClose }: { onClose: () => void }) {
         <h1>Règles</h1>
         {CHAPTERS.map((c, k) => (
           <button key={c.title} role="tab" aria-selected={k === i} className={k === i ? 'on' : ''} onClick={() => setI(k)}>
-            <span aria-hidden>{c.icon}</span> {c.title}
+            <span aria-hidden><IconText text={c.icon} /></span> {c.title}
           </button>
         ))}
       </nav>
       <article className="rl-page" key={i}>
-        <h2>{ch.icon} {ch.title}</h2>
+        <h2><IconText text={ch.icon} /> {ch.title}</h2>
         <div className={`rl-body ${ch.art ? 'with-art' : ''}`}>
           <div className="rl-text">{ch.body}</div>
           {ch.art && <div className="rl-art">{ch.art}</div>}

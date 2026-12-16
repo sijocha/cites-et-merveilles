@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 W, H = 1664, 2480
 GRAND, MINI = 600, 160
@@ -37,13 +37,25 @@ def ecrit(img: Image.Image, nom: str, largeur: int):
     img.resize((largeur, h), Image.LANCZOS).save(DEST / f'{nom}.webp', quality=QUALITE, method=6)
 
 
+# Médaillon de famille, découpé dans la surcouche (cadre 1664 × 2480) pour les mini-cartes.
+MEDAILLON = (660, 1430, 1004, 1774)
+
+
 def main(src: Path):
     DEST.mkdir(parents=True, exist_ok=True)
+    # Toutes les illustrations : une par famille (illu_<famille>.jpg) et une par thème (illu_<thème>.jpg).
+    for chemin in sorted(src.glob('illu_*.jpg')):
+        illu = Image.open(chemin).convert('RGB').resize((W, H), Image.LANCZOS)
+        ecrit(illu, chemin.stem, GRAND)
+        ecrit(illu, f'{chemin.stem}_mini', MINI)
     for f in FAMILLES:
-        illu = Image.open(src / f'illu_{f}.jpg').convert('RGB').resize((W, H), Image.LANCZOS)
-        ecrit(illu, f'illu_{f}', GRAND)
-        ecrit(illu, f'illu_{f}_mini', MINI)
-        ecrit(detoure(Image.open(src / 'surcouches' / f'surcouche_{f}.jpg')), f'surcouche_{f}', GRAND)
+        sur = detoure(Image.open(src / 'surcouches' / f'surcouche_{f}.jpg'))
+        ecrit(sur, f'surcouche_{f}', GRAND)
+        med = sur.crop(MEDAILLON)
+        masque = Image.new('L', med.size, 0)
+        ImageDraw.Draw(masque).ellipse((4, 4, med.width - 4, med.height - 4), fill=255)
+        med.putalpha(Image.fromarray(np.minimum(np.asarray(med.getchannel('A')), np.asarray(masque))))
+        med.resize((64, 64), Image.LANCZOS).save(DEST / f'medaillon_{f}.webp', quality=QUALITE, method=6)
     ecrit(detoure(Image.open(src / 'dos.jpg')), 'dos', GRAND)
     ecrit(detoure(Image.open(src / 'dos.jpg')), 'dos_mini', MINI)
     for p in sorted(DEST.iterdir()):

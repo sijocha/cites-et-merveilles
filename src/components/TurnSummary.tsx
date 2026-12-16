@@ -1,9 +1,11 @@
 // Résumé lisible d'un tour : qui a joué, quelle carte, ce qu'il en a fait, et ce que ça change (surtout pour toi).
 // Sert au bandeau « Tour de <rival> » et au journal du menu.
 import { getCard } from '../data/cards';
+import { CardThumb } from './CardFace';
 import { getDiscovery } from '../data/discoveries';
 import { COIN, describeCard, FAMILY_CLASS, RES_ICON, RES_LABEL } from '../ui/labels';
 import type { TurnReport } from '../types/game';
+import { IconText } from './ResIcon';
 
 export type JournalEntry =
   | { kind: 'turn'; id: number; age: number; name: string; isMe: boolean; report: TurnReport; text: string }
@@ -21,7 +23,7 @@ function verb(r: TurnReport, isMe: boolean): string {
 
 function CardChip({ id }: { id: string }) {
   const c = getCard(id);
-  return <span className={`ts-card ${FAMILY_CLASS[c.family]}`}>{c.name}</span>;
+  return <span className={`ts-card ${FAMILY_CLASS[c.family]}`}><CardThumb cardId={id} />{c.name}</span>;
 }
 
 /** Les conséquences du tour, une par ligne. `hurt` = ce qui te coûte quand c'est le rival qui joue. */
@@ -32,7 +34,7 @@ function consequences(r: TurnReport, isMe: boolean): { icon: string; text: strin
   if (r.playedReservedId) out.push({ icon: '🂠', text: `${isMe ? 'Tu bâtis' : 'Bâtit'} « ${getCard(r.playedReservedId).name} » depuis ${sa} réserve : ${describeCard(r.playedReservedId)}` });
   if (r.soldReserved) out.push({ icon: COIN, text: `${isMe ? 'Tu vends ta' : 'Vend sa'} réserve` });
   if (r.bought) out.push({ icon: RES_ICON[r.bought], text: `${isMe ? 'Tu achètes' : 'Achète'} 1 ${RES_LABEL[r.bought]}` });
-  if (r.placed) out.push({ icon: '🧱', text: `${r.placed} matériau(x) posé(s) sur ${sa} chantier` });
+  if (r.placed) out.push({ icon: '🏗️', text: `${r.placed} matériau(x) posé(s) sur ${sa} chantier` });
   if (r.newSteps) out.push({ icon: '🏛️', text: `${r.newSteps} étape(s) de merveille achevée(s)`, good: isMe, hurt: !isMe });
   if (r.discovery) out.push({ icon: '💡', text: `Découverte : ${getDiscovery(r.discovery).name}`, good: isMe });
   if (r.loot) out.push({ icon: '⚔️', text: isMe ? `Ton armée fait perdre ${r.loot} pièce(s) au rival` : `Son armée te fait perdre ${r.loot} pièce(s)`, hurt: !isMe, good: isMe });
@@ -42,7 +44,7 @@ function consequences(r: TurnReport, isMe: boolean): { icon: string; text: strin
 }
 
 export function TurnSummary({ entry, compact = false }: { entry: JournalEntry; compact?: boolean }) {
-  if (entry.kind === 'event') return <div className="ts event"><span className="ts-line">📯 {entry.text}</span></div>;
+  if (entry.kind === 'event') return <div className="ts event"><span className="ts-line"><IconText text="📯" /> {entry.text}</span></div>;
   const { report: r, isMe, name } = entry;
   const hidden = r.action === 'reserve' && !isMe;
   const lines = consequences(r, isMe);
@@ -53,7 +55,7 @@ export function TurnSummary({ entry, compact = false }: { entry: JournalEntry; c
       </span>
       {lines.map((l, i) => (
         <span key={i} className={`ts-line ${l.hurt ? 'hurt' : ''} ${l.good ? 'good' : ''}`}>
-          <span className="ts-icon">{l.icon}</span> {l.text}
+          <span className="ts-icon"><IconText text={l.icon} /></span> <IconText text={l.text} />
         </span>
       ))}
     </div>

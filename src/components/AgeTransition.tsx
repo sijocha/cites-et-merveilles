@@ -2,8 +2,9 @@
 import { getEvent } from '../data/events';
 import { LAYOUTS } from '../data/layouts';
 import { RULES } from '../engine/rules';
-import { AGE_NAME, RES_ICON, RES_LABEL, ROMAN } from '../ui/labels';
+import { AGE_NAME, RES_LABEL, ROMAN } from '../ui/labels';
 import { RESOURCES, type GameState } from '../types/game';
+import { ResIcon } from './ResIcon';
 
 export function AgeTransition({ game, onStart }: { game: GameState; onStart: () => void }) {
   const event = getEvent(game.eventId);
@@ -25,7 +26,7 @@ export function AgeTransition({ game, onStart }: { game: GameState; onStart: () 
 
         <p className="intro">
           {game.age === 1 ? 'Matériaux disponibles : ' : 'Nouveau matériau : '}
-          <b>{unlocked.map((r) => `${RES_ICON[r]} ${RES_LABEL[r]}`).join(', ')}</b>
+          <b>{unlocked.map((r, i) => <span key={r}>{i > 0 && ', '}<ResIcon r={r} /> {RES_LABEL[r]}</span>)}</b>
         </p>
 
         {layout && (

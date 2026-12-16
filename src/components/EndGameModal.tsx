@@ -1,5 +1,6 @@
 import type { GameState } from '../types/game';
 import { RULES } from '../engine/rules';
+import { IconText } from './ResIcon';
 
 const ROWS = [
   ['wonder', 'Étapes de merveille'],
@@ -21,7 +22,7 @@ export function EndGameModal({ game, onRestart }: { game: GameState; onRestart: 
   return (
     <div className="modal">
       <div className="modal-box">
-        <h2>{result.winner === 0 ? '🏆 Victoire !' : 'Défaite'}</h2>
+        <h2>{result.winner === 0 ? <><IconText text="🏆" /> Victoire !</> : 'Défaite'}</h2>
         <p>{kind}</p>
         <table>
           <thead>
