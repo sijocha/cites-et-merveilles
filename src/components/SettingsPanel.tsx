@@ -37,9 +37,9 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         <Choice label="Rythme du rival (IA)" value={s.aiSpeed} options={[['lent', 'Posé'], ['normal', 'Normal'], ['rapide', 'Rapide']]} onChange={(aiSpeed) => set({ aiSpeed })} />
         <Choice label="Résumé du tour adverse" value={s.turnBanner} options={[['long', '6 s'], ['court', '3 s'], ['aucun', 'Aucun']]} onChange={(turnBanner) => set({ turnBanner })} />
         <Choice
-          label="Disposition du marché"
+          label="Marché au début d'une partie"
           value={market}
-          options={[['fixe', 'Affichée'], ['tiroir', 'Masquée']]}
+          options={[['fixe', 'Affiché'], ['tiroir', 'Réduit']]}
           onChange={(v) => {
             localStorage.setItem(MARKET_KEY, v);
             setMarket(v);
