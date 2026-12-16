@@ -1449,3 +1449,5 @@ html.calme .book { animation: none; }
 .book-tab { left: 11.3%; width: 7.6%; padding: 0; }
 .book-tab:nth-child(4) { left: 12%; width: 7.2%; font-size: 0.68em; letter-spacing: 0; }
 .ink-list .ts-card > :not(:last-child), .ink-list .ts-card img, .ink-list .ts-card .card-thumb { display: none; }
+.book .book-tab { font-size: 0.8em; font-variant: small-caps; }
+.book .book-tab:nth-child(4) { font-size: 0.74em; }
