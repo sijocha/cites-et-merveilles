@@ -3,6 +3,8 @@ import type { Age, Resource } from '../types/game';
 
 export const RULES = {
   startingCoins: 0,
+  /** Cartes prises d'affilée par un joueur avant que la main passe (1 = A B A B, 2 = serpent A B B A). */
+  picksPerTurn: 1,
   /** Salaire versé par le souverain à l'architecte, chaque tour. */
   salary: 2,
   stockCap: 10,

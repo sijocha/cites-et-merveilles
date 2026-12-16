@@ -74,7 +74,12 @@ const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode 
         <ul>
           <li>Seules les cartes que <b>rien ne recouvre</b> sont prenables : elles ont une bordure dorée.</li>
           <li>Une carte cachée se retourne dès qu'elle est libérée. Prendre une carte peut donc en offrir une meilleure à ton rival.</li>
-          <li>On joue chacun son tour, en ordre « serpent » (A, B, B, A…). L'Âge s'achève quand le marché est vide.</li>
+          <li>
+            {RULES.picksPerTurn === 1
+              ? 'On joue chacun son tour : une carte chacun, puis la main passe (A, B, A, B…).'
+              : `On joue chacun son tour, ${RULES.picksPerTurn} cartes d'affilée (A, B, B, A…).`}{' '}
+            L'Âge s'achève quand le marché est vide.
+          </li>
         </ul>
       </>
     ),
