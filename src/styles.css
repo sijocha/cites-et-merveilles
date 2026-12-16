@@ -1246,3 +1246,136 @@ html.calme .turn-card { animation: none; }
 .cv-tabs button.on { background: linear-gradient(var(--brass-hi), var(--brass) 50%, var(--brass-lo)); color: var(--ink); box-shadow: inset 0 1px 0 #fff6; }
 .gm-items .gm-confirm button.danger { background: linear-gradient(#b65e3e, #8a3e26); border: 1px solid #4a1d10; box-shadow: inset 0 1px 0 #ffffff40, 0 2px 0 #0009; color: var(--cream); justify-content: center; }
 .gm-items .gm-confirm button { justify-content: center; }
+
+/* ===== Boutons et menus v2 (16/12, réf « status cluster » de JONATHAN) =====
+   Ardoise à COINS COUPÉS cerclée d'un double filet or ; feuilles de PARCHEMIN empilées avec un marque-page ROUILLE ;
+   titres en serif avec étoile à quatre branches et filet dessous ; pastilles sombres séparées par des filets. */
+:root {
+  --frame-panel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpolygon points='10.18,0.60 37.82,0.60 47.40,10.18 47.40,37.82 37.82,47.40 10.18,47.40 0.60,37.82 0.60,10.18' fill='none' stroke='%23c9a96e' stroke-opacity='0.85' stroke-width='1.2'/%3E%3Cpolygon points='11.32,4.50 36.68,4.50 43.50,11.32 43.50,36.68 36.68,43.50 11.32,43.50 4.50,36.68 4.50,11.32' fill='none' stroke='%23c9a96e' stroke-opacity='0.35' stroke-width='0.8'/%3E%3C/svg%3E");
+  --frame-btn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpolygon points='5.18,0.60 18.82,0.60 23.40,5.18 23.40,18.82 18.82,23.40 5.18,23.40 0.60,18.82 0.60,5.18' fill='none' stroke='%23c9a96e' stroke-opacity='0.7' stroke-width='1.1'/%3E%3C/svg%3E");
+  --frame-btn-hi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpolygon points='5.18,0.60 18.82,0.60 23.40,5.18 23.40,18.82 18.82,23.40 5.18,23.40 0.60,18.82 0.60,5.18' fill='none' stroke='%23ecd49c' stroke-opacity='1' stroke-width='1.2'/%3E%3C/svg%3E");
+  --frame-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpolygon points='5.18,0.60 18.82,0.60 23.40,5.18 23.40,18.82 18.82,23.40 5.18,23.40 0.60,18.82 0.60,5.18' fill='none' stroke='%235a4128' stroke-opacity='0.55' stroke-width='1'/%3E%3C/svg%3E");
+  --paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(#n)'/%3E%3C/svg%3E");
+  --star4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z' fill='black'/%3E%3Cpath d='M12 6.5l1.2 4.3 4.3 1.2-4.3 1.2L12 17.5l-1.2-4.3L6.5 12l4.3-1.2z' fill='white'/%3E%3C/svg%3E");
+  --notch: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  --notch-s: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
+  --paper: #e4d6b8;
+  --paper-ink: #33261a;
+  --paper-line: #8a6f4c66;
+}
+
+/* --- Panneau d'ardoise à coins coupés --- */
+.game-menu, .settings, .sheet, .modal-box, .mode {
+  background-color: var(--slate); background-image: radial-gradient(130% 100% at 50% 0%, #37322c, #00000000 70%), var(--paper-noise);
+  background-blend-mode: normal, soft-light;
+  border: 1px solid transparent; border-image: var(--frame-panel) 16 / 16px stretch;
+  border-radius: 0; clip-path: var(--notch); box-shadow: none;
+}
+.mode.main { background: linear-gradient(#3a332800 20%, #1e1c1af0 60%), #3a3328cc; border-image: var(--frame-panel) 16 / 16px stretch; }
+.mode.main::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 30px #e8c37a33; }
+
+/* --- Titres : étoile à quatre branches + serif + filet (plus de ruban) --- */
+.settings h1, .gm-journal h2, .modal-box h2 {
+  clip-path: none; background: none; align-self: stretch; padding: 0 0 6px 26px; margin: 0 0 6px; position: relative;
+  font-size: 1.2rem; font-variant: normal; letter-spacing: 0.01em; font-weight: 500; color: var(--cream); text-shadow: none;
+  border-bottom: 1px solid #c9a96e55;
+}
+.settings h1::before, .gm-journal h2::before, .modal-box h2::before {
+  content: ''; position: absolute; left: 0; top: 0.2em; width: 17px; height: 17px; background: currentColor;
+  -webkit-mask: var(--star4) center / contain no-repeat; mask: var(--star4) center / contain no-repeat; color: var(--brass);
+}
+.modal-box h2 { align-self: stretch; text-align: left; }
+
+/* --- Feuille de parchemin (journal, réglages) : feuilles empilées + marque-page rouille --- */
+.gm-journal, .settings { isolation: isolate; }
+.gm-journal {
+  position: relative; padding: 12px 16px 12px 16px; margin: 4px 6px 6px 0;
+  background: var(--paper-noise), radial-gradient(120% 120% at 50% 40%, #ece0c4, #d6c39c 85%, #c4ad84);
+  color: var(--paper-ink); border: 1px solid #a88a5c; border-radius: 2px;
+  box-shadow: 0 1px 0 #fff6 inset, 0 0 0 1px #00000033, 3px 4px 0 -1px #cdb88f, 3px 4px 0 0 #8a6f4c88, 6px 8px 0 -1px #c4ad84, 6px 8px 0 0 #8a6f4c66, 0 10px 22px #000a;
+}
+.gm-journal::after {
+  content: ''; position: absolute; top: -6px; right: 16px; width: 26px; height: 52px;
+  background: linear-gradient(90deg, #8a3e26, #b05a3b 45%, #8a3e26); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  box-shadow: 0 2px 4px #0006;
+}
+.gm-journal h2 { color: var(--paper-ink); border-bottom-color: var(--paper-line); padding-right: 40px; }
+.gm-journal h2::before { color: #5a4128; }
+.gm-journal ol { font-size: 0.85rem; gap: 0; }
+.gm-journal li { padding: 5px 0 5px 22px; border-bottom: 1px solid var(--paper-line); position: relative; color: var(--paper-ink); }
+.gm-journal li:first-child { color: var(--paper-ink); }
+.gm-journal li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 12px; height: 12px; background: #4a3522; -webkit-mask: var(--star4) center / contain no-repeat; mask: var(--star4) center / contain no-repeat; }
+.gm-journal .ts-who, .gm-journal .ts-main { color: var(--paper-ink); }
+.gm-journal .ts-card { background: #00000014; color: var(--paper-ink); }
+.gm-journal .ts-line.hurt { color: #9c2f1a; }
+.gm-journal .ts-line.good { color: #2f6b34; }
+.gm-journal p { color: #5a4128; }
+
+/* Réglages : la fenêtre entière est une feuille de parchemin. */
+.settings {
+  clip-path: none; border: 1px solid #a88a5c; border-image: none; border-radius: 2px; position: relative;
+  background: var(--paper-noise), radial-gradient(120% 120% at 50% 35%, #ece0c4, #d6c39c 85%, #c4ad84);
+  color: var(--paper-ink);
+  box-shadow: 0 1px 0 #fff6 inset, 3px 4px 0 -1px #cdb88f, 3px 4px 0 0 #8a6f4c88, 6px 8px 0 -1px #c4ad84, 6px 8px 0 0 #8a6f4c66, 0 14px 30px #000c;
+}
+.settings::after {
+  content: ''; position: absolute; top: -6px; right: 22px; width: 28px; height: 58px;
+  background: linear-gradient(90deg, #8a3e26, #b05a3b 45%, #8a3e26); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); box-shadow: 0 2px 4px #0006;
+}
+.settings h1 { color: var(--paper-ink); border-bottom-color: var(--paper-line); }
+.settings h1::before { color: #5a4128; }
+.settings .st-row { background: linear-gradient(var(--paper-line), var(--paper-line)) bottom / 100% 1px no-repeat; }
+.settings .st-label { color: var(--paper-ink); font-weight: 500; }
+/* Pastilles sombres posées sur le papier (comme « Well Rested · Lightly Fed »). */
+.settings .st-seg { background: #2a2622; border: 1px solid #1b1714; box-shadow: 0 1px 0 #fff5, inset 0 1px 3px #000c; border-radius: 0; clip-path: var(--notch-s); padding: 2px; }
+.settings .st-seg button { color: #d9ccb0; border-radius: 0; clip-path: var(--notch-s); }
+.settings .st-seg button + button { box-shadow: -1px 0 0 #c9a96e33; }
+.settings .st-input { background: #f3ead6; color: var(--paper-ink); border: 1px solid #8a6f4c; box-shadow: inset 0 1px 3px #0003; border-radius: 0; }
+.settings .st-input::placeholder { color: #8a6f4c; }
+.settings .st-btn { background: #2a2622; color: var(--brass-hi); border: 1px solid transparent; border-image: var(--frame-btn) 8 / 8px stretch; box-shadow: 0 1px 0 #fff5; clip-path: var(--notch-s); border-radius: 0; }
+
+/* --- Boutons secondaires : pastille d'ardoise à coins coupés, filet or --- */
+.gm-items button:not(.primary), .sheet-actions button:not(.link):not(.primary), .st-btn, .home2-tools .install, .mode-alt, .gm-confirm button:not(.danger), .pg-back:not(.rl-foot .pg-back), .rv-back, .ol-open {
+  border: 1px solid transparent; border-image: var(--frame-btn) 8 / 8px stretch; border-radius: 0; clip-path: var(--notch-s);
+  background: linear-gradient(#34302b, #24211e 60%, #1c1a17); box-shadow: none;
+}
+.gm-items button:not(.primary):active, .sheet-actions button:not(.link):not(.primary):not(:disabled):active, .home2-tools .install:active, .mode-alt:active, .pg-back:active, .rv-back:active, .ol-open:active { border-image-source: var(--frame-btn-hi); }
+/* Icône dans un petit carré sombre, comme la case « LV » de la réf. */
+.gm-items button .ui-icon { box-sizing: content-box; padding: 5px; width: 18px; height: 18px; background: #15130f; border: 1px solid #c9a96e55; }
+.gm-items button.primary .ui-icon { background: #00000022; border-color: #2a1f1366; }
+
+/* --- Bouton principal : laiton, coins coupés --- */
+.primary, .sheet-actions button.primary, .gm-items button.primary { border-radius: 0; clip-path: var(--notch-s); box-shadow: inset 0 1px 0 #fff7, inset 0 -2px 0 #0000002e, inset 0 0 0 2px #f6e3b43a; }
+.gm-confirm .danger, .gm-items .gm-confirm button.danger { border-radius: 0; clip-path: var(--notch-s); }
+
+/* Sélecteurs d'onglets en pastilles coupées. */
+.cv-tabs, .cv-tabs button, .pg-steps span { border-radius: 0; clip-path: var(--notch-s); }
+.st-seg button.on { clip-path: var(--notch-s); }
+.settings .st-seg button.on { color: var(--ink); }
+
+/* Fiche d'action : les choix sont une liste sur parchemin (comme « Tracked Goals »), le principal reste en laiton. */
+.sheet-actions {
+  position: relative; isolation: isolate; align-self: center; padding: 10px 12px 8px; gap: 0;
+  background: var(--paper-noise), radial-gradient(120% 120% at 50% 35%, #ece0c4, #d6c39c 85%, #c4ad84);
+  border: 1px solid #a88a5c; border-radius: 2px; color: var(--paper-ink);
+  box-shadow: 0 1px 0 #fff6 inset, 3px 4px 0 -1px #cdb88f, 3px 4px 0 0 #8a6f4c88, 0 8px 18px #0009;
+}
+.sheet-actions::after { content: ''; position: absolute; top: -5px; right: 10px; width: 18px; height: 34px; background: linear-gradient(90deg, #8a3e26, #b05a3b 45%, #8a3e26); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); box-shadow: 0 2px 4px #0006; }
+.sheet-actions button.primary { margin: 0 22px 6px 0; }
+.sheet-actions button:not(.link):not(.primary) {
+  position: relative; background: none; border: none; border-image: none; clip-path: none; color: var(--paper-ink);
+  padding: 6px 4px 6px 24px; border-top: 1px solid var(--paper-line); border-radius: 0;
+}
+.sheet-actions button:not(.link):not(.primary)::before { content: ''; position: absolute; left: 3px; top: 10px; width: 13px; height: 13px; background: #4a3522; -webkit-mask: var(--star4) center / contain no-repeat; mask: var(--star4) center / contain no-repeat; }
+.sheet-actions button:not(.link):not(.primary) > span { font-weight: 600; }
+.sheet-actions button:not(.link):not(.primary) small { color: #5a4128; opacity: 1; }
+.sheet-actions button:not(.link):not(.primary):not(:disabled):active { background: #8a6f4c22; }
+.sheet-actions .link { color: #6b3a1e; background: linear-gradient(#8a3e26, #8a3e26) bottom / 100% 1px no-repeat; border-top: 1px solid var(--paper-line); align-self: stretch; text-align: center; margin: 0; padding-top: 6px; }
+/* Événement de l'Âge : une feuille de parchemin avec son marque-page. */
+.modal-box.age .event {
+  position: relative; isolation: isolate; color: var(--paper-ink); border: 1px solid #a88a5c; border-radius: 2px;
+  background: var(--paper-noise), radial-gradient(120% 120% at 50% 35%, #ece0c4, #d6c39c 85%, #c4ad84);
+  box-shadow: 0 1px 0 #fff6 inset, 3px 4px 0 -1px #cdb88f, 3px 4px 0 0 #8a6f4c88, 0 8px 18px #0009;
+}
+.modal-box.age .event::after { content: ''; position: absolute; top: -5px; right: 12px; width: 18px; height: 34px; background: linear-gradient(90deg, #8a3e26, #b05a3b 45%, #8a3e26); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.modal-box.age .event * { color: var(--paper-ink); }
