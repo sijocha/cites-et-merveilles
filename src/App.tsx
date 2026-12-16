@@ -40,7 +40,21 @@ export default function App() {
   // Lien d'invitation (?partie=CODE) : on arrive directement sur « Rejoindre une partie ».
   const invited = new URLSearchParams(location.search).get('partie')?.toUpperCase() ?? '';
   const [mode, setMode] = useState<PlayMode | 'liste' | null>(invited ? 'rejoindre' : null);
-  const [onlineCode, setOnlineCode] = useState<string | null>(null);
+  // Toucher une notification « à ton tour » ouvre directement la partie (?ouvrir=CODE, ou message du service worker).
+  const [onlineCode, setOnlineCode] = useState<string | null>(() => new URLSearchParams(location.search).get('ouvrir'));
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    const on = (e: MessageEvent) => {
+      if (e.data?.type !== 'ouvrir') return;
+      const code = new URL(e.data.url).searchParams.get('ouvrir');
+      if (code) {
+        setGame(null);
+        setOnlineCode(code);
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', on);
+    return () => navigator.serviceWorker.removeEventListener('message', on);
+  }, []);
   const [strategy, setStrategy] = useState<AIStrategy>('balanced');
 
   const start = (g: GameState) => {

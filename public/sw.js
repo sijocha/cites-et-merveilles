@@ -1,7 +1,7 @@
 // Service worker minimal : rend le jeu installable et jouable hors ligne, sans jamais bloquer une mise à jour.
 // - Pages et fichiers non versionnés : réseau d'abord, copie locale seulement si le réseau manque.
 // - Fichiers de build versionnés (assets/…-<hash>.*) : cache d'abord, leur nom change à chaque version.
-const CACHE = 'cm-v1';
+const CACHE = 'cm-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -42,3 +42,39 @@ async function networkFirst(req) {
     throw err;
   }
 }
+
+// Notifications « à ton tour » (parties en ligne) : envoyées par l'arbitre quand ton ami a joué ou a rejoint.
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : '' };
+  }
+  const base = self.registration.scope;
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'Cités & Merveilles', {
+      body: data.body || 'À toi de jouer !',
+      icon: `${base}icon-192.png`,
+      badge: `${base}icon-192.png`,
+      tag: data.code ? `partie-${data.code}` : 'cites',
+      renotify: true,
+      data: { url: data.code ? `${base}?ouvrir=${data.code}` : base },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url || self.registration.scope;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
+      const open = wins.find((w) => w.url.startsWith(self.registration.scope));
+      if (open) {
+        open.postMessage({ type: 'ouvrir', url });
+        return open.focus();
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
+});

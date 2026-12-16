@@ -78,6 +78,7 @@ export const fetchOnline = (code: string) => call({ op: 'state', code });
 export const choosePrologueOnline = (code: string, origin: string, wonder: string) => call({ op: 'prologue', code, origin, wonder });
 export const beginAgeOnline = (code: string) => call({ op: 'begin', code });
 export const actOnline = (code: string, action: TurnAction) => call({ op: 'act', code, action });
+export const subscribeOnline = (code: string, sub: PushSubscriptionJSON) => call({ op: 'subscribe', code, sub });
 
 /** Prévient à chaque changement de la partie (coup de l'adversaire, arrivée d'un joueur). */
 export const watchOnline = (code: string, onChange: (version: number) => void): (() => void) => {
