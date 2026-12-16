@@ -29,6 +29,7 @@ import { Tutorial } from './components/Tutorial';
 import { TurnSummary, type JournalEntry } from './components/TurnSummary';
 import { WonderView } from './components/WonderView';
 import { UiIcon, type UiIconName } from './ui/UiIcon';
+import BOOK_ART from './assets/ui/livre.webp';
 import { CardThumb } from './components/CardFace';
 import { WonderReveal } from './components/WonderReveal';
 import { COIN_ART } from './data/coinArt';
@@ -122,33 +123,40 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
   const [settings, setSettings] = useState(false);
   if (rules) return <Rules onClose={() => setRules(false)} />;
   if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
+  // Le menu est un livre ouvert sur le bureau (image peinte) : les onglets de tissu mènent aux autres livres,
+  // la page de gauche donne les actions, la page de droite tient le journal.
   return (
-    <div className="menu-backdrop" onClick={onClose}>
-      <div className="game-menu" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
-        <nav className="gm-items">
-          <button className="primary" onClick={onClose}><UiIcon name="resume" /> Reprendre la partie</button>
-          <button onClick={onCity}><UiIcon name="city" /> Ma cité et mes cartes</button>
+    <div className="menu-backdrop book-backdrop" onClick={onClose}>
+      <div className="book" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()} style={{ backgroundImage: `url(${BOOK_ART})` }}>
+        <nav className="book-tabs" aria-label="Onglets">
+          <button className="book-tab on" onClick={onClose}>Partie</button>
+          <button className="book-tab" onClick={onCity}>Ma cité</button>
+          <button className="book-tab" onClick={() => setRules(true)}>Règles</button>
+          <button className="book-tab" onClick={() => setSettings(true)}>Réglages</button>
+        </nav>
+        <section className="book-page left">
+          <h2 className="ink-title">La partie</h2>
+          <button className="ink-row lead" onClick={onClose}><UiIcon name="resume" /><span>Reprendre la partie<small>Retour au chantier</small></span></button>
+          <button className="ink-row" onClick={onCity}><UiIcon name="city" /><span>Ma cité et mes cartes<small>Tes cartes rangées par famille</small></span></button>
           {fs.supported && !(isInstalled() && !fs.active) && (
-            <button onClick={fs.toggle}>{fs.active ? <><UiIcon name="windowed" /> Quitter le plein écran</> : <><UiIcon name="fullscreen" /> Plein écran</>}</button>
+            <button className="ink-row" onClick={fs.toggle}>{fs.active ? <><UiIcon name="windowed" /><span>Quitter le plein écran</span></> : <><UiIcon name="fullscreen" /><span>Plein écran</span></>}</button>
           )}
-          <button onClick={() => setRules(true)}><UiIcon name="rules" /> Règles du jeu</button>
-          <button onClick={() => setSettings(true)}><UiIcon name="settings" /> Réglages</button>
           {confirm ? (
-            <div className="gm-confirm">
+            <div className="ink-confirm">
               <span>Quitter ? La partie en cours sera perdue.</span>
-              <button className="danger" onClick={onQuit}>Oui, quitter</button>
-              <button onClick={() => setConfirm(false)}>Non</button>
+              <button className="ink-danger" onClick={onQuit}>Oui, quitter</button>
+              <button className="ink-row small" onClick={() => setConfirm(false)}><span>Non, rester</span></button>
             </div>
           ) : (
-            <button onClick={() => setConfirm(true)}><UiIcon name="leave" /> Quitter la partie</button>
+            <button className="ink-row" onClick={() => setConfirm(true)}><UiIcon name="leave" /><span>Quitter la partie</span></button>
           )}
-        </nav>
-        <section className="gm-journal" aria-label="Journal des actions">
-          <h2>Journal des actions</h2>
+        </section>
+        <section className="book-page right" aria-label="Journal des actions">
+          <h2 className="ink-title">Journal des actions</h2>
           {journal.length ? (
-            <ol>{journal.map((e) => <li key={e.id}><TurnSummary entry={e} compact /></li>)}</ol>
+            <ol className="ink-list">{journal.map((e) => <li key={e.id}><TurnSummary entry={e} compact /></li>)}</ol>
           ) : (
-            <p>Aucune action pour l’instant.</p>
+            <p className="ink-empty">Aucune action pour l’instant.</p>
           )}
         </section>
       </div>

@@ -1379,3 +1379,73 @@ html.calme .turn-card { animation: none; }
 }
 .modal-box.age .event::after { content: ''; position: absolute; top: -5px; right: 12px; width: 18px; height: 34px; background: linear-gradient(90deg, #8a3e26, #b05a3b 45%, #8a3e26); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
 .modal-box.age .event * { color: var(--paper-ink); }
+
+/* ===== Menu de partie en livre peint (16/12, ui/peint/01_livre.jpg, 2688 × 1512) =====
+   Le livre couvre l'écran (rogné en haut et en bas sur un téléphone en 2,16:1). Toutes les places sont en % de l'image. */
+.book-backdrop { padding: 0; background: #120f0c; overflow: hidden; }
+.book {
+  --bw: max(100vw, calc(100dvh * 16 / 9));
+  position: absolute; left: 50%; top: 50%; width: var(--bw); height: calc(var(--bw) * 9 / 16); translate: -50% -50%;
+  background-size: 100% 100%; color: #3a2a1a; font-size: calc(var(--bw) * 0.0175);
+  animation: book-open 0.35s ease-out;
+}
+@keyframes book-open { from { opacity: 0; transform: scale(1.04); filter: blur(3px); } }
+html.calme .book { animation: none; }
+.book button { font: inherit; color: inherit; }
+
+/* Onglets de tissu peints : le texte est posé dessus, l'onglet actif est le rouille. */
+.book-tabs { position: absolute; inset: 0; pointer-events: none; }
+.book-tab {
+  position: absolute; left: 11.6%; width: 7.2%; height: 6.4%; pointer-events: auto; background: none; border: none; padding: 0 0 0 0.6%;
+  text-align: center; font-variant: small-caps; letter-spacing: 0.05em; font-size: 0.82em; line-height: 1; color: #e8eee6;
+  text-shadow: 0 1px 1px #0009; transition: translate 120ms;
+}
+.book-tab:nth-child(1) { top: 22.5%; color: #fbe9d8; }
+.book-tab:nth-child(2) { top: 32.4%; }
+.book-tab:nth-child(3) { top: 41.1%; }
+.book-tab:nth-child(4) { top: 49.8%; left: 12.6%; width: 6.4%; }
+.book-tab:not(.on):active { translate: -4px 0; }
+.book-tab.on { font-weight: 700; }
+
+/* Pages : encre sur parchemin. */
+.book-page { position: absolute; top: 18%; height: 61%; display: flex; flex-direction: column; min-height: 0; }
+.book-page.left { left: 21.4%; width: 24.2%; gap: 0; justify-content: flex-start; }
+.book-page.right { left: 50.6%; width: 17.4%; }
+.ink-title {
+  position: relative; margin: 0 0 0.4em; padding: 0 0 0.35em 1.4em; font-size: 1.35em; font-weight: 500; line-height: 1.1; color: #33261a;
+  background: linear-gradient(90deg, #5a412899, #5a412833 70%, #5a412800) bottom / 100% 1px no-repeat;
+}
+.ink-title::before { content: ''; position: absolute; left: 0; top: 0.12em; width: 0.95em; height: 0.95em; background: #4a3522; -webkit-mask: var(--star4) center / contain no-repeat; mask: var(--star4) center / contain no-repeat; }
+.book .ink-row {
+  display: flex; align-items: center; gap: 0.7em; width: 100%; min-height: 2.6em; padding: 0.35em 0.2em; text-align: left;
+  background: linear-gradient(90deg, #5a412800, #5a412866 12%, #5a412866 88%, #5a412800) bottom / 100% 1px no-repeat;
+  border: none; border-radius: 0; clip-path: none; box-shadow: none; color: #33261a; font-size: 1em; font-variant: normal;
+}
+.book .ink-row span { display: flex; flex-direction: column; line-height: 1.15; font-weight: 600; }
+.book .ink-row small { font-weight: 400; font-style: italic; font-size: 0.78em; color: #6a5236; }
+.book .ink-row .ui-icon { width: 1.35em; height: 1.35em; padding: 0; background: none; border: none; color: #5a3a22; flex: none; }
+.book .ink-row:active { background-color: #8a6f4c22; }
+.book .ink-row.lead span { color: #8a3e26; font-size: 1.12em; }
+.book .ink-row.lead .ui-icon { color: #8a3e26; }
+.ink-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; padding: 0.4em 0; font-size: 0.9em; }
+.ink-confirm > span { width: 100%; color: #8a2e1a; font-style: italic; }
+.book .ink-danger { padding: 0.35em 0.9em; background: linear-gradient(#b05a3b, #8a3e26); color: #f6ead6; border: 1px solid #4a1d10; clip-path: var(--notch-s); font-variant: small-caps; letter-spacing: 0.04em; }
+.book .ink-row.small { width: auto; min-height: 0; background: none; text-decoration: underline; }
+.ink-list { margin: 0; padding: 0; list-style: none; overflow-y: auto; font-size: 0.82em; scrollbar-width: none; }
+.ink-list li { position: relative; padding: 0.3em 0 0.3em 1.3em; background: linear-gradient(90deg, #5a412800, #5a412855 15%, #5a412855 85%, #5a412800) bottom / 100% 1px no-repeat; }
+.ink-list li::before { content: ''; position: absolute; left: 0.1em; top: 0.55em; width: 0.75em; height: 0.75em; background: #4a3522; -webkit-mask: var(--star4) center / contain no-repeat; mask: var(--star4) center / contain no-repeat; }
+.ink-list .ts, .ink-list .ts-who, .ink-list .ts-main { color: #33261a; }
+.ink-list .ts-card { background: none; padding: 0; border-left: none; border-bottom: 1.5px solid; color: #33261a; }
+.ink-list .ts-line.hurt { color: #9c2f1a; }
+.ink-list .ts-line.good { color: #2f6b34; }
+.ink-empty { margin: 0; font-style: italic; color: #6a5236; }
+.ink-title { font-variant: normal; letter-spacing: 0; white-space: nowrap; }
+.book-page.right .ink-title { font-size: 1.15em; }
+.book-page.right { width: 19.5%; }
+.book-tab { font-size: 0.7em; white-space: nowrap; overflow: hidden; }
+.ink-list .ts { gap: 1px; }
+.ink-list li > * { border-left: none !important; }
+.ink-list .card-thumb, .ink-list img { max-height: 1.6em; width: auto; }
+.book-tab { left: 11.3%; width: 7.6%; padding: 0; }
+.book-tab:nth-child(4) { left: 12%; width: 7.2%; font-size: 0.68em; letter-spacing: 0; }
+.ink-list .ts-card > :not(:last-child), .ink-list .ts-card img, .ink-list .ts-card .card-thumb { display: none; }
