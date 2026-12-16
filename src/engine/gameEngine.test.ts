@@ -113,10 +113,11 @@ describe('marché', () => {
     const covered = s.market.find((x) => !isTakable(s.market, x))!;
     expect(validateAction(s, s.current, { slot: covered.id, action: 'sell' })).toMatch(/prenable/);
   });
-  it("suit l'ordre A B B A", () => {
+  it("alterne une carte chacun : A B A B", () => {
     const s = newGame();
     const a = s.order[0];
-    expect(s.order.slice(0, 4)).toEqual([a, a === 0 ? 1 : 0, a === 0 ? 1 : 0, a]);
+    const b = a === 0 ? 1 : 0;
+    expect(s.order.slice(0, 4)).toEqual([a, b, a, b]);
   });
 });
 

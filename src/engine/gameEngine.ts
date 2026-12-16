@@ -175,9 +175,12 @@ const log = (state: GameState, text: string, player?: PlayerIndex) => {
   state.log.push({ turn: state.turn, player, text });
 };
 
-/** Ordre serpent A B B A A B B A… */
-const snakeOrder = (first: PlayerIndex, picks: number): PlayerIndex[] =>
-  Array.from({ length: picks }, (_, i) => (((i + 1) >> 1) % 2 === 0 ? first : other(first)));
+/** Ordre des prises : avec 1 carte par tour, A B A B… ; avec 2, serpent A B B A… */
+const pickOrder = (first: PlayerIndex, picks: number): PlayerIndex[] => {
+  const n: number = RULES.picksPerTurn;
+  // Le premier joueur ne prend qu'une carte, puis chacun en prend n d'affilée (n = 1 : simple alternance).
+  return Array.from({ length: picks }, (_, i) => (Math.floor((i + n - 1) / n) % 2 === 0 ? first : other(first)));
+};
 
 const dealAge = (state: GameState, age: Age, first: PlayerIndex) => {
   state.age = age;
@@ -188,7 +191,7 @@ const dealAge = (state: GameState, age: Age, first: PlayerIndex) => {
   state.rng = rng;
   state.market = buildMarket(layout.rows, result, layout.faces);
   state.layoutName = layout.name;
-  state.order = snakeOrder(first, ageCards.length);
+  state.order = pickOrder(first, ageCards.length);
   state.pick = 0;
   state.current = first;
   const available = EVENTS.filter((e) => !state.usedEvents.includes(e.id));

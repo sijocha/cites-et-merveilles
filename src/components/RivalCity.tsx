@@ -7,11 +7,12 @@ import { getCard } from '../data/cards';
 import { getDiscovery } from '../data/discoveries';
 import { getWonder } from '../data/wonders';
 import { RULES } from '../engine/rules';
-import { COIN, describeCard, FAMILY_CLASS, FAMILY_LABEL, RES_ICON, RES_LABEL, SYMBOL_ICON, SYMBOL_LABEL } from '../ui/labels';
+import { COIN, describeCard, FAMILY_CLASS, FAMILY_LABEL, RES_LABEL, SYMBOL_ICON, SYMBOL_LABEL } from '../ui/labels';
 import { RESOURCES, SCIENCE_SYMBOLS, type Family, type PlayerState } from '../types/game';
-import { CardFace } from './CardFace';
+import { CardFace, CardThumb } from './CardFace';
 import { MilitaryTrack } from './TelemetrySidebars';
 import { WonderView } from './WonderView';
+import { ResIcon } from './ResIcon';
 
 const FAMILIES: Family[] = ['INFRASTRUCTURE', 'MILITARY', 'SCIENTIFIC', 'PRESTIGE'];
 
@@ -66,7 +67,7 @@ export function RivalCity({ me, rival, start = 1, onClose }: { me: PlayerState; 
         <div className="rv-row cv-stats">
           <span className="rv-coins">{player.coins} {COIN}</span>
           {RESOURCES.map((r) => (
-            <span key={r} title={RES_LABEL[r]}>{RES_ICON[r]} {player.stock[r]}</span>
+            <span key={r} title={RES_LABEL[r]}><ResIcon r={r} /> {player.stock[r]}</span>
           ))}
           <span title="Force">⚔️ {player.force}</span>
           <span title="Réserve">🂠 {who === 0 && player.reserved ? getCard(player.reserved).name : player.reserved ? 'réserve pleine' : 'réserve vide'}</span>
@@ -79,7 +80,8 @@ export function RivalCity({ me, rival, start = 1, onClose }: { me: PlayerState; 
                 <h3>{FAMILY_LABEL[f]} <span>{ids.length}</span></h3>
                 {ids.map((id, i) => (
                   <button key={id + i} className={`cv-card ${FAMILY_CLASS[f]} ${card === id ? 'on' : ''}`} onClick={() => setCard(card === id ? null : id)} title={describeCard(id)}>
-                    {getCard(id).name}
+                    <CardThumb cardId={id} />
+                    <span>{getCard(id).name}</span>
                   </button>
                 ))}
                 {ids.length === 0 && <small className="cv-empty">aucune</small>}

@@ -94,6 +94,9 @@ const urls = import.meta.glob<string>('../assets/merveilles/*/*.webp', { eager: 
 const manifestOf = (id: string) => manifests[`../assets/merveilles/${id}/calques.json`];
 const urlOf = (id: string, file: string) => urls[`../assets/merveilles/${id}/${file}.webp`];
 
+/** Le bloc en construction (bas monté, échafaudage), produit par scripts/scenes.py. */
+export const chantierUrl = (id: string, file: string): string | undefined => urlOf(id, `chantier_${file}`);
+
 /** Un calque prêt à poser : position et taille en % de la scène. */
 export interface PlacedLayer {
   key: string;

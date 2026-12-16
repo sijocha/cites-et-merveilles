@@ -19,6 +19,7 @@ import { DiscoveriesModal } from './components/Discoveries';
 import { RULES } from './engine/rules';
 import { ActionSheet } from './components/ActionSheet';
 import { AgeTransition } from './components/AgeTransition';
+import { Weather, WeatherBackdrop, useGameWeather, useHomeWeather } from './components/Weather';
 import { EndGameModal } from './components/EndGameModal';
 import { Market, MarketFan } from './components/Market';
 import { biomeBackground, loadArchitect, Pregame, type PlayMode } from './components/Pregame';
@@ -28,11 +29,13 @@ import { Tutorial } from './components/Tutorial';
 import { TurnSummary, type JournalEntry } from './components/TurnSummary';
 import { WonderView } from './components/WonderView';
 import { UiIcon, type UiIconName } from './ui/UiIcon';
+import { CardThumb } from './components/CardFace';
 import { WonderReveal } from './components/WonderReveal';
 import { COIN_ART } from './data/coinArt';
 import { isInstalled, isIOS, useFullscreen, useInstallPrompt } from './pwa';
 import { actionLabel, COIN, describeCard, fmtBag, RES_ICON, RES_LABEL, ROMAN } from './ui/labels';
 import { RESOURCES, type GameState, type PlayerState, type TurnAction, type TurnReport } from './types/game';
+import { IconText, ResIcon } from './components/ResIcon';
 
 const TUTORIAL_KEY = 'cm-tutorial-v05';
 const MARKET_KEY = 'cm-marche';
@@ -158,6 +161,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
   const arch = loadArchitect();
   const [settings, setSettings] = useState(false);
   const [rules, setRules] = useState(false);
+  const weather = useHomeWeather();
   if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
   if (rules) return <Rules onClose={() => setRules(false)} />;
   const n = savedGames().filter((g) => g.status !== 'finished').length;
@@ -169,7 +173,9 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
   ];
   return (
     <main className="app home2" style={biomeBackground('littoral')}>
+      <WeatherBackdrop theme={weather} />
       <div className="home2-shade" aria-hidden />
+      <Weather theme={weather} part="under" />
       <header className="home2-title">
         <h1>Cités &amp; Merveilles</h1>
         <p>Bâtis ta merveille avant ton rival.</p>
@@ -206,6 +212,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
       {isIOS() && !isInstalled() && (
         <small className="ios-hint home2-ios">Pour jouer sans les barres de Safari : Partager, puis « Sur l'écran d'accueil ».</small>
       )}
+      <Weather theme={weather} part="over" />
     </main>
   );
 }
@@ -253,6 +260,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   const prefs = useSettings();
   const me = game.players[0];
   const ai = game.players[1];
+  const weather = useGameWeather(me.biome, game.age);
   const playing = game.phase === 'play';
   const myTurn = playing && game.current === 0;
 
@@ -355,6 +363,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
         <WonderView player={me} focus={focus} waiting={waiting} onFocus={setFocus} stage />
       </section>
       <div className="stage-shade" aria-hidden />
+      <Weather theme={weather} intensity={0.75} pulse={me.doneSteps.length} />
 
       <header className="hud-top">
         <button className="medallion-btn" onClick={() => setMenu(true)} aria-label="Ouvrir le menu" aria-haspopup="dialog">
@@ -367,11 +376,11 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
           </button>
           {game.graceTurnsLeft !== null && game.phase !== 'finished' ? (
             <div className="hud-sub grace">
-              🕯️ {me.firstWonder ? 'Inauguration' : `${ai.name} prépare son inauguration`} dans {game.graceTurnsLeft} tour(s)
+              <IconText text="🕯️" /> {me.firstWonder ? 'Inauguration' : `${ai.name} prépare son inauguration`} dans {game.graceTurnsLeft} tour(s)
             </div>
           ) : income ? (
             <div className="hud-sub income">
-              Ce tour : +{income.coins} {COIN} {fmtBag(income.resources)}
+              Ce tour : +{income.coins} {COIN} <IconText text={fmtBag(income.resources)} />
               {canPlace > 0 && <> · {canPlace} matériau(x) à poser</>}
             </div>
           ) : null}
@@ -414,7 +423,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
         <div className="stock" title="Ton stock de matériaux">
           {RESOURCES.filter((r) => isUnlocked(game, r)).map((r) => (
             <span key={r} className={`res ${r}`} title={RES_LABEL[r]}>
-              <span className="res-icon">{RES_ICON[r]}</span>
+              <span className="res-icon"><ResIcon r={r} /></span>
               <b>{me.stock[r]}</b>
             </span>
           ))}
@@ -425,7 +434,12 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
           onClick={() => me.reserved && setToast(`🂠 Ta réserve : ${getCard(me.reserved).name} · ${describeCard(me.reserved)}`)}
           title={me.reserved ? `Ta réserve : ${getCard(me.reserved).name}` : 'Réserve vide'}
         >
-          {me.reserved ? <span>{getCard(me.reserved).name}</span> : <span>réserve vide</span>}
+          {me.reserved ? (
+            <>
+              <CardThumb cardId={me.reserved} className="rc-thumb" />
+              <span className="rc-name">{getCard(me.reserved).name}</span>
+            </>
+          ) : <span>réserve vide</span>}
         </button>
         <div className="effects">
           <span className="effect" title={`${BIOMES[me.biome].name} : ${BIOMES[me.biome].description}`} onClick={() => setToast(`🌍 ${BIOMES[me.biome].name} : ${BIOMES[me.biome].description}`)}>🌍</span>
@@ -449,7 +463,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
           <i className="tc-timer" style={{ animationDuration: `${BANNER_MS[prefs.turnBanner]}ms` }} />
         </button>
       )}
-      {toast && <div className="ai-toast" onClick={() => setToast(null)}>{toast}</div>}
+      {toast && <div className="ai-toast" onClick={() => setToast(null)}><IconText text={toast} /></div>}
       {menu && <GameMenu journal={journal} onClose={() => setMenu(false)} onQuit={onQuit} onCity={() => { setMenu(false); setVisit(0); }} />}
       {reveal && <WonderReveal player={me.wonderDone ? me : ai} isMe={me.wonderDone} first={(me.wonderDone ? me : ai).firstWonder} onClose={() => setReveal(false)} />}
       {science && <DiscoveriesModal game={game} onClose={() => setScience(false)} />}
