@@ -3,6 +3,7 @@
 import { getCard } from '../data/cards';
 import { cardArtFor } from '../data/cardArt';
 import { cardGlyph, describeCard, FAMILY_CLASS, FAMILY_LABEL, ROMAN } from '../ui/labels';
+import { IconText } from './ResIcon';
 
 interface Props {
   cardId: string;
@@ -24,7 +25,7 @@ export function CardFace({ cardId, cost, affordable = true }: Props) {
       <span className="cf-name">{card.name}</span>
       <span className="cf-glyph">{cardGlyph(card.id)}</span>
       <span className="cf-text">
-        <span className="cf-effect">{effect}</span>
+        <span className="cf-effect"><IconText text={effect} /></span>
         <span className="cf-family">{FAMILY_LABEL[card.family]} · Âge {ROMAN[card.age]}</span>
       </span>
     </div>

@@ -32,6 +32,7 @@ import { COIN_ART } from './data/coinArt';
 import { isInstalled, isIOS, useFullscreen, useInstallPrompt } from './pwa';
 import { actionLabel, COIN, describeCard, fmtBag, RES_ICON, RES_LABEL, ROMAN } from './ui/labels';
 import { RESOURCES, type GameState, type PlayerState, type TurnAction, type TurnReport } from './types/game';
+import { IconText, ResIcon } from './components/ResIcon';
 
 const TUTORIAL_KEY = 'cm-tutorial-v05';
 const MARKET_KEY = 'cm-marche';
@@ -370,7 +371,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
             </div>
           ) : income ? (
             <div className="hud-sub income">
-              Ce tour : +{income.coins} {COIN} {fmtBag(income.resources)}
+              Ce tour : +{income.coins} {COIN} <IconText text={fmtBag(income.resources)} />
               {canPlace > 0 && <> · {canPlace} matériau(x) à poser</>}
             </div>
           ) : null}
@@ -418,7 +419,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
         <div className="stock" title="Ton stock de matériaux">
           {RESOURCES.filter((r) => isUnlocked(game, r)).map((r) => (
             <span key={r} className={`res ${r}`} title={RES_LABEL[r]}>
-              <span className="res-icon">{RES_ICON[r]}</span>
+              <span className="res-icon"><ResIcon r={r} /></span>
               <b>{me.stock[r]}</b>
             </span>
           ))}
@@ -458,7 +459,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
           <i className="tc-timer" style={{ animationDuration: `${BANNER_MS[prefs.turnBanner]}ms` }} />
         </button>
       )}
-      {toast && <div className="ai-toast" onClick={() => setToast(null)}>{toast}</div>}
+      {toast && <div className="ai-toast" onClick={() => setToast(null)}><IconText text={toast} /></div>}
       {menu && <GameMenu journal={journal} onClose={() => setMenu(false)} onQuit={onQuit} onCity={() => { setMenu(false); setVisit(0); }} />}
       {reveal && <WonderReveal player={me.wonderDone ? me : ai} isMe={me.wonderDone} first={(me.wonderDone ? me : ai).firstWonder} onClose={() => setReveal(false)} />}
       {science && <DiscoveriesModal game={game} onClose={() => setScience(false)} />}

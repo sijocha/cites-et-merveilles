@@ -22,8 +22,9 @@ import {
   validateAction,
 } from '../engine/gameEngine';
 import { RULES } from '../engine/rules';
-import { COIN, costLabel, describeCard, FAMILY_LABEL, fmtBag, RES_ICON, RES_LABEL, ROMAN } from '../ui/labels';
+import { COIN, costLabel, describeCard, FAMILY_LABEL, fmtBag, RES_LABEL, ROMAN } from '../ui/labels';
 import { RESOURCES, type CardAction, type CardDef, type GameState, type PlayerIndex, type Resource, type ResourceBag, type TurnAction } from '../types/game';
+import { IconText, ResIcon } from './ResIcon';
 
 interface Props {
   game: GameState;
@@ -118,7 +119,7 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
             <>
               <span className="family">{FAMILY_LABEL[card.family]} · Âge {ROMAN[card.age]}</span>
               <strong>{card.name}</strong>
-              <span>{describeCard(card.id)}</span>
+              <span><IconText text={describeCard(card.id)} /></span>
             </>
           )}
         </div>
@@ -138,7 +139,7 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
                     onClick={() => setBuy(buy === r ? undefined : r)}
                     title={locked ? `${RES_LABEL[r]} : Âge ${ROMAN[RULES.unlockAge[r]]}` : RES_LABEL[r]}
                   >
-                    {RES_ICON[r]} {locked ? '🔒' : `${price}${COIN}`}
+                    <ResIcon r={r} /> {locked ? '🔒' : `${price}${COIN}`}
                   </button>
                 );
               })}
@@ -148,7 +149,7 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
           <label className="sheet-section check" title="Posés, les matériaux ne craignent plus les raids ni le pillage. Seul un sabotage peut les détruire.">
             <input type="checkbox" checked={place} onChange={(e) => setPlace(e.target.checked)} />
             <span>
-              Poser sur « {placeStep ?? '—'} » : <b>{bagTotal(placeBag) ? fmtBag(placeBag).replaceAll('+', '') : 'rien pour l’instant'}</b>
+              Poser sur « {placeStep ?? '—'} » : <b>{bagTotal(placeBag) ? <IconText text={fmtBag(placeBag).replaceAll('+', '')} /> : 'rien pour l’instant'}</b>
             </span>
           </label>
 
@@ -165,7 +166,7 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
               <div className="chips">
                 {RESOURCES.map((r) => (
                   <button key={r} className={`chip ${raidTarget === r ? 'on' : ''}`} onClick={() => setRaidTarget(r)}>
-                    {RES_ICON[r]} {opp.stock[r]}
+                    <ResIcon r={r} /> {opp.stock[r]}
                   </button>
                 ))}
               </div>
@@ -193,7 +194,7 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
           {options.map((o) => (
             <button key={o.action} className={o === primary ? 'primary' : ''} disabled={!!o.error} onClick={() => onPlay(o.a)}>
               <span>{o.label}</span>
-              <small>{o.error ?? o.detail}</small>
+              <small><IconText text={o.error ?? o.detail} /></small>
             </button>
           ))}
           <button className="link" onClick={onClose}>Choisir une autre carte</button>

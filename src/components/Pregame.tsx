@@ -10,9 +10,10 @@ import { getOrigin } from '../data/origins';
 import { getWonder } from '../data/wonders';
 import { choosePrologue, createGame } from '../engine/gameEngine';
 import { RULES } from '../engine/rules';
-import { RES_ICON, RES_LABEL } from '../ui/labels';
+import { RES_LABEL } from '../ui/labels';
 import { RESOURCES, type BiomeId, type GameState } from '../types/game';
 import { choosePrologueOnline, createOnline, fetchOnline, inviteLink, joinOnline, watchOnline } from '../online/client';
+import { ResIcon } from './ResIcon';
 
 /** rapide / complete : contre l'IA. creer / rejoindre : en ligne contre un ami. */
 export type PlayMode = 'rapide' | 'complete' | 'creer' | 'rejoindre' | 'local2';
@@ -395,7 +396,7 @@ function WonderLegend({ wonderId }: { wonderId: string }) {
         ))}
       </ol>
       <p className="pg-res">
-        {totals.map(([r, n]) => <span key={r} title={RES_LABEL[r]}>{n} {RES_ICON[r]}</span>)}
+        {totals.map(([r, n]) => <span key={r} title={RES_LABEL[r]}>{n} <ResIcon r={r} /></span>)}
       </p>
       <small className="pg-hint">✦ grande étape : scellée par le sacrifice d'une carte</small>
     </section>

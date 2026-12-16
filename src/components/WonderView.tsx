@@ -10,6 +10,7 @@ import { getWonder } from '../data/wonders';
 import { availableSteps, remainingNeed } from '../engine/gameEngine';
 import { RES_ICON, RES_LABEL } from '../ui/labels';
 import { RESOURCES, type PlayerState } from '../types/game';
+import { ResIcon } from './ResIcon';
 
 interface Props {
   player: PlayerState;
@@ -167,7 +168,7 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
                     {RESOURCES.flatMap((r) =>
                       Array.from({ length: step.recipe[r] ?? 0 }, (_, k) => (
                         <span key={r + k} className={`slot ${k < site[r] ? 'full' : ''}`} title={RES_LABEL[r]}>
-                          {RES_ICON[r]}
+                          <ResIcon r={r} />
                         </span>
                       )),
                     )}
@@ -209,14 +210,14 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
                   {RESOURCES.flatMap((r) =>
                     Array.from({ length: step.recipe[r] ?? 0 }, (_, k) => (
                       <span key={r + k} className={`slot ${k < site[r] ? 'full' : ''}`} title={RES_LABEL[r]}>
-                        {RES_ICON[r]}
+                        <ResIcon r={r} />
                       </span>
                     )),
                   )}
                 </span>
               )}
               {state === 'locked' && (
-                <span className="recipe">{RESOURCES.filter((r) => step.recipe[r]).map((r) => `${step.recipe[r]}${RES_ICON[r]}`).join(' ')}</span>
+                <span className="recipe">{RESOURCES.filter((r) => step.recipe[r]).map((r) => <span key={r}>{step.recipe[r]}<ResIcon r={r} /></span>)}</span>
               )}
               <span className="block-pv">{step.pv} PV</span>
               </>}
