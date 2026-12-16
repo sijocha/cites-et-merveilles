@@ -155,14 +155,14 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
 
           {discoveryNeeded && (
             <div className="sheet-section">
-              <span className="sheet-title">💡 Symbole en double : choisis ta découverte</span>
+              <span className="sheet-title"><IconText text="💡" /> Symbole en double : choisis ta découverte</span>
               <DiscoveryList ids={game.discoveryOffer} selected={discovery} onSelect={setDiscovery} compact />
             </div>
           )}
 
           {raidNeeded && (
             <div className="sheet-section">
-              <span className="sheet-title">🔥 Raid : quel matériau détruire chez {opp.name} ?</span>
+              <span className="sheet-title"><IconText text="🔥" /> Raid : quel matériau détruire chez {opp.name} ?</span>
               <div className="chips">
                 {RESOURCES.map((r) => (
                   <button key={r} className={`chip ${raidTarget === r ? 'on' : ''}`} onClick={() => setRaidTarget(r)}>
@@ -185,7 +185,7 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
               onClick={() => setSabotage(!sabotage)}
               title={sabotageWhy ?? `−${RULES.sabotageForceCost} Force, détruit jusqu'à ${RULES.sabotageDamage} matériaux posés chez ${opp.name}`}
             >
-              💥 Saboter {opp.name}
+              <IconText text="💥" /> Saboter {opp.name}
             </button>
           </div>
         </div>

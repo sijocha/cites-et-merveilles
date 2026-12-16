@@ -367,7 +367,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
           </button>
           {game.graceTurnsLeft !== null && game.phase !== 'finished' ? (
             <div className="hud-sub grace">
-              🕯️ {me.firstWonder ? 'Inauguration' : `${ai.name} prépare son inauguration`} dans {game.graceTurnsLeft} tour(s)
+              <IconText text="🕯️" /> {me.firstWonder ? 'Inauguration' : `${ai.name} prépare son inauguration`} dans {game.graceTurnsLeft} tour(s)
             </div>
           ) : income ? (
             <div className="hud-sub income">

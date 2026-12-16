@@ -23,7 +23,7 @@ export function CardFace({ cardId, cost, affordable = true }: Props) {
       <img className="cf-overlay" src={art.overlay} alt="" draggable={false} />
       <span className={`cf-cost ${affordable ? '' : 'ko'}`}>{cost ?? card.coinCost}</span>
       <span className="cf-name">{card.name}</span>
-      <span className="cf-glyph">{cardGlyph(card.id)}</span>
+      <span className="cf-glyph"><IconText text={cardGlyph(card.id)} /></span>
       <span className="cf-text">
         <span className="cf-effect"><IconText text={effect} /></span>
         <span className="cf-family">{FAMILY_LABEL[card.family]} · Âge {ROMAN[card.age]}</span>

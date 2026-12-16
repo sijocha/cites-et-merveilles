@@ -44,7 +44,7 @@ function consequences(r: TurnReport, isMe: boolean): { icon: string; text: strin
 }
 
 export function TurnSummary({ entry, compact = false }: { entry: JournalEntry; compact?: boolean }) {
-  if (entry.kind === 'event') return <div className="ts event"><span className="ts-line">📯 {entry.text}</span></div>;
+  if (entry.kind === 'event') return <div className="ts event"><span className="ts-line"><IconText text="📯" /> {entry.text}</span></div>;
   const { report: r, isMe, name } = entry;
   const hidden = r.action === 'reserve' && !isMe;
   const lines = consequences(r, isMe);

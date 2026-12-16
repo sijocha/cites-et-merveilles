@@ -7,6 +7,7 @@ import { CARD_BACK_MINI, cardArtFor } from '../data/cardArt';
 import { getCard } from '../data/cards';
 import { canAfford, cardCost, isTakable } from '../engine/gameEngine';
 import { COIN, cardGlyph, FAMILY_CLASS } from '../ui/labels';
+import { IconText } from './ResIcon';
 import type { GameState, PlayerState } from '../types/game';
 
 interface Props {
@@ -67,7 +68,7 @@ export function Market({ game, me, myTurn, selected, aiPick = null, onSelect }: 
             >
               {art && <img className="mc-art" src={art.mini} alt="" draggable={false} />}
               {art?.medallion && <img className="mc-med" src={art.medallion} alt="" draggable={false} />}
-              <span className="mc-glyph">{cardGlyph(card.id)}</span>
+              <span className="mc-glyph"><IconText text={cardGlyph(card.id)} /></span>
               <span className="mc-name">{card.name}</span>
               <span className={`mc-cost ${affordable ? 'ok' : 'ko'}`}>
                 {cardCost(game, me, card)}{art ? '' : COIN}
@@ -103,7 +104,7 @@ export function MarketFan({ game, me, myTurn, selected, aiPick = null, onSelect 
           >
             {art && <img className="mc-art" src={art.mini} alt="" draggable={false} />}
               {art?.medallion && <img className="mc-med" src={art.medallion} alt="" draggable={false} />}
-            <span className="mc-glyph">{cardGlyph(card.id)}</span>
+            <span className="mc-glyph"><IconText text={cardGlyph(card.id)} /></span>
             <span className="mc-name">{card.name}</span>
             <span className={`mc-cost ${affordable ? 'ok' : 'ko'}`}>{cardCost(game, me, card)}{art ? '' : COIN}</span>
           </button>
