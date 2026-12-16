@@ -994,6 +994,61 @@ body { position: fixed; inset: 0; touch-action: manipulation; -webkit-user-selec
 html.calme *, html.calme *::before, html.calme *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 html.calme .dust, html.calme .step-banner, html.calme .inaug-sparks { display: none !important; }
 .settings { margin: auto; }
+
+/* ===== Ambiances météo (Weather.tsx) : lumière + brume en CSS, particules en canvas. Rien n'y capte le toucher. ===== */
+.wx, .wx-backdrop { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.wx-layer, .wx-backdrop-img { position: absolute; inset: 0; animation: wx-in 3s ease both; transition: opacity 3s ease; }
+.wx-layer.out, .wx-backdrop-img.out { opacity: 0; }
+.wx-backdrop-img { background-color: #1e1c1a; }
+@keyframes wx-in { from { opacity: 0; } to { opacity: 1; } }
+.wx-light, .wx-fog, .wx-edge, .wx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wx-fog { inset: 0 auto 0 0; width: 300%; opacity: 0; animation: wx-fog 70s linear infinite; }
+.wx-fog.b { animation-duration: 110s; animation-direction: reverse; }
+@keyframes wx-fog { from { transform: translateX(0); } to { transform: translateX(-33.333%); } }
+@keyframes wx-breathe { 0%, 100% { opacity: var(--lo, 0.6); } 50% { opacity: var(--hi, 1); } }
+
+/* Braises et cendres : lueur de brasier par le bas, fumée en haut. */
+.wx-braises .wx-light { background: radial-gradient(70% 55% at 55% 115%, #ff6a1a55, #ff6a1a00 70%), linear-gradient(to bottom, #2a181066, #2a181000 35%); mix-blend-mode: screen; --lo: 0.55; --hi: 1; animation: wx-breathe 5s ease-in-out infinite; }
+.wx-braises .wx-fog { opacity: 0.35; background: radial-gradient(12% 30% at 10% 20%, #3a2a2288, transparent 70%) 0 0 / 33.333% 100% repeat-x; }
+.wx-braises .wx-fog.b { opacity: 0.25; background: radial-gradient(16% 26% at 60% 8%, #22181288, transparent 70%) 0 0 / 33.333% 100% repeat-x; }
+
+/* Givre : lumière froide, le givre gagne les bords de l'écran. */
+.wx-givre .wx-light { background: linear-gradient(to bottom, #bfe0ff33, #9cc8ff10 60%, #dff1ff26); mix-blend-mode: screen; }
+.wx-givre .wx-fog { opacity: 0.5; background: radial-gradient(14% 22% at 30% 85%, #eef6ff66, transparent 70%) 0 0 / 33.333% 100% repeat-x; }
+.wx-givre .wx-fog.b { opacity: 0.35; background: radial-gradient(18% 18% at 70% 70%, #e6f2ff55, transparent 70%) 0 0 / 33.333% 100% repeat-x; }
+.wx-givre .wx-edge { background:
+    radial-gradient(ellipse at 50% 50%, transparent 55%, #d8ecff40 72%, #eef7ffb0 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .92 0 0 0 0 .96 0 0 0 0 1 0 0 0 1.6 -.75'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23f)'/%3E%3C/svg%3E");
+  -webkit-mask: radial-gradient(ellipse at 50% 50%, transparent 50%, #000 92%); mask: radial-gradient(ellipse at 50% 50%, transparent 50%, #000 92%);
+  --lo: 0.7; --hi: 1; animation: wx-breathe 12s ease-in-out infinite; }
+
+/* Vent de sable : voile ocre, nappes de poussière qui filent. */
+.wx-vent .wx-light { background: linear-gradient(170deg, #f0c47a30, #c8884018 50%, #a0683040); mix-blend-mode: soft-light; }
+.wx-vent .wx-fog { opacity: 0.45; animation-duration: 14s; background: radial-gradient(22% 14% at 40% 75%, #d9b07a70, transparent 70%) 0 0 / 33.333% 100% repeat-x; }
+.wx-vent .wx-fog.b { opacity: 0.35; animation-duration: 9s; animation-direction: normal; background: radial-gradient(20% 10% at 70% 45%, #e6c08a55, transparent 70%) 0 0 / 33.333% 100% repeat-x; }
+.wx-vent .wx-fog { animation-direction: reverse; }
+
+/* Embruns salés : lumière marine, nappes d'écume, un éclair lointain de temps en temps. */
+.wx-embruns .wx-light { background: linear-gradient(to bottom, #9fc6d033, #5d8a9a10 50%, #2c4a5530); mix-blend-mode: screen; }
+.wx-embruns .wx-light::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 50% at 75% 10%, #f2fbff, transparent 70%); opacity: 0; animation: wx-flash 19s linear infinite; }
+@keyframes wx-flash { 0%, 90%, 100% { opacity: 0; } 91% { opacity: 0.35; } 92% { opacity: 0.05; } 93% { opacity: 0.25; } 96% { opacity: 0; } }
+.wx-embruns .wx-fog { opacity: 0.45; animation-duration: 30s; animation-direction: reverse; background: radial-gradient(20% 18% at 30% 95%, #dcebf088, transparent 70%) 0 0 / 33.333% 100% repeat-x; }
+.wx-embruns .wx-fog.b { opacity: 0.3; animation-duration: 45s; animation-direction: reverse; background: radial-gradient(16% 12% at 70% 80%, #eef6f866, transparent 70%) 0 0 / 33.333% 100% repeat-x; }
+.wx-embruns .wx-edge { background: radial-gradient(ellipse at 50% 45%, transparent 60%, #0e1c2255 100%); }
+
+/* Brume du fleuve : rayons de soleil obliques à travers la brume. */
+.wx-brume .wx-light { background: repeating-linear-gradient(105deg, #fff3d000 0 6%, #fff3d02a 8%, #fff3d000 11%, #fff3d000 17%, #fff3d018 19%, #fff3d000 23%);
+  -webkit-mask: linear-gradient(to bottom, #000, #0008 50%, transparent 85%); mask: linear-gradient(to bottom, #000, #0008 50%, transparent 85%);
+  mix-blend-mode: screen; transform-origin: 30% -20%; animation: wx-rays 18s ease-in-out infinite alternate; }
+@keyframes wx-rays { from { transform: rotate(-3deg); opacity: 0.6; } to { transform: rotate(3deg); opacity: 1; } }
+.wx-brume .wx-fog { opacity: 0.55; background: radial-gradient(22% 24% at 30% 90%, #e8ece6aa, transparent 70%) 0 0 / 33.333% 100% repeat-x; }
+.wx-brume .wx-fog.b { opacity: 0.4; background: radial-gradient(18% 16% at 70% 70%, #edf0eaaa, transparent 70%) 0 0 / 33.333% 100% repeat-x; }
+
+/* En partie, la météo reste en retrait pour ne pas gêner la lecture des cartes. */
+.stage-mode .wx { opacity: 0.9; }
+.stage-mode .wx-givre .wx-edge { opacity: 0.75; }
+.home2 .wx-givre .wx-edge { --lo: 0.75; }
+@media (prefers-reduced-motion: reduce) { .wx *, .wx-backdrop * { animation: none !important; } }
 /* ===== 16/12 : marché toujours en éventail + disposition complète posée sur la scène ; tour du rival inscrit dans le décor ===== */
 .market-layout { position: absolute; z-index: 4; left: calc(var(--side) + 250px); right: calc(var(--side-r) + 70px); top: 136px; bottom: calc(var(--bottom) + 128px); display: flex; pointer-events: none; }
 .market-layout .market-wrap { flex: 1; min-height: 0; margin: 0; background: none; border: none; }
