@@ -3,9 +3,13 @@
 // Quand la merveille a ses calques peints, on montre la peinture qui grandit bloc par bloc (le bloc visé
 // en fantôme) et les chantiers ouverts dessous ; sinon, le plan en blocs. Si le biome du joueur a son décor
 // peint, la merveille s'y pose (ciel, décor, débarcadère, merveille, promontoire, en légère parallaxe).
+// Quand la paire biome × merveille a sa scène (sceneArt), la merveille est ancrée dans l'image : on part de
+// l'esplanade aménagée peinte dans le paysage, les blocs prennent la lumière du biome, le bloc visé apparaît
+// en construction (échafaudage) et, la merveille achevée, l'image complète de l'ambiance prend le relais.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { biomeArt } from '../data/biomeArt';
-import { wonderArt, type PlacedLayer } from '../data/wonderArt';
+import { sceneArt } from '../data/sceneArt';
+import { chantierUrl, wonderArt, type PlacedLayer } from '../data/wonderArt';
 import { getWonder } from '../data/wonders';
 import { availableSteps, remainingNeed } from '../engine/gameEngine';
 import { RES_ICON, RES_LABEL } from '../ui/labels';
@@ -61,11 +65,14 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
   );
 
   if (art) {
+    // Le bloc visé : sa version en construction si elle existe, sinon le fantôme qui respire.
+    const ghostSrc = (l: PlacedLayer) => scene?.chantier(l.key) ?? chantierUrl(wonder.id, l.key);
+    const ghostClass = (l: PlacedLayer) => `${ghostSrc(l) ? 'chantier' : 'ghost'} ${waiting === focus ? 'waiting' : ''}`;
     const layer = (l: PlacedLayer, ghost = false) => (
       <img
         key={(ghost ? 'g-' : '') + l.key}
-        className={`layer ${ghost ? 'ghost' : ''} ${ghost && waiting === focus ? 'waiting' : ''} ${!ghost && l.step !== null && fresh.includes(l.step) ? 'fresh' : ''}`}
-        src={l.src}
+        className={`layer ${ghost ? ghostClass(l) : ''} ${!ghost && l.step !== null && fresh.includes(l.step) ? 'fresh' : ''}`}
+        src={ghost ? ghostSrc(l) ?? l.src : l.src}
         alt=""
         draggable={false}
         style={{ left: `${l.left}%`, top: `${l.top}%`, width: `${l.width}%`, height: `${l.height}%` }}
@@ -75,9 +82,12 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
     const sorted = [...art.layers].sort((a, b) => b.box[1] + b.box[3] - (a.box[1] + a.box[3]));
     const order = (l: PlacedLayer) => Math.max(0, sorted.indexOf(l));
     const biome = compact ? null : biomeArt(player.biome);
+    const scene = biome ? sceneArt(player.biome, wonder.id) : null;
+    const placeWonder = scene ? scene.placeWonder : biome?.placeWonder;
+    const built = player.doneSteps.length >= wonder.steps.length;
     // Poussière et éclat au pied de chaque bloc qui vient de se poser.
     const dust = (l: PlacedLayer) => {
-      const at = biome ? biome.placeWonder(l.box) : l;
+      const at = placeWonder ? placeWonder(l.box) : l;
       return (
         <span key={'d-' + l.key} className="dust" style={{ left: `${at.left + at.width / 2}%`, top: `${at.top + at.height * 0.92}%`, width: `${at.width * 0.9}%` }} aria-hidden>
           {Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--k': i } as CSSProperties} />)}
@@ -86,12 +96,12 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
     };
     const freshLayers = art.layers.filter((l) => l.step !== null && fresh.includes(l.step));
     const inBiome = (l: PlacedLayer, ghost = false) => {
-      const at = biome!.placeWonder(l.box);
+      const at = placeWonder!(l.box);
       return (
         <img
           key={(ghost ? 'g-' : '') + l.key}
-          className={`layer ${ghost ? 'ghost' : ''} ${ghost && waiting === focus ? 'waiting' : ''} ${!ghost && l.step !== null && fresh.includes(l.step) ? 'fresh' : ''}`}
-          src={l.src}
+          className={`layer ${ghost ? ghostClass(l) : ''} ${!ghost && l.step !== null && fresh.includes(l.step) ? 'fresh' : ''}`}
+          src={ghost ? ghostSrc(l) ?? l.src : (scene?.layer(l.key) ?? l.src)}
           alt=""
           draggable={false}
           style={{ left: `${at.left}%`, top: `${at.top}%`, width: `${at.width}%`, height: `${at.height}%`, ...(inaugurate ? { animationDelay: `${0.5 + order(l) * 0.38}s` } : {}) }}
@@ -108,7 +118,7 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
     if (biome && (overview || stage)) {
       // Cadrage stable : l'emprise de la merveille achevée (bâtie + à venir), pour que la scène ne saute pas à chaque étape.
       const whole = stage || overview ? wonderArt(wonder.id, player.doneSteps, wonder.steps.length, 'reste') : art;
-      const boxes = whole ? [...whole.layers, ...whole.ghost].map((l) => biome.placeWonder(l.box)) : [];
+      const boxes = whole ? [...whole.layers, ...whole.ghost].map((l) => placeWonder!(l.box)) : [];
       if (boxes.length) {
         const x0 = Math.min(...boxes.map((b) => b.left)), x1 = Math.max(...boxes.map((b) => b.left + b.width));
         const y0 = Math.min(...boxes.map((b) => b.top)), y1 = Math.max(...boxes.map((b) => b.top + b.height));
@@ -121,11 +131,18 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
       <div className={`wonder-view painted ${compact ? 'compact' : ''} ${overview ? 'overview' : ''} ${stage ? 'stage' : ''} ${inaugurate ? 'inaugurate' : ''}`} role="img" aria-label={label}>
         {biome ? (
           <div className={`scene-box biome b-${player.biome} ${overview || stage ? 'contain' : ''}`} style={frame as CSSProperties}>
-            <div className="biome-stage">
+            <div className={`biome-stage ${fresh.length && !inaugurate ? 'settle' : ''}`}>
               <div className="plane far">{biome.back.filter((l) => l.key === 'ciel').map(decor)}</div>
               <div className="plane mid">
                 {biome.back.filter((l) => l.key !== 'ciel').map(decor)}
-                {art.layers.map((l) => inBiome(l))}
+                {/* L'esplanade peinte dans le paysage remplace le socle des calques. */}
+                {scene && decor({ key: 'esplanade', ...scene.esplanade })}
+                {(scene ? art.layers.filter((l) => !l.key.startsWith('00_')) : art.layers).map((l) => inBiome(l))}
+                {scene?.finale && built && (
+                  <img className="decor scene-finale" src={scene.finale.src} alt="" draggable={false}
+                    style={{ left: `${scene.finale.left}%`, top: `${scene.finale.top}%`, width: `${scene.finale.width}%`, height: `${scene.finale.height}%`,
+                      ...(inaugurate ? { animationDelay: `${0.8 + sorted.length * 0.38}s` } : {}) }} />
+                )}
                 {art.ghost.map((l) => inBiome(l, true))}
                 {freshLayers.map(dust)}
                 {inaugurate && union && (
