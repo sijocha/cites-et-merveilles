@@ -6,8 +6,8 @@ import { COIN_ART } from '../data/coinArt';
 import { RULES } from '../engine/rules';
 import { RES_LABEL, ROMAN, SYMBOL_ICON } from '../ui/labels';
 import { RESOURCES, SCIENCE_SYMBOLS, type Family } from '../types/game';
-import { ResIcon } from './ResIcon';
-import { IconText } from './ResIcon';
+
+import { Ico, IconText, ResIcon } from './ResIcon';
 
 const plans = import.meta.glob<string>('../assets/plans/*.webp', { eager: true, query: '?url', import: 'default' });
 const PLAN = plans['../assets/plans/phare.webp'];
@@ -136,7 +136,7 @@ const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode 
     art: <Mini family="SCIENTIFIC" label="Science" />,
     body: (
       <>
-        <p className="rl-symbols">{SCIENCE_SYMBOLS.map((s) => SYMBOL_ICON[s]).join('  ')}</p>
+        <p className="rl-symbols">{SCIENCE_SYMBOLS.map((s) => <Ico key={s} name={s} fallback={SYMBOL_ICON[s]} />)}</p>
         <ul>
           <li>Les cartes de Science portent un symbole. Réunis les {RULES.scienceVictory} différents pour gagner aussitôt.</li>
           <li>Un symbole en double n'est jamais perdu : il te fait choisir une <b>découverte</b> parmi celles exposées, un bonus permanent.</li>

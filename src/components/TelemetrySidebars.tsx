@@ -2,6 +2,7 @@
 import { RULES } from '../engine/rules';
 import { COIN, SYMBOL_ICON, SYMBOL_LABEL } from '../ui/labels';
 import { SCIENCE_SYMBOLS, type PlayerState } from '../types/game';
+import { Ico } from './ResIcon';
 
 /**
  * Tir à la corde vertical : un seul jeton. En haut, ton armée l'emporte (victoire à 10) ;
@@ -50,10 +51,10 @@ export function ScienceColumn({ me, ai, onOpen }: { me: PlayerState; ai: PlayerS
       {SCIENCE_SYMBOLS.map((s) => (
         <span key={s} className="scol-row" title={SYMBOL_LABEL[s]}>
           <span className={`symbol ${me.symbols.includes(s) ? 'lit' : ''}`}>
-            {SYMBOL_ICON[s]}
+            <Ico name={s} fallback={SYMBOL_ICON[s]} />
             {count(me, s) > 1 && <span className="dup">×{count(me, s)}</span>}
           </span>
-          <span className={`symbol small ${ai.symbols.includes(s) ? 'lit rival' : ''}`}>{SYMBOL_ICON[s]}</span>
+          <span className={`symbol small ${ai.symbols.includes(s) ? 'lit rival' : ''}`}><Ico name={s} fallback={SYMBOL_ICON[s]} /></span>
         </span>
       ))}
       {me.discoveries.length > 0 && <span className="scol-disc">💡{me.discoveries.length}</span>}
