@@ -1456,3 +1456,6 @@ html.calme .book { animation: none; }
 .book .book-tab { overflow: visible; }
 .book .book-tab:nth-child(4) { left: 12.1%; width: 7.4%; font-size: 0.74em; letter-spacing: 0; }
 .book .book-tab:nth-child(4) { font-size: 0.84em; left: 11.8%; width: 7.8%; }
+.book .book-tab:nth-child(4) { font-size: 0.76em; left: 12.4%; width: 7%; letter-spacing: -0.01em; }
+.book .book-tab { color: #eef2ea; text-shadow: 0 1px 1px #000a, 0 0 4px #0006; }
+.book .book-tab.on { color: #fff0dc; }
