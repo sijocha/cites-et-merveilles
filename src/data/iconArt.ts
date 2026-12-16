@@ -10,4 +10,5 @@ export const EMOJI_ICON: Record<string, string> = {
   '🏛️': 'but', '⏳': 'tour', '🂠': 'marche', '🏗️': 'merveille', '🔥': 'raid', '💥': 'sabotage',
   '💡': 'decouverte', '🏆': 'decompte', '📯': 'evenement', '🕯️': 'inauguration', '🌍': 'biome', '🎖️': 'origine',
   '⚔️': 'force', '⚙️': 'rouage', '🧭': 'astrolabe', '⚗️': 'alambic', '📜': 'parchemin', '⚖️': 'balance',
+  '🔬': 'alambic', '★': 'pv',
 };

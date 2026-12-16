@@ -13,6 +13,7 @@ import { CardFace, CardThumb } from './CardFace';
 import { MilitaryTrack } from './TelemetrySidebars';
 import { WonderView } from './WonderView';
 import { ResIcon } from './ResIcon';
+import { Ico } from './ResIcon';
 
 const FAMILIES: Family[] = ['INFRASTRUCTURE', 'MILITARY', 'SCIENTIFIC', 'PRESTIGE'];
 
@@ -25,7 +26,7 @@ function CityScience({ player }: { player: PlayerState }) {
       <b className="cv-sci-head">🔬<br />{distinct}/{RULES.scienceVictory}</b>
       {SCIENCE_SYMBOLS.map((s) => (
         <span key={s} className={`symbol ${count(s) ? 'lit' : ''}`} title={SYMBOL_LABEL[s]}>
-          {SYMBOL_ICON[s]}
+          <Ico name={s} fallback={SYMBOL_ICON[s]} />
           {count(s) > 1 && <span className="dup">×{count(s)}</span>}
         </span>
       ))}
