@@ -994,3 +994,23 @@ body { position: fixed; inset: 0; touch-action: manipulation; -webkit-user-selec
 html.calme *, html.calme *::before, html.calme *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 html.calme .dust, html.calme .step-banner, html.calme .inaug-sparks { display: none !important; }
 .settings { margin: auto; }
+
+/* Médaillon de famille sur les mini-cartes : en haut à droite, visible même quand la carte est recouverte */
+.mcard.painted .mc-med { position: absolute; right: 1px; top: 1px; width: 17px; height: 17px; pointer-events: none; filter: drop-shadow(0 1px 1px #0008); }
+.fan .mcard.painted .mc-med { width: 26px; height: 26px; right: 2px; top: 2px; }
+
+/* Vignette de carte : illustration du thème + médaillon de famille */
+.card-thumb { position: relative; display: inline-block; flex: none; width: 22px; height: 33px; border-radius: 2px; overflow: hidden; vertical-align: middle;
+  border: 1px solid #c9a96e99; box-shadow: 0 1px 3px #0009; }
+.card-thumb .ct-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.card-thumb .ct-med { position: absolute; left: 50%; bottom: 1px; width: 13px; height: 13px; translate: -50% 0; filter: drop-shadow(0 1px 1px #000a); }
+.ts-card { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 3px; }
+.ts-card .card-thumb { width: 20px; height: 30px; }
+.cv-card { display: flex; align-items: center; gap: 6px; text-align: left; }
+.cv-card .card-thumb { width: 20px; height: 30px; }
+.reserve-card.full { position: relative; padding: 0; overflow: hidden; background: #1e1c1a; }
+.reserve-card .rc-thumb { position: absolute; inset: 0; width: 100%; height: 100%; border: none; border-radius: 0; }
+.reserve-card .rc-thumb .ct-med { width: 16px; height: 16px; }
+.reserve-card.full .rc-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 1px 2px; background: #efe4ccf0; color: #2a2826; font-size: 0.5rem; line-height: 1.05; }
+.reserve-card.full:has(.rc-name) .rc-thumb .ct-med { bottom: auto; top: 1px; }
+.cv-card > span:last-child { overflow: hidden; text-overflow: ellipsis; }

@@ -3,7 +3,7 @@
 // Les rangées alternent face visible / face cachée ; une carte cachée se retourne quand elle se libère.
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
-import { CARD_BACK_MINI, cardArt } from '../data/cardArt';
+import { CARD_BACK_MINI, cardArtFor } from '../data/cardArt';
 import { getCard } from '../data/cards';
 import { canAfford, cardCost, isTakable } from '../engine/gameEngine';
 import { COIN, cardGlyph, FAMILY_CLASS } from '../ui/labels';
@@ -55,7 +55,7 @@ export function Market({ game, me, myTurn, selected, aiPick = null, onSelect }: 
             );
           }
           const affordable = canAfford(game, me, card);
-          const art = cardArt(card.family);
+          const art = cardArtFor(card.id);
           return (
             <button
               key={slot.id}
@@ -66,6 +66,7 @@ export function Market({ game, me, myTurn, selected, aiPick = null, onSelect }: 
               aria-label={card.name}
             >
               {art && <img className="mc-art" src={art.mini} alt="" draggable={false} />}
+              {art?.medallion && <img className="mc-med" src={art.medallion} alt="" draggable={false} />}
               <span className="mc-glyph">{cardGlyph(card.id)}</span>
               <span className="mc-name">{card.name}</span>
               <span className={`mc-cost ${affordable ? 'ok' : 'ko'}`}>
@@ -89,7 +90,7 @@ export function MarketFan({ game, me, myTurn, selected, aiPick = null, onSelect 
     <div className="fan" style={{ '--n': cards.length } as React.CSSProperties}>
       {cards.map((slot, i) => {
         const card = getCard(slot.cardId);
-        const art = cardArt(card.family);
+        const art = cardArtFor(card.id);
         const affordable = canAfford(game, me, card);
         return (
           <button
@@ -101,6 +102,7 @@ export function MarketFan({ game, me, myTurn, selected, aiPick = null, onSelect 
             aria-label={card.name}
           >
             {art && <img className="mc-art" src={art.mini} alt="" draggable={false} />}
+              {art?.medallion && <img className="mc-med" src={art.medallion} alt="" draggable={false} />}
             <span className="mc-glyph">{cardGlyph(card.id)}</span>
             <span className="mc-name">{card.name}</span>
             <span className={`mc-cost ${affordable ? 'ok' : 'ko'}`}>{cardCost(game, me, card)}{art ? '' : COIN}</span>

@@ -1,6 +1,7 @@
 // Résumé lisible d'un tour : qui a joué, quelle carte, ce qu'il en a fait, et ce que ça change (surtout pour toi).
 // Sert au bandeau « Tour de <rival> » et au journal du menu.
 import { getCard } from '../data/cards';
+import { CardThumb } from './CardFace';
 import { getDiscovery } from '../data/discoveries';
 import { COIN, describeCard, FAMILY_CLASS, RES_ICON, RES_LABEL } from '../ui/labels';
 import type { TurnReport } from '../types/game';
@@ -21,7 +22,7 @@ function verb(r: TurnReport, isMe: boolean): string {
 
 function CardChip({ id }: { id: string }) {
   const c = getCard(id);
-  return <span className={`ts-card ${FAMILY_CLASS[c.family]}`}>{c.name}</span>;
+  return <span className={`ts-card ${FAMILY_CLASS[c.family]}`}><CardThumb cardId={id} />{c.name}</span>;
 }
 
 /** Les conséquences du tour, une par ligne. `hurt` = ce qui te coûte quand c'est le rival qui joue. */

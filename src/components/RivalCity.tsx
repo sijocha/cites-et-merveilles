@@ -9,7 +9,7 @@ import { getWonder } from '../data/wonders';
 import { RULES } from '../engine/rules';
 import { COIN, describeCard, FAMILY_CLASS, FAMILY_LABEL, RES_ICON, RES_LABEL, SYMBOL_ICON, SYMBOL_LABEL } from '../ui/labels';
 import { RESOURCES, SCIENCE_SYMBOLS, type Family, type PlayerState } from '../types/game';
-import { CardFace } from './CardFace';
+import { CardFace, CardThumb } from './CardFace';
 import { MilitaryTrack } from './TelemetrySidebars';
 import { WonderView } from './WonderView';
 
@@ -79,7 +79,8 @@ export function RivalCity({ me, rival, start = 1, onClose }: { me: PlayerState; 
                 <h3>{FAMILY_LABEL[f]} <span>{ids.length}</span></h3>
                 {ids.map((id, i) => (
                   <button key={id + i} className={`cv-card ${FAMILY_CLASS[f]} ${card === id ? 'on' : ''}`} onClick={() => setCard(card === id ? null : id)} title={describeCard(id)}>
-                    {getCard(id).name}
+                    <CardThumb cardId={id} />
+                    <span>{getCard(id).name}</span>
                   </button>
                 ))}
                 {ids.length === 0 && <small className="cv-empty">aucune</small>}

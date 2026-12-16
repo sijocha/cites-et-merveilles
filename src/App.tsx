@@ -26,6 +26,7 @@ import { MilitaryTrack, ScienceColumn } from './components/TelemetrySidebars';
 import { Tutorial } from './components/Tutorial';
 import { TurnSummary, type JournalEntry } from './components/TurnSummary';
 import { WonderView } from './components/WonderView';
+import { CardThumb } from './components/CardFace';
 import { WonderReveal } from './components/WonderReveal';
 import { COIN_ART } from './data/coinArt';
 import { isInstalled, isIOS, useFullscreen, useInstallPrompt } from './pwa';
@@ -428,7 +429,12 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
           onClick={() => me.reserved && setToast(`🂠 Ta réserve : ${getCard(me.reserved).name} · ${describeCard(me.reserved)}`)}
           title={me.reserved ? `Ta réserve : ${getCard(me.reserved).name}` : 'Réserve vide'}
         >
-          {me.reserved ? <span>{getCard(me.reserved).name}</span> : <span>réserve vide</span>}
+          {me.reserved ? (
+            <>
+              <CardThumb cardId={me.reserved} className="rc-thumb" />
+              <span className="rc-name">{getCard(me.reserved).name}</span>
+            </>
+          ) : <span>réserve vide</span>}
         </button>
         <div className="effects">
           <span className="effect" title={`${BIOMES[me.biome].name} : ${BIOMES[me.biome].description}`} onClick={() => setToast(`🌍 ${BIOMES[me.biome].name} : ${BIOMES[me.biome].description}`)}>🌍</span>
