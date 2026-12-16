@@ -424,6 +424,17 @@ h1, h2, .age-number, .pro-label, .sheet-title, .family { font-variant: small-cap
 .scene .layer.ghost.waiting, .biome-stage .layer.ghost.waiting { animation-duration: 1.1s; }
 @keyframes layer-in { from { opacity: 0; transform: translateY(-6%); } to { opacity: 1; transform: none; } }
 @keyframes ghost { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.5; } }
+/* Bloc visé en construction (bas monté, échafaudage) : posé, il ne clignote pas. Prêt pour le sacrifice ✦ : une lueur dorée lente. */
+.scene .layer.chantier, .biome-stage .layer.chantier { opacity: 1; animation: layer-in 0.7s ease-out; }
+.scene .layer.chantier.waiting, .biome-stage .layer.chantier.waiting { animation: chantier-pret 2.6s ease-in-out infinite; }
+@keyframes chantier-pret { 0%, 100% { filter: drop-shadow(0 0 0 #ffd27000); } 50% { filter: drop-shadow(0 0 6px #ffd270cc); } }
+/* Merveille achevée : l'image complète de l'ambiance prend le relais de la pile, en fondu. */
+.biome-stage .scene-finale { animation: scene-finale 1.6s ease-in-out both; }
+@keyframes scene-finale { from { opacity: 0; } to { opacity: 1; } }
+/* Un bloc se pose : toute la scène accuse le coup (léger tassement et lumière), pas seulement le bloc. */
+.biome-stage.settle { animation: scene-settle 1.5s cubic-bezier(.3,.7,.4,1); }
+@keyframes scene-settle { 0% { scale: 1; filter: none; } 22% { scale: 1.014; filter: brightness(1.06) saturate(1.05); } 100% { scale: 1; filter: none; } }
+html.calme .biome-stage.settle { animation: none; }
 .sites { flex: none; display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none; }
 .site { flex: 1 0 auto; min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px 5px; font: inherit; font-size: 0.6rem; color: inherit;
   background: repeating-linear-gradient(45deg, #2b2018, #2b2018 6px, #35281d 6px, #35281d 12px); border: 1px dashed var(--gold); border-radius: 3px; }
