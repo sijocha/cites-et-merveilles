@@ -1,5 +1,6 @@
 // Interface mobile en paysage (DOM) : ta cité à gauche, la cité rivale à droite, le marché au centre. La scène PixiJS remplacera la merveille dessinée en blocs à l'étape suivante.
 import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { OnlineGame, OnlineList } from './online/OnlineGame';
 import { Hotseat } from './components/Hotseat';
 import { Rules } from './components/Rules';
@@ -18,6 +19,7 @@ import { DiscoveriesModal } from './components/Discoveries';
 import { RULES } from './engine/rules';
 import { ActionSheet } from './components/ActionSheet';
 import { AgeTransition } from './components/AgeTransition';
+import { Weather, WeatherBackdrop, useGameWeather, useHomeWeather } from './components/Weather';
 import { EndGameModal } from './components/EndGameModal';
 import { Market, MarketFan } from './components/Market';
 import { biomeBackground, loadArchitect, Pregame, type PlayMode } from './components/Pregame';
@@ -158,6 +160,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
   const arch = loadArchitect();
   const [settings, setSettings] = useState(false);
   const [rules, setRules] = useState(false);
+  const weather = useHomeWeather();
   if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
   if (rules) return <Rules onClose={() => setRules(false)} />;
   const n = savedGames().filter((g) => g.status !== 'finished').length;
@@ -169,7 +172,9 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
   ];
   return (
     <main className="app home2" style={biomeBackground('littoral')}>
+      <WeatherBackdrop theme={weather} />
       <div className="home2-shade" aria-hidden />
+      <Weather theme={weather} part="under" />
       <header className="home2-title">
         <h1>Cités &amp; Merveilles</h1>
         <p>Bâtis ta merveille avant ton rival.</p>
@@ -206,6 +211,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
       {isIOS() && !isInstalled() && (
         <small className="ios-hint home2-ios">Pour jouer sans les barres de Safari : Partager, puis « Sur l'écran d'accueil ».</small>
       )}
+      <Weather theme={weather} part="over" />
     </main>
   );
 }
@@ -242,16 +248,18 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   const [toast, setToast] = useState<string | null>(null);
   const [reveal, setReveal] = useState(false);
   const [menu, setMenu] = useState(false);
-  // Par défaut, le marché est affiché entre la merveille et la colonne de science ; « Réduire » le replie en éventail en bas (choix gardé).
-  const [marketPinned, setPinnedState] = useState(() => localStorage.getItem(MARKET_KEY) !== 'tiroir');
-  const setPinned = (v: boolean) => {
+  // Les cartes prenables restent toujours en éventail en bas ; la disposition complète du marché (cartes visibles,
+  // cachées, recouvertes) s'affiche ou se masque juste au-dessus, posée sur la scène sans fenêtre (choix gardé).
+  const [layoutShown, setLayoutState] = useState(() => localStorage.getItem(MARKET_KEY) !== 'tiroir');
+  const setLayout = (v: boolean) => {
     localStorage.setItem(MARKET_KEY, v ? 'fixe' : 'tiroir');
-    setPinnedState(v);
+    setLayoutState(v);
   };
   const [tutorial, setTutorial] = useState(() => !localStorage.getItem(TUTORIAL_KEY));
   const prefs = useSettings();
   const me = game.players[0];
   const ai = game.players[1];
+  const weather = useGameWeather(me.biome, game.age);
   const playing = game.phase === 'play';
   const myTurn = playing && game.current === 0;
 
@@ -348,13 +356,13 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
     game.phase === 'finished' ? 'Partie terminée' : myTurn ? 'À toi : touche une carte' : online ? `À ${ai.name} de jouer…` : `${ai.name} réfléchit…`;
 
   // Écran de jeu plein écran : le paysage et ta merveille couvrent tout l'écran, les informations sont posées sur les bords.
-  // Le marché a deux états : replié (les cartes prenables en éventail, en bas) ou ouvert (le marché complet, en grand, à droite).
   return (
-    <main className={`app game stage-mode ${marketPinned ? 'market-pinned' : ''}`}>
+    <main className={`app game stage-mode ${layoutShown ? 'layout-shown' : ''}`}>
       <section className="city mine" aria-label="Ta cité">
         <WonderView player={me} focus={focus} waiting={waiting} onFocus={setFocus} stage />
       </section>
       <div className="stage-shade" aria-hidden />
+      <Weather theme={weather} intensity={0.75} pulse={me.doneSteps.length} />
 
       <header className="hud-top">
         <button className="medallion-btn" onClick={() => setMenu(true)} aria-label="Ouvrir le menu" aria-haspopup="dialog">
@@ -393,22 +401,17 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
         <strong>{wonder.name}</strong> <span>{me.doneSteps.length}/{wonder.steps.length}</span>
       </button>
 
-      {marketPinned ? (
-        <section className="market-panel" aria-label="Marché">
-          <span className={`market-head ${myTurn ? 'me' : 'ai'}`}>{turnText}</span>
+      {layoutShown && (
+        <section className="market-layout" aria-label="Disposition du marché">
           <Market game={game} me={me} myTurn={myTurn} selected={selected} aiPick={aiPick} onSelect={setSelected} />
         </section>
-      ) : (
-        <section className="fan-drawer" aria-label="Cartes à prendre">
-          <button className={`fan-tab ${myTurn ? 'me' : 'ai'}`} onClick={() => setPinned(true)}>
-            {turnText} · <span className="mh-toggle">▲ Agrandir le marché</span>
-          </button>
-          <MarketFan game={game} me={me} myTurn={myTurn} selected={selected} aiPick={aiPick} onSelect={setSelected} />
-        </section>
       )}
-      {marketPinned && (
-        <button className="market-reduce" onClick={() => setPinned(false)} title="Replier le marché en éventail en bas de l'écran">▼ Réduire le marché</button>
-      )}
+      <section className="fan-drawer" aria-label="Cartes à prendre">
+        <button className={`fan-tab ${myTurn ? 'me' : 'ai'}`} onClick={() => setLayout(!layoutShown)} title="Afficher ou masquer toute la disposition du marché">
+          {turnText} · <span className="mh-toggle">{layoutShown ? '▼ Masquer la disposition' : '▲ Voir la disposition'}</span>
+        </button>
+        <MarketFan game={game} me={me} myTurn={myTurn} selected={selected} aiPick={aiPick} onSelect={setSelected} />
+      </section>
 
       <footer className="dock">
         <div className={`purse ${COIN_ART.face ? 'painted' : ''}`} title="Ta bourse">
@@ -453,7 +456,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
         <ActionSheet key={`${game.turn}-${selected}`} game={game} p={0} slot={selected} focus={focus} onPlay={play} onClose={() => setSelected(null)} />
       )}
       {rivalTurn && !toast && prefs.turnBanner !== 'aucun' && (
-        <button key={rivalTurn.id} className="turn-card" onClick={() => setRivalTurn(null)} aria-label="Résumé du tour du rival (toucher pour fermer)">
+        <button key={rivalTurn.id} className="turn-card" style={{ '--tc-ms': `${BANNER_MS[prefs.turnBanner]}ms` } as CSSProperties} onClick={() => setRivalTurn(null)} aria-label="Résumé du tour du rival (toucher pour fermer)">
           <span className="tc-head">Tour de {ai.name}</span>
           <TurnSummary entry={rivalTurn} />
           <i className="tc-timer" style={{ animationDuration: `${BANNER_MS[prefs.turnBanner]}ms` }} />

@@ -446,6 +446,8 @@ var shuffle = (items, rng) => {
 // src/engine/rules.ts
 var RULES = {
   startingCoins: 0,
+  /** Cartes prises d'affilée par un joueur avant que la main passe (1 = A B A B, 2 = serpent A B B A). */
+  picksPerTurn: 1,
   /** Salaire versé par le souverain à l'architecte, chaque tour. */
   salary: 2,
   stockCap: 10,
@@ -571,7 +573,10 @@ var pickOne = (state, items) => items[Math.floor(random(state) * items.length)];
 var log = (state, text, player) => {
   state.log.push({ turn: state.turn, player, text });
 };
-var snakeOrder = (first, picks) => Array.from({ length: picks }, (_, i) => (i + 1 >> 1) % 2 === 0 ? first : other(first));
+var pickOrder = (first, picks) => {
+  const n = RULES.picksPerTurn;
+  return Array.from({ length: picks }, (_, i) => Math.floor((i + n - 1) / n) % 2 === 0 ? first : other(first));
+};
 var dealAge = (state, age, first) => {
   state.age = age;
   const layout = pickOne(state, LAYOUTS[age]);
@@ -581,7 +586,7 @@ var dealAge = (state, age, first) => {
   state.rng = rng;
   state.market = buildMarket(layout.rows, result, layout.faces);
   state.layoutName = layout.name;
-  state.order = snakeOrder(first, ageCards.length);
+  state.order = pickOrder(first, ageCards.length);
   state.pick = 0;
   state.current = first;
   const available = EVENTS.filter((e) => !state.usedEvents.includes(e.id));
