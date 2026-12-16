@@ -18,6 +18,7 @@ import { DiscoveriesModal } from './components/Discoveries';
 import { RULES } from './engine/rules';
 import { ActionSheet } from './components/ActionSheet';
 import { AgeTransition } from './components/AgeTransition';
+import { Weather, WeatherBackdrop, useGameWeather, useHomeWeather } from './components/Weather';
 import { EndGameModal } from './components/EndGameModal';
 import { Market, MarketFan } from './components/Market';
 import { biomeBackground, loadArchitect, Pregame, type PlayMode } from './components/Pregame';
@@ -156,6 +157,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
   const arch = loadArchitect();
   const [settings, setSettings] = useState(false);
   const [rules, setRules] = useState(false);
+  const weather = useHomeWeather();
   if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
   if (rules) return <Rules onClose={() => setRules(false)} />;
   const n = savedGames().filter((g) => g.status !== 'finished').length;
@@ -167,7 +169,9 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
   ];
   return (
     <main className="app home2" style={biomeBackground('littoral')}>
+      <WeatherBackdrop theme={weather} />
       <div className="home2-shade" aria-hidden />
+      <Weather theme={weather} part="under" />
       <header className="home2-title">
         <h1>Cités &amp; Merveilles</h1>
         <p>Bâtis ta merveille avant ton rival.</p>
@@ -204,6 +208,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
       {isIOS() && !isInstalled() && (
         <small className="ios-hint home2-ios">Pour jouer sans les barres de Safari : Partager, puis « Sur l'écran d'accueil ».</small>
       )}
+      <Weather theme={weather} part="over" />
     </main>
   );
 }
@@ -250,6 +255,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   const prefs = useSettings();
   const me = game.players[0];
   const ai = game.players[1];
+  const weather = useGameWeather(me.biome, game.age);
   const playing = game.phase === 'play';
   const myTurn = playing && game.current === 0;
 
@@ -353,6 +359,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
         <WonderView player={me} focus={focus} waiting={waiting} onFocus={setFocus} stage />
       </section>
       <div className="stage-shade" aria-hidden />
+      <Weather theme={weather} intensity={0.75} pulse={me.doneSteps.length} />
 
       <header className="hud-top">
         <button className="medallion-btn" onClick={() => setMenu(true)} aria-label="Ouvrir le menu" aria-haspopup="dialog">
