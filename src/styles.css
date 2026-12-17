@@ -1635,3 +1635,107 @@ html.calme .paper { animation: none; }
 .s-actions .paper .stitches::after { content: ''; position: absolute; left: -26px; top: calc(40% + 3px); width: 56px; height: 28px; rotate: -8deg;
   border: 1.5px dashed #e6d2ae99; }
 .s-actions .paper .stitches::before, .s-actions .paper .stitches::after { content: none; }
+
+/* ===== Entre-deux (17/12) : mise en page de la v2, matières peintes du livre (bois sculpté, onglets de tissu, parchemin) ===== */
+.desk-backdrop { background: radial-gradient(ellipse at 20% 0%, #ffb44a26, transparent 60%), #0b0907d0; align-items: center; justify-content: center; }
+.desk {
+  font-family: 'IM Fell English', 'EB Garamond', Georgia, serif; --ink-line1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='8' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C40 3.6 70 5.2 110 4.2S190 3.2 230 4.6 320 5.4 360 3.9 392 4.3 398 4.8' fill='none' stroke='%233a2a1a' stroke-opacity='.55' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M14 5.1C60 4.5 120 5.6 170 4.9' fill='none' stroke='%233a2a1a' stroke-opacity='.18' stroke-width='.7'/%3E%3C/svg%3E"); --ink-line2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='8' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M3 3.8C50 4.9 95 3.5 140 4.4S240 5.3 290 4 370 3.4 397 4.2' fill='none' stroke='%233a2a1a' stroke-opacity='.5' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M220 4.8C270 5.3 320 4.6 360 4.9' fill='none' stroke='%233a2a1a' stroke-opacity='.15' stroke-width='.7'/%3E%3C/svg%3E");
+  position: relative; box-sizing: border-box; width: min(100%, 790px); height: 100%; max-height: 370px;
+  display: grid; grid-template-columns: 286px minmax(0, 1fr); padding: 32px 34px 30px 30px;
+  border: 0 solid transparent; border-image: var(--wood) 236 fill / 50px stretch;
+  filter: drop-shadow(0 16px 26px #000d); animation: slide-in 0.25s ease-out;
+}
+.desk-tabs { position: relative; z-index: 1; margin-right: -40px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.ftab {
+  position: relative; display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; padding: 3px 34px 5px 26px;
+  background: none; border: 0 solid transparent; border-image: var(--tab-green) 0 40 0 60 fill / 0 14px 0 21px stretch;
+  color: #f4ecd8; font-family: 'IM Fell English SC', 'IM Fell English', serif; font-size: 1.04rem; letter-spacing: 0.02em; text-align: left;
+  text-shadow: 0 1px 2px #000d, 0 0 6px #0007; filter: drop-shadow(0 3px 3px #000a); transition: translate 0.12s, filter 0.12s;
+}
+.ftab .ui-icon { width: 19px; height: 19px; flex: none; color: #f1e2bd; filter: drop-shadow(0 1px 1px #000c); }
+.ftab.rust { border-image-source: var(--tab-rust); min-height: 46px; font-size: 1.14rem; color: #fff4dc; }
+.desk-tabs > .ftab:nth-child(odd) { rotate: -0.7deg; translate: -4px 0; }
+.desk-tabs > .ftab:nth-child(even) { rotate: 0.6deg; translate: 3px 0; }
+.desk-tabs > .ftab:active { translate: 8px 0; filter: brightness(1.18) drop-shadow(0 2px 2px #000a); }
+.desk-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 2px 30px 2px 6px; }
+.desk-confirm > span { width: 100%; color: #f0c9a8; font-style: italic; font-size: 0.85rem; text-shadow: 0 1px 2px #000; }
+.desk-confirm .ftab.small { width: auto; min-height: 34px; padding: 2px 22px 4px 24px; font-size: 0.95rem; }
+.desk-sheets { position: relative; z-index: 2; min-height: 0; filter: drop-shadow(0 10px 12px #000b) drop-shadow(0 2px 2px #0009); }
+.psheet {
+  position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0; padding: 22px 30px 22px 34px;
+  background: var(--paper-img) center / 100% 100% no-repeat; -webkit-mask: var(--m-journal) center / 100% 100% no-repeat; mask: var(--m-journal) center / 100% 100% no-repeat;
+  rotate: 0.7deg;
+}
+.psheet::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--e-journal) center / 100% 100% no-repeat; }
+.psheet.under { inset: 2px 4px 0 -6px; rotate: -3.2deg; translate: 0 6px; filter: brightness(0.7) saturate(0.6) sepia(0.2); -webkit-mask-image: var(--m-under); mask-image: var(--m-under); }
+.psheet.under::after { content: none; }
+.desk-sheets .ribbon { position: absolute; z-index: 3; right: 30px; top: -16px; width: 30px; height: 66px; pointer-events: none; }
+.desk .ribbon::before { content: ''; position: absolute; left: 50%; top: 50%; width: 66px; height: 30px; translate: -50% -50%; rotate: -90deg; background: var(--tab-rust) center / 100% 100% no-repeat; filter: drop-shadow(1px 2px 2px #0008); }
+.desk .ink-title { font-family: 'IM Fell English SC', 'IM Fell English', serif; font-weight: 400; font-size: 1.4em; color: #2e2419; padding-right: 44px; background: var(--ink-line1) bottom / 100% 6px no-repeat; }
+.desk .ink-list { flex: 1; min-height: 0; font-size: 0.86em; }
+.desk .ink-list li { background: var(--ink-line2) bottom / 100% 6px no-repeat; }
+.desk .ink-list li:nth-child(odd) { background-image: var(--ink-line1); }
+.desk .ink-title, .desk .ink-list, .desk .ink-empty { text-shadow: 0 0 0.6px #2b201888; }
+
+/* --- Entre-deux étendu à tous les panneaux : bois sculpté au lieu de l'ardoise, parchemin peint, onglets de tissu --- */
+:root {
+  --wood: url('./assets/ui/panneau_bois.webp');
+  --tab-green: url('./assets/ui/onglet_vert.webp');
+  --tab-rust: url('./assets/ui/onglet_rouille.webp');
+  --paper-img: url('./assets/ui/feuille_essai.webp');
+  --m-feuille: url('./assets/ui/masque_feuille.png');
+  --e-feuille: url('./assets/ui/bord_feuille.webp');
+}
+.sheet, .modal-box, .mode {
+  background: none; clip-path: none; box-shadow: none; border-radius: 0;
+  border: 0 solid transparent; border-image: var(--wood) 236 fill / 40px stretch;
+  filter: drop-shadow(0 12px 22px #000c);
+}
+.sheet, .modal-box { padding: 26px 28px; }
+.mode { border-image-width: 26px; padding: 18px 16px 16px; }
+.mode.main { background: none; border-image: var(--wood) 236 fill / 30px stretch; }
+.mode.main::after { content: none; }
+/* Parchemin peint : réglages, actions de la fiche, événement d'Âge. */
+.settings, .sheet-actions, .modal-box .event, .modal-box.age .event {
+  border: none; border-image: none; border-radius: 0; box-shadow: none; clip-path: none;
+  background: var(--e-feuille) center / 100% 100% no-repeat, var(--paper-img) center / 100% 100% no-repeat;
+  -webkit-mask: var(--m-feuille) center / 100% 100% no-repeat; mask: var(--m-feuille) center / 100% 100% no-repeat;
+}
+.settings { padding: 22px 30px 20px; rotate: -0.4deg; }
+.sheet-actions { padding: 16px 18px 14px; rotate: 0.6deg; }
+.modal-box .event, .modal-box.age .event { padding: 16px 20px; rotate: -0.8deg; }
+.settings::after, .sheet-actions::after, .modal-box.age .event::after, .settings::before, .sheet-actions::before, .modal-box.age .event::before { content: none; }
+.settings h1, .modal-box h2, .sheet-actions h3 { font-family: 'IM Fell English SC', 'IM Fell English', serif; font-weight: 400; }
+/* Boutons : onglet de tissu rouille pour l'action principale, vert pour les autres. */
+.primary, .sheet-actions button.primary, .st-btn, .home2-tools .install, .mode-alt, .pg-back:not(.rl-foot .pg-back), .rv-back, .ol-open, .sheet-actions button:not(.link):not(.primary) {
+  background: none; clip-path: none; box-shadow: none; border-radius: 0;
+  border: 0 solid transparent; border-image: var(--tab-rust) 0 40 0 60 fill / 0 12px 0 18px stretch;
+  padding-left: 24px; padding-right: 18px; color: #fff4dc; text-shadow: 0 1px 2px #000d, 0 0 6px #0007;
+  font-family: 'IM Fell English SC', 'IM Fell English', serif; filter: drop-shadow(0 2px 2px #0009);
+}
+.st-btn, .home2-tools .install, .mode-alt, .pg-back:not(.rl-foot .pg-back), .rv-back, .ol-open, .sheet-actions button:not(.link):not(.primary) { border-image-source: var(--tab-green); color: #f4ecd8; }
+.primary:not(:disabled):active, .st-btn:active, .home2-tools .install:active, .mode-alt:active, .sheet-actions button:not(.link):not(:disabled):active { translate: 4px 0; filter: brightness(1.15) drop-shadow(0 1px 1px #0009); }
+.primary:disabled { filter: grayscale(0.7) brightness(0.8); }
+.home2-tools .install .ui-icon, .mode-alt .ui-icon { color: #f1e2bd; }
+/* Pastilles des réglages : fond d'encre, choix actif en tissu rouille. */
+.settings .st-seg { background: #2b211add; border: none; clip-path: none; border-radius: 2px; box-shadow: inset 0 1px 3px #000c; }
+.settings .st-seg button { clip-path: none; }
+.settings .st-seg button.on { background: none; border: 0 solid transparent; border-image: var(--tab-rust) 0 40 0 60 fill / 0 10px 0 14px stretch; padding-left: 16px; color: #fff4dc; text-shadow: 0 1px 2px #000c; }
+.mode.online, .mode.soon { background: none; border: 0 solid transparent; border-image: var(--wood) 236 fill / 26px stretch; }
+.mode.online:active { filter: brightness(1.15) drop-shadow(0 8px 14px #000c); }
+.mode .mode-icon { color: #f1e2bd; }
+.settings { padding-bottom: 30px; }
+.settings .st-btn { background: none; clip-path: none; box-shadow: none; border: 0 solid transparent; border-image: var(--tab-green) 0 40 0 60 fill / 0 12px 0 18px stretch; color: #f4ecd8; }
+/* Fiche d'action : les choix restent des lignes à l'encre sur le parchemin ; l'action principale en tissu rouille. */
+.sheet-actions button:not(.link):not(.primary) {
+  border: none; border-image: none; filter: none; padding: 6px 4px 6px 22px; color: #2e2419; text-shadow: none; font-family: 'IM Fell English', serif;
+  background: var(--ink-line2, none) bottom / 100% 6px no-repeat;
+}
+.sheet-actions button:not(.link):not(.primary) * { color: inherit; }
+.sheet-actions button.primary { min-height: 52px; padding: 6px 18px 8px 26px; }
+.sheet-actions button.primary:disabled { filter: saturate(0.35) brightness(0.75); }
+.sheet-actions button.primary * { color: #fff4dc !important; }
+
+:root { --ink-line1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='8' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C40 3.6 70 5.2 110 4.2S190 3.2 230 4.6 320 5.4 360 3.9 392 4.3 398 4.8' fill='none' stroke='%233a2a1a' stroke-opacity='.55' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M14 5.1C60 4.5 120 5.6 170 4.9' fill='none' stroke='%233a2a1a' stroke-opacity='.18' stroke-width='.7'/%3E%3C/svg%3E"); --ink-line2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='8' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M3 3.8C50 4.9 95 3.5 140 4.4S240 5.3 290 4 370 3.4 397 4.2' fill='none' stroke='%233a2a1a' stroke-opacity='.5' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M220 4.8C270 5.3 320 4.6 360 4.9' fill='none' stroke='%233a2a1a' stroke-opacity='.15' stroke-width='.7'/%3E%3C/svg%3E"); }
+.settings .st-close { flex: none; min-height: 38px; margin: 4px auto 6px; padding: 4px 30px 6px 34px; }
+.settings { max-height: calc(100% - 8px); }
