@@ -29,7 +29,9 @@ import { Tutorial } from './components/Tutorial';
 import { TurnSummary, type JournalEntry } from './components/TurnSummary';
 import { WonderView } from './components/WonderView';
 import { UiIcon, type UiIconName } from './ui/UiIcon';
-import BOOK_ART from './assets/ui/livre.webp';
+import PAPER_ART from './assets/ui/feuille_essai.webp';
+import CLOTH_RUST from './assets/ui/tissu_rouille.webp';
+import CLOTH_GREEN from './assets/ui/tissu_vert.webp';
 import { CardThumb } from './components/CardFace';
 import { WonderReveal } from './components/WonderReveal';
 import { COIN_ART } from './data/coinArt';
@@ -123,18 +125,21 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
   const [settings, setSettings] = useState(false);
   if (rules) return <Rules onClose={() => setRules(false)} />;
   if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
-  // Le menu est un livre ouvert sur le bureau (image peinte) : les onglets de tissu mènent aux autres livres,
-  // la page de gauche donne les actions, la page de droite tient le journal.
+  // Le menu est une pile de feuilles de manuscrit posées sur le jeu : la feuille des actions (avec ses onglets de
+  // tissu épinglés sur le bord), la feuille du journal par-dessus, d'autres feuilles en dessous.
+  const paper = { backgroundImage: `url(${PAPER_ART})`, '--cloth-rust': `url(${CLOTH_RUST})`, '--cloth-green': `url(${CLOTH_GREEN})` } as CSSProperties;
   return (
-    <div className="menu-backdrop book-backdrop" onClick={onClose}>
-      <div className="book" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()} style={{ backgroundImage: `url(${BOOK_ART})` }}>
-        <nav className="book-tabs" aria-label="Onglets">
-          <button className="book-tab on" onClick={onClose}>Partie</button>
-          <button className="book-tab" onClick={onCity}>Ma cité</button>
-          <button className="book-tab" onClick={() => setRules(true)}>Règles</button>
-          <button className="book-tab" onClick={() => setSettings(true)}>Réglages</button>
-        </nav>
-        <section className="book-page left">
+    <div className="menu-backdrop pile-backdrop" onClick={onClose}>
+      <div className="pile" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
+        <span className="paper under u1" style={paper} aria-hidden />
+        <span className="paper under u2" style={paper} aria-hidden />
+        <section className="paper sheet-a" style={paper}>
+          <nav className="cloth-tabs" aria-label="Onglets">
+            <button className="cloth on" onClick={onClose}>Partie</button>
+            <button className="cloth" onClick={onCity}>Ma cité</button>
+            <button className="cloth" onClick={() => setRules(true)}>Règles</button>
+            <button className="cloth" onClick={() => setSettings(true)}>Réglages</button>
+          </nav>
           <h2 className="ink-title">La partie</h2>
           <button className="ink-row lead" onClick={onClose}><UiIcon name="resume" /><span>Reprendre la partie<small>Retour au chantier</small></span></button>
           <button className="ink-row" onClick={onCity}><UiIcon name="city" /><span>Ma cité et mes cartes<small>Tes cartes rangées par famille</small></span></button>
@@ -151,7 +156,8 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
             <button className="ink-row" onClick={() => setConfirm(true)}><UiIcon name="leave" /><span>Quitter la partie</span></button>
           )}
         </section>
-        <section className="book-page right" aria-label="Journal des actions">
+        <section className="paper sheet-b" style={paper} aria-label="Journal des actions">
+          <i className="pin" aria-hidden />
           <h2 className="ink-title">Journal des actions</h2>
           {journal.length ? (
             <ol className="ink-list">{journal.map((e) => <li key={e.id}><TurnSummary entry={e} compact /></li>)}</ol>
