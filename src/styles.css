@@ -1112,3 +1112,630 @@ html.calme .dust, html.calme .step-banner, html.calme .inaug-sparks { display: n
 .turn-card .tc-timer { display: none; }
 @keyframes tc-inscribe { 0% { opacity: 0; filter: blur(4px); letter-spacing: 0.02em; } 10% { opacity: 1; filter: blur(0); } 85% { opacity: 1; filter: blur(0); } 100% { opacity: 0; filter: blur(3px); } }
 html.calme .turn-card { animation: none; }
+
+/* ===== Habillage des boutons et menus v1 (16/12) =====
+   Trois matières seulement (bible visuelle) : ARDOISE (panneaux, boutons secondaires), LAITON (bouton principal,
+   gravé comme une plaque), PARCHEMIN (contenu). Filets or fins doublés, coins ornés, rubans ROUILLE réservés aux titres
+   de panneau et aux actions irréversibles. Typo : serif en petites capitales. */
+:root {
+  --slate-hi: #35312c;
+  --slate: #262320;
+  --slate-lo: #1b1917;
+  --brass-hi: #ecd49c;
+  --brass: #c9a96e;
+  --brass-lo: #9b7b45;
+  --brass-edge: #5e4826;
+  --ink: #2a1f13;
+  --cream: #f1e6cf;
+  /* Coin orné (équerre + losange), répété aux quatre angles d'un panneau. */
+  --corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform=''%3E%3Cpath d='M1 15V1h14' fill='none' stroke='%23c9a96e' stroke-width='1.2'/%3E%3Cpath d='M4 10V4h6' fill='none' stroke='%23c9a96e' stroke-opacity='.55' stroke-width='.8'/%3E%3Cpath d='M1 1l3.2 3.2' stroke='%23c9a96e' stroke-width='.8'/%3E%3Crect x='5.6' y='5.6' width='2.6' height='2.6' transform='rotate(45 6.9 6.9)' fill='%23c9a96e'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='matrix(-1 0 0 1 22 0)'%3E%3Cpath d='M1 15V1h14' fill='none' stroke='%23c9a96e' stroke-width='1.2'/%3E%3Cpath d='M4 10V4h6' fill='none' stroke='%23c9a96e' stroke-opacity='.55' stroke-width='.8'/%3E%3Cpath d='M1 1l3.2 3.2' stroke='%23c9a96e' stroke-width='.8'/%3E%3Crect x='5.6' y='5.6' width='2.6' height='2.6' transform='rotate(45 6.9 6.9)' fill='%23c9a96e'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='matrix(1 0 0 -1 0 22)'%3E%3Cpath d='M1 15V1h14' fill='none' stroke='%23c9a96e' stroke-width='1.2'/%3E%3Cpath d='M4 10V4h6' fill='none' stroke='%23c9a96e' stroke-opacity='.55' stroke-width='.8'/%3E%3Cpath d='M1 1l3.2 3.2' stroke='%23c9a96e' stroke-width='.8'/%3E%3Crect x='5.6' y='5.6' width='2.6' height='2.6' transform='rotate(45 6.9 6.9)' fill='%23c9a96e'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg transform='matrix(-1 0 0 -1 22 22)'%3E%3Cpath d='M1 15V1h14' fill='none' stroke='%23c9a96e' stroke-width='1.2'/%3E%3Cpath d='M4 10V4h6' fill='none' stroke='%23c9a96e' stroke-opacity='.55' stroke-width='.8'/%3E%3Cpath d='M1 1l3.2 3.2' stroke='%23c9a96e' stroke-width='.8'/%3E%3Crect x='5.6' y='5.6' width='2.6' height='2.6' transform='rotate(45 6.9 6.9)' fill='%23c9a96e'/%3E%3C/g%3E%3C/svg%3E");
+  --grain: repeating-linear-gradient(115deg, #ffffff05 0 2px, #00000000 2px 5px), repeating-linear-gradient(25deg, #00000010 0 1px, #00000000 1px 4px);
+}
+
+/* --- Panneaux d'ardoise : menu de partie, réglages, fiche d'action, fenêtres --- */
+.game-menu, .settings, .sheet, .modal-box {
+  position: relative;
+  background-color: var(--slate);
+  background-image:
+    var(--corner-tl), var(--corner-tr), var(--corner-bl), var(--corner-br),
+    radial-gradient(120% 90% at 50% 0%, #3a352f, #00000000 70%),
+    var(--grain);
+  background-position: 5px 5px, calc(100% - 5px) 5px, 5px calc(100% - 5px), calc(100% - 5px) calc(100% - 5px), 0 0, 0 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  border: 1px solid #c9a96eaa;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 3px var(--slate-lo), inset 0 0 0 4px #c9a96e33, 0 18px 44px #000d;
+}
+.settings { border-radius: 3px; }
+.gm-journal { border-left: none; background: linear-gradient(to bottom, #c9a96e00, #c9a96e55 20%, #c9a96e55 80%, #c9a96e00) left / 1px 100% no-repeat; }
+
+/* --- Titres de panneau : ruban rouille à bouts fendus --- */
+.settings h1, .gm-journal h2, .modal-box h2 {
+  align-self: flex-start; position: relative; margin: 0 0 4px; padding: 3px 22px 4px 16px;
+  font-size: 1.05rem; font-variant: small-caps; letter-spacing: 0.08em; line-height: 1.1; color: var(--cream);
+  background: linear-gradient(#b05a3b, #8a3e26);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 6px 50%);
+  text-shadow: 0 1px 0 #0006;
+}
+.modal-box h2 { align-self: center; padding: 4px 26px 5px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%); }
+.modal-box.age h2 { align-self: start; font-size: 1.35rem; }
+
+/* --- Bouton principal : plaque de laiton gravée --- */
+.primary, .sheet-actions button.primary, .gm-items button.primary {
+  background: linear-gradient(var(--brass-hi), var(--brass) 48%, var(--brass-lo));
+  color: var(--ink);
+  border: 1px solid var(--brass-edge);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 #fff7, inset 0 -2px 0 #0000002e, inset 0 0 0 2px #f6e3b43a, 0 2px 0 #0009, 0 4px 10px #0006;
+  text-shadow: 0 1px 0 #fff5;
+  font-variant: small-caps; letter-spacing: 0.06em; font-weight: 700;
+  transition: transform 80ms, box-shadow 80ms, filter 120ms;
+}
+.primary:not(:disabled):active, .sheet-actions button.primary:not(:disabled):active, .gm-items button.primary:active {
+  transform: translateY(1px); box-shadow: inset 0 1px 0 #fff5, inset 0 -1px 0 #0003, 0 1px 0 #0009; filter: brightness(0.96);
+}
+.primary:disabled, .sheet-actions button.primary:disabled { opacity: 1; filter: grayscale(0.85) brightness(0.62); box-shadow: inset 0 1px 0 #fff3, 0 1px 0 #0008; }
+.sheet-actions button.primary small { color: #3b2c1a; opacity: 1; font-variant: normal; letter-spacing: 0; text-shadow: none; }
+
+/* --- Bouton secondaire : ardoise à double filet or --- */
+.gm-items button:not(.primary), .sheet-actions button:not(.link):not(.primary), .st-btn, .home2-tools .install, .mode-alt, .gm-confirm button:not(.danger) {
+  background: linear-gradient(var(--slate-hi), var(--slate) 60%, var(--slate-lo));
+  border: 1px solid #c9a96e88;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--slate-lo), inset 0 0 0 3px #c9a96e22, 0 2px 0 #0008;
+  color: var(--cream);
+  transition: transform 80ms, border-color 120ms;
+}
+.gm-items button:not(.primary):active, .sheet-actions button:not(.link):not(.primary):not(:disabled):active, .st-btn:active, .home2-tools .install:active, .mode-alt:active {
+  transform: translateY(1px); border-color: var(--brass);
+}
+.home2-tools .install, .st-btn, .mode-alt { color: var(--brass-hi); }
+.sheet-actions button:not(.link):not(.primary):disabled { opacity: 0.5; }
+
+/* Menu de partie : entrées comme une liste gravée, puce en losange. */
+.gm-items { gap: 6px; }
+.gm-items button { position: relative; padding-left: 30px; }
+.gm-items button::before { content: ''; position: absolute; left: 12px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; transform: rotate(45deg); background: var(--brass); box-shadow: 0 0 0 2px #0005; }
+.gm-items button.primary::before { background: var(--ink); box-shadow: none; }
+
+/* Action irréversible : rouille (quitter, abandonner). */
+.gm-confirm .danger { background: linear-gradient(#b65e3e, #8a3e26); border: 1px solid #4a1d10; border-radius: 3px; box-shadow: inset 0 1px 0 #ffffff40, 0 2px 0 #0009; color: var(--cream); font-variant: small-caps; letter-spacing: 0.05em; }
+
+/* --- Réglages : sélecteurs en rainure gravée --- */
+.st-row { border-bottom: none; background: linear-gradient(to right, #c9a96e00, #c9a96e40 15%, #c9a96e40 85%, #c9a96e00) bottom / 100% 1px no-repeat; }
+.st-seg { border: 1px solid #c9a96e66; border-radius: 3px; background: var(--slate-lo); box-shadow: inset 0 2px 4px #000a; padding: 2px; gap: 2px; }
+.st-seg button { border-radius: 2px; min-height: 28px; font-variant: small-caps; letter-spacing: 0.04em; }
+.st-seg button.on { background: linear-gradient(var(--brass-hi), var(--brass) 50%, var(--brass-lo)); color: var(--ink); box-shadow: inset 0 1px 0 #fff6, 0 1px 2px #000a; text-shadow: 0 1px 0 #fff5; }
+.st-input { background: var(--slate-lo); box-shadow: inset 0 2px 4px #000a; border-color: #c9a96e66; border-radius: 3px; }
+
+/* --- Accueil : cartes de mode encadrées comme des panneaux --- */
+.mode.online, .mode.soon { box-shadow: inset 0 0 0 3px #1e1c1acc, inset 0 0 0 4px #c9a96e26, 0 8px 18px #0008; }
+.mode.main { box-shadow: inset 0 0 0 3px #1e1c1a99, inset 0 0 0 4px #e8c37a40, 0 0 24px #e8c37a44; }
+
+/* --- Liens : soulignement en filet or --- */
+.link { text-decoration: none; background: linear-gradient(var(--brass), var(--brass)) bottom / 100% 1px no-repeat; padding: 2px 0; margin: 4px; font-variant: small-caps; letter-spacing: 0.05em; }
+
+/* Icônes d'interface au trait (UiIcon) */
+.ui-icon { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; }
+.gm-items button, .home2-tools .install { display: flex; align-items: center; justify-content: flex-start; gap: 10px; }
+.gm-items button { padding-left: 12px; }
+.gm-items button::before { content: none; }
+.gm-items button .ui-icon { width: 20px; height: 20px; color: var(--brass-hi); }
+.gm-items button.primary .ui-icon { color: var(--ink); }
+.home2-tools .install .ui-icon { width: 17px; height: 17px; }
+.mode .ui-icon.mode-icon { width: 34px; height: 34px; stroke-width: 1.3; filter: drop-shadow(0 1px 0 #0008); }
+.mode.main .ui-icon.mode-icon { width: 42px; height: 42px; }
+.mode.soon .ui-icon.mode-icon { filter: none; }
+
+/* Mêmes matières pour les boutons des autres écrans (parcours, visite de cité, parties en ligne). */
+.pg-back:not(.rl-foot .pg-back), .rv-back, .ol-open, .ol-forget {
+  background: linear-gradient(var(--slate-hi), var(--slate) 60%, var(--slate-lo));
+  border: 1px solid #c9a96e88; border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--slate-lo), inset 0 0 0 3px #c9a96e22, 0 2px 0 #0008;
+  color: var(--brass-hi);
+}
+.ol-open { color: var(--cream); }
+.pg-back:active, .rv-back:active, .ol-open:active { transform: translateY(1px); border-color: var(--brass); }
+.pg-steps span { border-radius: 3px; background: #1e1c1acc; }
+.pg-steps .on { background: linear-gradient(var(--brass-hi), var(--brass) 50%, var(--brass-lo)); border-color: var(--brass-edge); color: var(--ink); box-shadow: inset 0 1px 0 #fff6; }
+.cv-tabs { border-radius: 3px; }
+.cv-tabs button { border-radius: 2px; }
+.cv-tabs button.on { background: linear-gradient(var(--brass-hi), var(--brass) 50%, var(--brass-lo)); color: var(--ink); box-shadow: inset 0 1px 0 #fff6; }
+.gm-items .gm-confirm button.danger { background: linear-gradient(#b65e3e, #8a3e26); border: 1px solid #4a1d10; box-shadow: inset 0 1px 0 #ffffff40, 0 2px 0 #0009; color: var(--cream); justify-content: center; }
+.gm-items .gm-confirm button { justify-content: center; }
+
+/* ===== Boutons et menus v2 (16/12, réf « status cluster » de JONATHAN) =====
+   Ardoise à COINS COUPÉS cerclée d'un double filet or ; feuilles de PARCHEMIN empilées avec un marque-page ROUILLE ;
+   titres en serif avec étoile à quatre branches et filet dessous ; pastilles sombres séparées par des filets. */
+:root {
+  --frame-panel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpolygon points='10.18,0.60 37.82,0.60 47.40,10.18 47.40,37.82 37.82,47.40 10.18,47.40 0.60,37.82 0.60,10.18' fill='none' stroke='%23c9a96e' stroke-opacity='0.85' stroke-width='1.2'/%3E%3Cpolygon points='11.32,4.50 36.68,4.50 43.50,11.32 43.50,36.68 36.68,43.50 11.32,43.50 4.50,36.68 4.50,11.32' fill='none' stroke='%23c9a96e' stroke-opacity='0.35' stroke-width='0.8'/%3E%3C/svg%3E");
+  --frame-btn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpolygon points='5.18,0.60 18.82,0.60 23.40,5.18 23.40,18.82 18.82,23.40 5.18,23.40 0.60,18.82 0.60,5.18' fill='none' stroke='%23c9a96e' stroke-opacity='0.7' stroke-width='1.1'/%3E%3C/svg%3E");
+  --frame-btn-hi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpolygon points='5.18,0.60 18.82,0.60 23.40,5.18 23.40,18.82 18.82,23.40 5.18,23.40 0.60,18.82 0.60,5.18' fill='none' stroke='%23ecd49c' stroke-opacity='1' stroke-width='1.2'/%3E%3C/svg%3E");
+  --frame-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpolygon points='5.18,0.60 18.82,0.60 23.40,5.18 23.40,18.82 18.82,23.40 5.18,23.40 0.60,18.82 0.60,5.18' fill='none' stroke='%235a4128' stroke-opacity='0.55' stroke-width='1'/%3E%3C/svg%3E");
+  --paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(#n)'/%3E%3C/svg%3E");
+  --star4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z' fill='black'/%3E%3Cpath d='M12 6.5l1.2 4.3 4.3 1.2-4.3 1.2L12 17.5l-1.2-4.3L6.5 12l4.3-1.2z' fill='white'/%3E%3C/svg%3E");
+  --notch: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  --notch-s: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
+  --paper: #e4d6b8;
+  --paper-ink: #33261a;
+  --paper-line: #8a6f4c66;
+}
+
+/* --- Panneau d'ardoise à coins coupés --- */
+.game-menu, .settings, .sheet, .modal-box, .mode {
+  background-color: var(--slate); background-image: radial-gradient(130% 100% at 50% 0%, #37322c, #00000000 70%), var(--paper-noise);
+  background-blend-mode: normal, soft-light;
+  border: 1px solid transparent; border-image: var(--frame-panel) 16 / 16px stretch;
+  border-radius: 0; clip-path: var(--notch); box-shadow: none;
+}
+.mode.main { background: linear-gradient(#3a332800 20%, #1e1c1af0 60%), #3a3328cc; border-image: var(--frame-panel) 16 / 16px stretch; }
+.mode.main::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 30px #e8c37a33; }
+
+/* --- Titres : étoile à quatre branches + serif + filet (plus de ruban) --- */
+.settings h1, .gm-journal h2, .modal-box h2 {
+  clip-path: none; background: none; align-self: stretch; padding: 0 0 6px 26px; margin: 0 0 6px; position: relative;
+  font-size: 1.2rem; font-variant: normal; letter-spacing: 0.01em; font-weight: 500; color: var(--cream); text-shadow: none;
+  border-bottom: 1px solid #c9a96e55;
+}
+.settings h1::before, .gm-journal h2::before, .modal-box h2::before {
+  content: ''; position: absolute; left: 0; top: 0.2em; width: 17px; height: 17px; background: currentColor;
+  -webkit-mask: var(--star4) center / contain no-repeat; mask: var(--star4) center / contain no-repeat; color: var(--brass);
+}
+.modal-box h2 { align-self: stretch; text-align: left; }
+
+/* --- Feuille de parchemin (journal, réglages) : feuilles empilées + marque-page rouille --- */
+.gm-journal, .settings { isolation: isolate; }
+.gm-journal {
+  position: relative; padding: 12px 16px 12px 16px; margin: 4px 6px 6px 0;
+  background: var(--paper-noise), radial-gradient(120% 120% at 50% 40%, #ece0c4, #d6c39c 85%, #c4ad84);
+  color: var(--paper-ink); border: 1px solid #a88a5c; border-radius: 2px;
+  box-shadow: 0 1px 0 #fff6 inset, 0 0 0 1px #00000033, 3px 4px 0 -1px #cdb88f, 3px 4px 0 0 #8a6f4c88, 6px 8px 0 -1px #c4ad84, 6px 8px 0 0 #8a6f4c66, 0 10px 22px #000a;
+}
+.gm-journal::after {
+  content: ''; position: absolute; top: -6px; right: 16px; width: 26px; height: 52px;
+  background: linear-gradient(90deg, #8a3e26, #b05a3b 45%, #8a3e26); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  box-shadow: 0 2px 4px #0006;
+}
+.gm-journal h2 { color: var(--paper-ink); border-bottom-color: var(--paper-line); padding-right: 40px; }
+.gm-journal h2::before { color: #5a4128; }
+.gm-journal ol { font-size: 0.85rem; gap: 0; }
+.gm-journal li { padding: 5px 0 5px 22px; border-bottom: 1px solid var(--paper-line); position: relative; color: var(--paper-ink); }
+.gm-journal li:first-child { color: var(--paper-ink); }
+.gm-journal li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 12px; height: 12px; background: #4a3522; -webkit-mask: var(--star4) center / contain no-repeat; mask: var(--star4) center / contain no-repeat; }
+.gm-journal .ts-who, .gm-journal .ts-main { color: var(--paper-ink); }
+.gm-journal .ts-card { background: #00000014; color: var(--paper-ink); }
+.gm-journal .ts-line.hurt { color: #9c2f1a; }
+.gm-journal .ts-line.good { color: #2f6b34; }
+.gm-journal p { color: #5a4128; }
+
+/* Réglages : la fenêtre entière est une feuille de parchemin. */
+.settings {
+  clip-path: none; border: 1px solid #a88a5c; border-image: none; border-radius: 2px; position: relative;
+  background: var(--paper-noise), radial-gradient(120% 120% at 50% 35%, #ece0c4, #d6c39c 85%, #c4ad84);
+  color: var(--paper-ink);
+  box-shadow: 0 1px 0 #fff6 inset, 3px 4px 0 -1px #cdb88f, 3px 4px 0 0 #8a6f4c88, 6px 8px 0 -1px #c4ad84, 6px 8px 0 0 #8a6f4c66, 0 14px 30px #000c;
+}
+.settings::after {
+  content: ''; position: absolute; top: -6px; right: 22px; width: 28px; height: 58px;
+  background: linear-gradient(90deg, #8a3e26, #b05a3b 45%, #8a3e26); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); box-shadow: 0 2px 4px #0006;
+}
+.settings h1 { color: var(--paper-ink); border-bottom-color: var(--paper-line); }
+.settings h1::before { color: #5a4128; }
+.settings .st-row { background: linear-gradient(var(--paper-line), var(--paper-line)) bottom / 100% 1px no-repeat; }
+.settings .st-label { color: var(--paper-ink); font-weight: 500; }
+/* Pastilles sombres posées sur le papier (comme « Well Rested · Lightly Fed »). */
+.settings .st-seg { background: #2a2622; border: 1px solid #1b1714; box-shadow: 0 1px 0 #fff5, inset 0 1px 3px #000c; border-radius: 0; clip-path: var(--notch-s); padding: 2px; }
+.settings .st-seg button { color: #d9ccb0; border-radius: 0; clip-path: var(--notch-s); }
+.settings .st-seg button + button { box-shadow: -1px 0 0 #c9a96e33; }
+.settings .st-input { background: #f3ead6; color: var(--paper-ink); border: 1px solid #8a6f4c; box-shadow: inset 0 1px 3px #0003; border-radius: 0; }
+.settings .st-input::placeholder { color: #8a6f4c; }
+.settings .st-btn { background: #2a2622; color: var(--brass-hi); border: 1px solid transparent; border-image: var(--frame-btn) 8 / 8px stretch; box-shadow: 0 1px 0 #fff5; clip-path: var(--notch-s); border-radius: 0; }
+
+/* --- Boutons secondaires : pastille d'ardoise à coins coupés, filet or --- */
+.gm-items button:not(.primary), .sheet-actions button:not(.link):not(.primary), .st-btn, .home2-tools .install, .mode-alt, .gm-confirm button:not(.danger), .pg-back:not(.rl-foot .pg-back), .rv-back, .ol-open {
+  border: 1px solid transparent; border-image: var(--frame-btn) 8 / 8px stretch; border-radius: 0; clip-path: var(--notch-s);
+  background: linear-gradient(#34302b, #24211e 60%, #1c1a17); box-shadow: none;
+}
+.gm-items button:not(.primary):active, .sheet-actions button:not(.link):not(.primary):not(:disabled):active, .home2-tools .install:active, .mode-alt:active, .pg-back:active, .rv-back:active, .ol-open:active { border-image-source: var(--frame-btn-hi); }
+/* Icône dans un petit carré sombre, comme la case « LV » de la réf. */
+.gm-items button .ui-icon { box-sizing: content-box; padding: 5px; width: 18px; height: 18px; background: #15130f; border: 1px solid #c9a96e55; }
+.gm-items button.primary .ui-icon { background: #00000022; border-color: #2a1f1366; }
+
+/* --- Bouton principal : laiton, coins coupés --- */
+.primary, .sheet-actions button.primary, .gm-items button.primary { border-radius: 0; clip-path: var(--notch-s); box-shadow: inset 0 1px 0 #fff7, inset 0 -2px 0 #0000002e, inset 0 0 0 2px #f6e3b43a; }
+.gm-confirm .danger, .gm-items .gm-confirm button.danger { border-radius: 0; clip-path: var(--notch-s); }
+
+/* Sélecteurs d'onglets en pastilles coupées. */
+.cv-tabs, .cv-tabs button, .pg-steps span { border-radius: 0; clip-path: var(--notch-s); }
+.st-seg button.on { clip-path: var(--notch-s); }
+.settings .st-seg button.on { color: var(--ink); }
+
+/* Fiche d'action : les choix sont une liste sur parchemin (comme « Tracked Goals »), le principal reste en laiton. */
+.sheet-actions {
+  position: relative; isolation: isolate; align-self: center; padding: 10px 12px 8px; gap: 0;
+  background: var(--paper-noise), radial-gradient(120% 120% at 50% 35%, #ece0c4, #d6c39c 85%, #c4ad84);
+  border: 1px solid #a88a5c; border-radius: 2px; color: var(--paper-ink);
+  box-shadow: 0 1px 0 #fff6 inset, 3px 4px 0 -1px #cdb88f, 3px 4px 0 0 #8a6f4c88, 0 8px 18px #0009;
+}
+.sheet-actions::after { content: ''; position: absolute; top: -5px; right: 10px; width: 18px; height: 34px; background: linear-gradient(90deg, #8a3e26, #b05a3b 45%, #8a3e26); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); box-shadow: 0 2px 4px #0006; }
+.sheet-actions button.primary { margin: 0 22px 6px 0; }
+.sheet-actions button:not(.link):not(.primary) {
+  position: relative; background: none; border: none; border-image: none; clip-path: none; color: var(--paper-ink);
+  padding: 6px 4px 6px 24px; border-top: 1px solid var(--paper-line); border-radius: 0;
+}
+.sheet-actions button:not(.link):not(.primary)::before { content: ''; position: absolute; left: 3px; top: 10px; width: 13px; height: 13px; background: #4a3522; -webkit-mask: var(--star4) center / contain no-repeat; mask: var(--star4) center / contain no-repeat; }
+.sheet-actions button:not(.link):not(.primary) > span { font-weight: 600; }
+.sheet-actions button:not(.link):not(.primary) small { color: #5a4128; opacity: 1; }
+.sheet-actions button:not(.link):not(.primary):not(:disabled):active { background: #8a6f4c22; }
+.sheet-actions .link { color: #6b3a1e; background: linear-gradient(#8a3e26, #8a3e26) bottom / 100% 1px no-repeat; border-top: 1px solid var(--paper-line); align-self: stretch; text-align: center; margin: 0; padding-top: 6px; }
+/* Événement de l'Âge : une feuille de parchemin avec son marque-page. */
+.modal-box.age .event {
+  position: relative; isolation: isolate; color: var(--paper-ink); border: 1px solid #a88a5c; border-radius: 2px;
+  background: var(--paper-noise), radial-gradient(120% 120% at 50% 35%, #ece0c4, #d6c39c 85%, #c4ad84);
+  box-shadow: 0 1px 0 #fff6 inset, 3px 4px 0 -1px #cdb88f, 3px 4px 0 0 #8a6f4c88, 0 8px 18px #0009;
+}
+.modal-box.age .event::after { content: ''; position: absolute; top: -5px; right: 12px; width: 18px; height: 34px; background: linear-gradient(90deg, #8a3e26, #b05a3b 45%, #8a3e26); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.modal-box.age .event * { color: var(--paper-ink); }
+
+/* ===== Menu de partie en livre peint (16/12, ui/peint/01_livre.jpg, 2688 × 1512) =====
+   Le livre couvre l'écran (rogné en haut et en bas sur un téléphone en 2,16:1). Toutes les places sont en % de l'image. */
+.book-backdrop { padding: 0; background: #120f0c; overflow: hidden; }
+.book {
+  --bw: max(100vw, calc(100dvh * 16 / 9));
+  position: absolute; left: 50%; top: 50%; width: var(--bw); height: calc(var(--bw) * 9 / 16); translate: -50% -50%;
+  background-size: 100% 100%; color: #3a2a1a; font-size: calc(var(--bw) * 0.0175);
+  animation: book-open 0.35s ease-out;
+}
+@keyframes book-open { from { opacity: 0; transform: scale(1.04); filter: blur(3px); } }
+html.calme .book { animation: none; }
+.pile button { font: inherit; color: inherit; }
+
+/* Onglets de tissu peints : le texte est posé dessus, l'onglet actif est le rouille. */
+.book-tabs { position: absolute; inset: 0; pointer-events: none; }
+.book-tab {
+  position: absolute; left: 11.6%; width: 7.2%; height: 6.4%; pointer-events: auto; background: none; border: none; padding: 0 0 0 0.6%;
+  text-align: center; font-variant: small-caps; letter-spacing: 0.05em; font-size: 0.82em; line-height: 1; color: #e8eee6;
+  text-shadow: 0 1px 1px #0009; transition: translate 120ms;
+}
+.book-tab:nth-child(1) { top: 22.5%; color: #fbe9d8; }
+.book-tab:nth-child(2) { top: 32.4%; }
+.book-tab:nth-child(3) { top: 41.1%; }
+.book-tab:nth-child(4) { top: 49.8%; left: 12.6%; width: 6.4%; }
+.book-tab:not(.on):active { translate: -4px 0; }
+.book-tab.on { font-weight: 700; }
+
+/* Pages : encre sur parchemin. */
+.book-page { position: absolute; top: 18%; height: 61%; display: flex; flex-direction: column; min-height: 0; }
+.book-page.left { left: 21.4%; width: 24.2%; gap: 0; justify-content: flex-start; }
+.book-page.right { left: 50.6%; width: 17.4%; }
+.ink-title {
+  position: relative; margin: 0 0 0.4em; padding: 0 0 0.35em 1.4em; font-size: 1.35em; font-weight: 500; line-height: 1.1; color: #33261a;
+  background: linear-gradient(90deg, #5a412899, #5a412833 70%, #5a412800) bottom / 100% 1px no-repeat;
+}
+.ink-title::before { content: ''; position: absolute; left: 0; top: 0.12em; width: 0.95em; height: 0.95em; background: #4a3522; -webkit-mask: var(--star4) center / contain no-repeat; mask: var(--star4) center / contain no-repeat; }
+.pile .ink-row {
+  display: flex; align-items: center; gap: 0.7em; width: 100%; min-height: 2.6em; padding: 0.35em 0.2em; text-align: left;
+  background: linear-gradient(90deg, #5a412800, #5a412866 12%, #5a412866 88%, #5a412800) bottom / 100% 1px no-repeat;
+  border: none; border-radius: 0; clip-path: none; box-shadow: none; color: #33261a; font-size: 1em; font-variant: normal;
+}
+.pile .ink-row span { display: flex; flex-direction: column; line-height: 1.15; font-weight: 600; }
+.pile .ink-row small { font-weight: 400; font-style: italic; font-size: 0.78em; color: #6a5236; }
+.pile .ink-row .ui-icon { width: 1.35em; height: 1.35em; padding: 0; background: none; border: none; color: #5a3a22; flex: none; }
+.pile .ink-row:active { background-color: #8a6f4c22; }
+.pile .ink-row.lead span { color: #8a3e26; font-size: 1.12em; }
+.pile .ink-row.lead .ui-icon { color: #8a3e26; }
+.ink-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; padding: 0.4em 0; font-size: 0.9em; }
+.ink-confirm > span { width: 100%; color: #8a2e1a; font-style: italic; }
+.pile .ink-danger { padding: 0.35em 0.9em; background: linear-gradient(#b05a3b, #8a3e26); color: #f6ead6; border: 1px solid #4a1d10; clip-path: var(--notch-s); font-variant: small-caps; letter-spacing: 0.04em; }
+.pile .ink-row.small { width: auto; min-height: 0; background: none; text-decoration: underline; }
+.ink-list { margin: 0; padding: 0; list-style: none; overflow-y: auto; font-size: 0.82em; scrollbar-width: none; }
+.ink-list li { position: relative; padding: 0.3em 0 0.3em 1.3em; background: linear-gradient(90deg, #5a412800, #5a412855 15%, #5a412855 85%, #5a412800) bottom / 100% 1px no-repeat; }
+.ink-list li::before { content: ''; position: absolute; left: 0.1em; top: 0.55em; width: 0.75em; height: 0.75em; background: #4a3522; -webkit-mask: var(--star4) center / contain no-repeat; mask: var(--star4) center / contain no-repeat; }
+.ink-list .ts, .ink-list .ts-who, .ink-list .ts-main { color: #33261a; }
+.ink-list .ts-card { background: none; padding: 0; border-left: none; border-bottom: 1.5px solid; color: #33261a; }
+.ink-list .ts-line.hurt { color: #9c2f1a; }
+.ink-list .ts-line.good { color: #2f6b34; }
+.ink-empty { margin: 0; font-style: italic; color: #6a5236; }
+.ink-title { font-variant: normal; letter-spacing: 0; white-space: nowrap; }
+.book-page.right .ink-title { font-size: 1.15em; }
+.book-page.right { width: 19.5%; }
+.book-tab { font-size: 0.7em; white-space: nowrap; overflow: hidden; }
+.ink-list .ts { gap: 1px; }
+.ink-list li > * { border-left: none !important; }
+.ink-list .card-thumb, .ink-list img { max-height: 1.6em; width: auto; }
+.book-tab { left: 11.3%; width: 7.6%; padding: 0; }
+.book-tab:nth-child(4) { left: 12%; width: 7.2%; font-size: 0.68em; letter-spacing: 0; }
+.ink-list .ts-card > :not(:last-child), .ink-list .ts-card img, .ink-list .ts-card .card-thumb { display: none; }
+.book .book-tab { font-size: 0.8em; font-variant: small-caps; }
+.book .book-tab:nth-child(4) { font-size: 0.74em; }
+.book .book-tab { font-size: 0.86em; font-variant: normal; letter-spacing: 0.02em; font-weight: 600; }
+.book .book-tab:nth-child(4) { font-size: 0.78em; }
+.book .book-tab { overflow: visible; }
+.book .book-tab:nth-child(4) { left: 12.1%; width: 7.4%; font-size: 0.74em; letter-spacing: 0; }
+.book .book-tab:nth-child(4) { font-size: 0.84em; left: 11.8%; width: 7.8%; }
+.book .book-tab:nth-child(4) { font-size: 0.76em; left: 12.4%; width: 7%; letter-spacing: -0.01em; }
+.book .book-tab { color: #eef2ea; text-shadow: 0 1px 1px #000a, 0 0 4px #0006; }
+.book .book-tab.on { color: #fff0dc; }
+
+/* ===== Menu de partie en feuilles de manuscrit empilées (17/12) =====
+   Les feuilles sont posées sur le jeu assombri, légèrement tournées, comme jetées sur une table. Le papier est
+   pour l'instant découpé dans le livre peint (feuille_essai.webp), en attendant la feuille peinte du prompt 2. */
+.pile-backdrop { padding: 0; background: radial-gradient(ellipse at 50% 55%, #1a140ecc, #0b0806f2 75%); backdrop-filter: blur(2px) saturate(0.7); overflow: hidden; }
+.pile { position: absolute; inset: 0; font-size: 15px; color: #33261a; }
+.paper { position: absolute; background-size: 100% 100%; background-repeat: no-repeat; filter: drop-shadow(0 10px 14px #000c) drop-shadow(0 2px 2px #0008); }
+.paper.under { pointer-events: none; }
+.paper.u1 { left: calc(50% - 300px); top: 22px; width: 300px; height: 360px; rotate: -7deg; filter: brightness(0.82) drop-shadow(0 8px 12px #000b); }
+.paper.u2 { left: calc(50% + 40px); top: 6px; width: 300px; height: 370px; rotate: 6deg; filter: brightness(0.8) drop-shadow(0 8px 12px #000b); }
+.paper.sheet-a {
+  left: calc(50% - 330px); top: 14px; width: 330px; height: 362px; rotate: -2.2deg; padding: 34px 34px 24px 40px;
+  display: flex; flex-direction: column; animation: drop-sheet 0.38s cubic-bezier(.2,.8,.3,1);
+}
+.paper.sheet-b {
+  left: calc(50% - 14px); top: 8px; width: 340px; height: 372px; rotate: 1.8deg; padding: 32px 30px 22px 30px;
+  display: flex; flex-direction: column; min-height: 0; animation: drop-sheet 0.46s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes drop-sheet { from { opacity: 0; translate: 0 -30px; rotate: 0deg; } }
+html.calme .paper { animation: none; }
+/* Une punaise de laiton pour tenir le journal. */
+.pin { position: absolute; top: 12px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c6, #c9a96e 40%, #6b4e22 80%); box-shadow: 1px 3px 3px #0008; }
+
+/* Onglets de tissu épinglés sur le bord gauche de la feuille des actions. */
+.cloth-tabs { position: absolute; left: -64px; top: 56px; display: flex; flex-direction: column; gap: 10px; z-index: -1; }
+.pile .cloth {
+  width: 84px; height: 32px; padding: 0 12px 0 16px; border: none; text-align: left; font: inherit; font-size: 0.86em; font-weight: 600; color: #eef2ea;
+  background: var(--cloth-green) center / cover; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 12px 50%);
+  text-shadow: 0 1px 1px #000a; box-shadow: inset 0 2px 0 #ffffff22, inset 0 -3px 4px #0005; filter: brightness(0.95);
+  transition: translate 120ms;
+}
+.pile .cloth.on { background-image: var(--cloth-rust); color: #fff0dc; translate: -8px 0; }
+.pile .cloth:not(.on):active { translate: -6px 0; }
+.pile .ink-title { font-size: 1.3em; }
+.pile .ink-row { font-size: 1em; }
+.pile .ink-list { flex: 1; min-height: 0; }
+.pile .sheet-a .ink-row .ui-icon { color: #5a3a22; }
+
+/* 17/12 : plus près de la réf « status cluster » : papier grisé et usé, feuilles empilées en léger décalage (peu
+   tournées), marque-page rouille à emblème, fond ardoise feutrée, contraste bas. */
+.pile-backdrop { background: radial-gradient(ellipse at 50% 50%, #3a3631e6, #1d1b18f5 80%); backdrop-filter: blur(3px) saturate(0.5); }
+.pile .paper { filter: saturate(0.55) brightness(0.97) sepia(0.12) drop-shadow(0 8px 10px #0009) drop-shadow(0 1px 1px #0007); }
+.pile .paper::after { content: ''; position: absolute; inset: 4%; pointer-events: none; mix-blend-mode: multiply; opacity: 0.5;
+  background: var(--paper-noise), radial-gradient(120% 90% at 50% 45%, #0000 55%, #6b553a55); }
+.paper.u1 { left: calc(50% - 322px); top: 20px; width: 330px; height: 362px; rotate: -0.6deg; translate: -7px 6px; }
+.paper.u2 { left: calc(50% - 8px); top: 14px; width: 340px; height: 372px; rotate: 0.4deg; translate: 8px 7px; }
+.paper.sheet-a { rotate: -0.8deg; }
+.paper.sheet-b { rotate: 0.5deg; }
+.pile .paper.u1, .pile .paper.u2 { filter: saturate(0.45) brightness(0.86) drop-shadow(0 6px 8px #0009); }
+.pin { display: none; }
+/* Marque-page rouille avec emblème (épi) au trait crème, comme dans la réf. */
+.sheet-b::before {
+  content: ''; position: absolute; top: -4px; right: 26px; width: 30px; height: 64px; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e9d6b8' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M12 21V5M12 8c-2-.5-3-2-3-3.5 2 .3 3 1.6 3 3.5zm0 0c2-.5 3-2 3-3.5-2 .3-3 1.6-3 3.5zM12 12c-2.2-.5-3.4-2-3.4-3.6 2.2.3 3.4 1.7 3.4 3.6zm0 0c2.2-.5 3.4-2 3.4-3.6-2.2.3-3.4 1.7-3.4 3.6zM12 16c-2.4-.5-3.7-2.1-3.7-3.8 2.4.3 3.7 1.8 3.7 3.8zm0 0c2.4-.5 3.7-2.1 3.7-3.8-2.4.3-3.7 1.8-3.7 3.8z'/%3E%3C/svg%3E") center 58% / 18px no-repeat,
+    linear-gradient(90deg, #7a3622, #a9533a 45%, #7a3622);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%); box-shadow: 0 3px 4px #0007;
+}
+.sheet-b .ink-title { padding-right: 40px; }
+/* Étoile pleine dans un losange pour les entrées, comme les objectifs de la réf. */
+.pile .ink-title { font-weight: 500; color: #2e2419; }
+.pile .ink-row span { font-weight: 600; color: #2e2419; }
+.pile .ink-row.lead span { color: #7a3622; }
+
+/* 17/12 « pas assez organique » : typo d'imprimerie ancienne (IM Fell), encre qui boit le papier, filets tracés à la
+   main, onglets de tissu effilochés et inégaux, feuilles moins alignées, une tache d'encre. */
+.pile { font-family: 'IM Fell English', 'EB Garamond', Georgia, serif; --ink-line1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='8' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C40 3.6 70 5.2 110 4.2S190 3.2 230 4.6 320 5.4 360 3.9 392 4.3 398 4.8' fill='none' stroke='%233a2a1a' stroke-opacity='.55' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M14 5.1C60 4.5 120 5.6 170 4.9' fill='none' stroke='%233a2a1a' stroke-opacity='.18' stroke-width='.7'/%3E%3C/svg%3E"); --ink-line2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='8' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M3 3.8C50 4.9 95 3.5 140 4.4S240 5.3 290 4 370 3.4 397 4.2' fill='none' stroke='%233a2a1a' stroke-opacity='.5' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M220 4.8C270 5.3 320 4.6 360 4.9' fill='none' stroke='%233a2a1a' stroke-opacity='.15' stroke-width='.7'/%3E%3C/svg%3E"); }
+.pile .ink-title { font-family: 'IM Fell English SC', 'IM Fell English', serif; font-size: 1.45em; letter-spacing: 0.02em; background: var(--ink-line1) bottom / 100% 6px no-repeat; }
+.pile .ink-title, .pile .ink-row span, .pile .ink-list, .pile .ink-empty { text-shadow: 0 0 0.6px #2b201888, 0.3px 0.2px 0 #2b201822; }
+.pile .ink-row span { font-weight: 400; font-size: 1.08em; }
+.pile .ink-row small { font-size: 0.8em; }
+.pile .ink-row { background: var(--ink-line2) bottom / 100% 6px no-repeat; }
+.pile .ink-row:nth-of-type(odd) { background-image: var(--ink-line1); }
+.pile .ink-list li { background: var(--ink-line2) bottom / 100% 6px no-repeat; }
+.pile .ink-list li:nth-child(odd) { background-image: var(--ink-line1); }
+.pile .ts-card { border-bottom: none; font-style: italic; }
+.pile .ts-card::after { content: ''; }
+/* Tache d'encre dans un coin de la feuille des actions. */
+.sheet-a::before { content: ''; position: absolute; right: 26px; bottom: 30px; width: 54px; height: 36px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40'%3E%3Cpath d='M8 22c3-6 9-8 15-6 4-5 12-4 14 1 5-1 9 3 7 7 4 3 1 8-4 7-3 4-10 4-13 1-5 2-11 0-12-4-5 0-8-4-7-6z' fill='%232a1d12' fill-opacity='.18'/%3E%3Ccircle cx='50' cy='12' r='1.6' fill='%232a1d12' fill-opacity='.2'/%3E%3Ccircle cx='4' cy='33' r='1' fill='%232a1d12' fill-opacity='.2'/%3E%3C/svg%3E") center / contain no-repeat; rotate: -14deg; pointer-events: none; }
+/* Feuilles : angles moins réguliers. */
+.paper.sheet-a { rotate: -1.6deg; translate: 0 2px; }
+.paper.sheet-b { rotate: 1.1deg; translate: 0 -2px; }
+.paper.u1 { rotate: -3.4deg; }
+.paper.u2 { rotate: 2.6deg; }
+/* Onglets : bouts effilochés, longueurs et angles inégaux. */
+.pile .cloth {
+  font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 0.95em; letter-spacing: 0.02em;
+  clip-path: polygon(0 4%, 18% 0, 60% 3%, 100% 0, 100% 100%, 62% 97%, 20% 100%, 0 95%, 9px 80%, 4px 66%, 11px 52%, 5px 38%, 10px 22%);
+  box-shadow: inset 0 1px 0 #ffffff1f, inset 0 -4px 6px #0006;
+}
+.cloth-tabs { gap: 0; }
+.pile .cloth:nth-child(1) { width: 90px; rotate: -2deg; margin-bottom: 9px; }
+.pile .cloth:nth-child(2) { width: 80px; rotate: 1.5deg; margin-left: 6px; margin-bottom: 12px; }
+.pile .cloth:nth-child(3) { width: 86px; rotate: -1deg; margin-left: 2px; margin-bottom: 7px; }
+.pile .cloth:nth-child(4) { width: 84px; rotate: 2deg; margin-left: 4px; }
+/* Marque-page : bas effiloché. */
+.sheet-b::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 88% 96%, 76% 99%, 64% 92%, 50% 84%, 36% 92%, 24% 98%, 12% 95%, 0 100%); }
+
+/* ===== 17/12 : amas de parchemins (plus de livre) =====
+   Chaque morceau a sa propre forme déchirée (clip-path), son ombre vient du conteneur .scrap (sinon la découpe la mange). */
+.scraps { font-size: 15px; }
+.scraps .scrap { position: absolute; filter: drop-shadow(0 7px 8px #000a) drop-shadow(0 1px 1px #0008); }
+.scraps .paper { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0;
+  background: var(--paper-img) var(--bgpos, center) / var(--bgsize, 180% 160%) no-repeat; filter: saturate(0.55) sepia(0.12) brightness(0.98); animation: none; rotate: 0deg; translate: none; }
+.scraps .paper::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.55;
+  background: var(--paper-noise), radial-gradient(110% 90% at 50% 45%, #0000 50%, #5a463066); }
+.scraps .scrap { animation: drop-sheet 0.4s cubic-bezier(.2,.8,.3,1) backwards; }
+
+/* Petit fragment sous le reste, de travers. */
+.s-under { left: calc(50% + 160px); top: 210px; width: 190px; height: 150px; rotate: 11deg; }
+.s-under .paper { --bgpos: 20% 80%; filter: saturate(0.4) brightness(0.78); clip-path: polygon(3% 8%, 30% 2%, 58% 6%, 96% 0, 100% 40%, 95% 72%, 98% 97%, 60% 93%, 28% 100%, 0 90%, 4% 55%); }
+
+/* Grand fragment du journal : large, bord droit très déchiré, coin haut gauche replié manquant. */
+.s-journal { left: calc(50% - 90px); top: 12px; width: 410px; height: 352px; rotate: 1.8deg; animation-delay: 0.05s; }
+.s-journal .paper { --bgpos: 70% 30%; padding: 30px 46px 24px 92px;
+  clip-path: polygon(6% 3%, 22% 0, 41% 2%, 63% 0, 82% 3%, 94% 1%, 97% 14%, 93% 27%, 99% 41%, 95% 58%, 100% 74%, 94% 88%, 97% 100%, 74% 97%, 52% 100%, 30% 96%, 9% 99%, 2% 86%, 0 64%, 3% 41%, 0 20%); }
+.s-journal .paper::before {
+  content: ''; position: absolute; top: -2px; right: 70px; width: 28px; height: 60px; z-index: 2;
+  background: var(--cloth-rust) center / cover; clip-path: polygon(0 0, 100% 0, 100% 100%, 86% 95%, 70% 99%, 50% 84%, 30% 98%, 14% 94%, 0 100%); }
+
+/* Fragment étroit des actions, cousu par-dessus le journal (points de couture le long du bord droit). */
+.s-actions { left: calc(50% - 290px); top: 30px; width: 262px; height: 322px; rotate: -3.2deg; animation-delay: 0.12s; }
+.s-actions .paper { --bgpos: 15% 60%; --bgsize: 210% 170%; padding: 26px 22px 18px 26px;
+  clip-path: polygon(2% 2%, 35% 0, 70% 3%, 99% 0, 97% 30%, 100% 62%, 96% 98%, 66% 100%, 40% 96%, 12% 100%, 0 78%, 3% 46%, 0 18%); }
+.stitches { position: absolute; right: 7px; top: 18%; height: 58%; width: 6px; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, #5b3b22 0 7px, #0000 7px 13px); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); rotate: 1.5deg;
+  -webkit-mask: repeating-linear-gradient(to bottom, #000 0 7px, #0000 7px 13px); }
+.stitches::after { content: ''; position: absolute; inset: 0; }
+.s-actions .ink-title { font-size: 1.3em; }
+.s-actions .ink-row { min-height: 2.3em; }
+
+/* Étiquettes de parchemin épinglées (navigation). L'ouverte porte une bande de tissu rouille cousue. */
+.tags { position: absolute; left: calc(50% - 400px); top: 26px; width: 120px; display: flex; flex-direction: column; gap: 4px; }
+.tags .tag-wrap { position: relative; height: 44px; animation: drop-sheet 0.4s cubic-bezier(.2,.8,.3,1) backwards; }
+.tags .tag-wrap:nth-child(1) { width: 104px; rotate: -6deg; margin-left: 8px; }
+.tags .tag-wrap:nth-child(2) { width: 92px; rotate: 4deg; margin-left: 14px; animation-delay: 0.05s; }
+.tags .tag-wrap:nth-child(3) { width: 88px; rotate: -2deg; margin-left: 4px; animation-delay: 0.1s; }
+.tags .tag-wrap:nth-child(4) { width: 100px; rotate: 5deg; margin-left: 10px; animation-delay: 0.15s; }
+.scraps .tag { border: none; font: inherit; font-family: 'IM Fell English SC', serif; font-size: 1.02em; color: #33261a; justify-content: center; align-items: center; padding: 0 6px 0 14px;
+  --bgsize: 600% 700%; text-shadow: 0 0 0.6px #2b201888;
+  clip-path: polygon(0 12%, 14% 0, 48% 6%, 100% 0, 96% 50%, 100% 100%, 50% 94%, 12% 100%, 0 86%, 4% 50%); }
+.tags .tag-wrap:nth-child(2) .tag { --bgpos: 30% 70%; }
+.tags .tag-wrap:nth-child(3) .tag { --bgpos: 70% 20%; }
+.tags .tag-wrap:nth-child(4) .tag { --bgpos: 50% 50%; }
+.scraps .tag .pin { display: block; position: absolute; left: 7px; top: 50%; margin-top: -5px; width: 10px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f3e1b0, #a8874e 45%, #4b3418 85%); box-shadow: 1px 2px 2px #0008; }
+.tags .tag-wrap.on .tag { color: #fff0dc; text-shadow: 0 1px 1px #000a; }
+.tags .tag-wrap.on .tag::before { content: ''; position: absolute; inset: 18% -2% 16% 0; z-index: -1;
+  background: var(--cloth-rust) center / cover; clip-path: polygon(0 6%, 100% 0, 98% 100%, 2% 94%);
+  box-shadow: inset 0 0 0 1px #0003; }
+.tags .tag-wrap.on .tag::after { mix-blend-mode: normal; opacity: 1; inset: 22% 2% 20% 4%; background: none;
+  border-top: 1.5px dashed #e8cfa8aa; border-bottom: 1.5px dashed #e8cfa8aa; }
+.tags .tag-wrap.on .tag { isolation: isolate; }
+.tags .tag-wrap:not(.on) .tag:active { translate: 2px 1px; }
+.scraps .ink-row.lead span { color: #7a3622; }
+/* Bords déchirés organiques : masques générés (scripts dans l'historique, src/assets/ui/masque_*.png). */
+.s-under .paper { clip-path: none; -webkit-mask: var(--m-under) center / 100% 100% no-repeat; mask: var(--m-under) center / 100% 100% no-repeat; }
+.s-journal .paper { clip-path: none; -webkit-mask: var(--m-journal) center / 100% 100% no-repeat; mask: var(--m-journal) center / 100% 100% no-repeat; padding: 30px 40px 24px 92px; }
+.s-actions .paper { clip-path: none; -webkit-mask: var(--m-actions) center / 100% 100% no-repeat; mask: var(--m-actions) center / 100% 100% no-repeat; }
+.scraps .tag { clip-path: none; -webkit-mask: var(--m-tag) center / 100% 100% no-repeat; mask: var(--m-tag) center / 100% 100% no-repeat; }
+/* Bord plus foncé (papier brûlé par le temps) près de la déchirure. */
+.scraps .paper::after { background: var(--paper-noise), radial-gradient(100% 100% at 50% 50%, #0000 62%, #4a382455 88%, #3a2a1a88); }
+.scraps .paper::after { mix-blend-mode: multiply; opacity: 0.9; background: var(--edge) center / 100% 100% no-repeat, var(--paper-noise); }
+.s-journal .paper { --edge: var(--e-journal); }
+.s-actions .paper { --edge: var(--e-actions); }
+.s-under .paper { --edge: var(--e-under); }
+.scraps .tag { --edge: var(--e-tag); }
+.tags .tag-wrap.on .tag::after { background: none; }
+.scraps .tag .pin { left: 13px; }
+.scraps .tag { padding-left: 22px; }
+.stitches { right: 16px; width: 5px; background: repeating-linear-gradient(to bottom, #6b4428 0 6px, #0000 6px 12px); -webkit-mask: none; clip-path: none; }
+/* Petite pièce de tissu cousue qui relie les deux parchemins (une « reprise »). */
+.s-actions .paper .stitches::before { content: ''; position: absolute; left: -30px; top: 40%; width: 64px; height: 34px; rotate: -8deg;
+  background: var(--cloth-green) center / cover; clip-path: polygon(4% 10%, 96% 0, 100% 88%, 6% 100%); opacity: 0.95; }
+.s-actions .paper .stitches::after { content: ''; position: absolute; left: -26px; top: calc(40% + 3px); width: 56px; height: 28px; rotate: -8deg;
+  border: 1.5px dashed #e6d2ae99; }
+.s-actions .paper .stitches::before, .s-actions .paper .stitches::after { content: none; }
+
+/* ===== Entre-deux (17/12) : mise en page de la v2, matières peintes du livre (bois sculpté, onglets de tissu, parchemin) ===== */
+.desk-backdrop { background: radial-gradient(ellipse at 20% 0%, #ffb44a26, transparent 60%), #0b0907d0; align-items: center; justify-content: center; }
+.desk {
+  font-family: 'IM Fell English', 'EB Garamond', Georgia, serif; --ink-line1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='8' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C40 3.6 70 5.2 110 4.2S190 3.2 230 4.6 320 5.4 360 3.9 392 4.3 398 4.8' fill='none' stroke='%233a2a1a' stroke-opacity='.55' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M14 5.1C60 4.5 120 5.6 170 4.9' fill='none' stroke='%233a2a1a' stroke-opacity='.18' stroke-width='.7'/%3E%3C/svg%3E"); --ink-line2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='8' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M3 3.8C50 4.9 95 3.5 140 4.4S240 5.3 290 4 370 3.4 397 4.2' fill='none' stroke='%233a2a1a' stroke-opacity='.5' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M220 4.8C270 5.3 320 4.6 360 4.9' fill='none' stroke='%233a2a1a' stroke-opacity='.15' stroke-width='.7'/%3E%3C/svg%3E");
+  position: relative; box-sizing: border-box; width: min(100%, 790px); height: 100%; max-height: 370px;
+  display: grid; grid-template-columns: 286px minmax(0, 1fr); padding: 32px 34px 30px 30px;
+  border: 0 solid transparent; border-image: var(--wood) 236 fill / 50px stretch;
+  filter: drop-shadow(0 16px 26px #000d); animation: slide-in 0.25s ease-out;
+}
+.desk-tabs { position: relative; z-index: 1; margin-right: -40px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.ftab {
+  position: relative; display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; padding: 3px 34px 5px 26px;
+  background: none; border: 0 solid transparent; border-image: var(--tab-green) 0 40 0 60 fill / 0 14px 0 21px stretch;
+  color: #f4ecd8; font-family: 'IM Fell English SC', 'IM Fell English', serif; font-size: 1.04rem; letter-spacing: 0.02em; text-align: left;
+  text-shadow: 0 1px 2px #000d, 0 0 6px #0007; filter: drop-shadow(0 3px 3px #000a); transition: translate 0.12s, filter 0.12s;
+}
+.ftab .ui-icon { width: 19px; height: 19px; flex: none; color: #f1e2bd; filter: drop-shadow(0 1px 1px #000c); }
+.ftab.rust { border-image-source: var(--tab-rust); min-height: 46px; font-size: 1.14rem; color: #fff4dc; }
+.desk-tabs > .ftab:nth-child(odd) { rotate: -0.7deg; translate: -4px 0; }
+.desk-tabs > .ftab:nth-child(even) { rotate: 0.6deg; translate: 3px 0; }
+.desk-tabs > .ftab:active { translate: 8px 0; filter: brightness(1.18) drop-shadow(0 2px 2px #000a); }
+.desk-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 2px 30px 2px 6px; }
+.desk-confirm > span { width: 100%; color: #f0c9a8; font-style: italic; font-size: 0.85rem; text-shadow: 0 1px 2px #000; }
+.desk-confirm .ftab.small { width: auto; min-height: 34px; padding: 2px 22px 4px 24px; font-size: 0.95rem; }
+.desk-sheets { position: relative; z-index: 2; min-height: 0; filter: drop-shadow(0 10px 12px #000b) drop-shadow(0 2px 2px #0009); }
+.psheet {
+  position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0; padding: 22px 30px 22px 34px;
+  background: var(--paper-img) center / 100% 100% no-repeat; -webkit-mask: var(--m-journal) center / 100% 100% no-repeat; mask: var(--m-journal) center / 100% 100% no-repeat;
+  rotate: 0.7deg;
+}
+.psheet::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--e-journal) center / 100% 100% no-repeat; }
+.psheet.under { inset: 2px 4px 0 -6px; rotate: -3.2deg; translate: 0 6px; filter: brightness(0.7) saturate(0.6) sepia(0.2); -webkit-mask-image: var(--m-under); mask-image: var(--m-under); }
+.psheet.under::after { content: none; }
+.desk-sheets .ribbon { position: absolute; z-index: 3; right: 30px; top: -16px; width: 30px; height: 66px; pointer-events: none; }
+.desk .ribbon::before { content: ''; position: absolute; left: 50%; top: 50%; width: 66px; height: 30px; translate: -50% -50%; rotate: -90deg; background: var(--tab-rust) center / 100% 100% no-repeat; filter: drop-shadow(1px 2px 2px #0008); }
+.desk .ink-title { font-family: 'IM Fell English SC', 'IM Fell English', serif; font-weight: 400; font-size: 1.4em; color: #2e2419; padding-right: 44px; background: var(--ink-line1) bottom / 100% 6px no-repeat; }
+.desk .ink-list { flex: 1; min-height: 0; font-size: 0.86em; }
+.desk .ink-list li { background: var(--ink-line2) bottom / 100% 6px no-repeat; }
+.desk .ink-list li:nth-child(odd) { background-image: var(--ink-line1); }
+.desk .ink-title, .desk .ink-list, .desk .ink-empty { text-shadow: 0 0 0.6px #2b201888; }
+
+/* --- Entre-deux étendu à tous les panneaux : bois sculpté au lieu de l'ardoise, parchemin peint, onglets de tissu --- */
+:root {
+  --wood: url('./assets/ui/panneau_bois.webp');
+  --tab-green: url('./assets/ui/onglet_vert.webp');
+  --tab-rust: url('./assets/ui/onglet_rouille.webp');
+  --paper-img: url('./assets/ui/feuille_essai.webp');
+  --m-feuille: url('./assets/ui/masque_feuille.png');
+  --e-feuille: url('./assets/ui/bord_feuille.webp');
+}
+.sheet, .modal-box, .mode {
+  background: none; clip-path: none; box-shadow: none; border-radius: 0;
+  border: 0 solid transparent; border-image: var(--wood) 236 fill / 40px stretch;
+  filter: drop-shadow(0 12px 22px #000c);
+}
+.sheet, .modal-box { padding: 26px 28px; }
+.mode { border-image-width: 26px; padding: 18px 16px 16px; }
+.mode.main { background: none; border-image: var(--wood) 236 fill / 30px stretch; }
+.mode.main::after { content: none; }
+/* Parchemin peint : réglages, actions de la fiche, événement d'Âge. */
+.settings, .sheet-actions, .modal-box .event, .modal-box.age .event {
+  border: none; border-image: none; border-radius: 0; box-shadow: none; clip-path: none;
+  background: var(--e-feuille) center / 100% 100% no-repeat, var(--paper-img) center / 100% 100% no-repeat;
+  -webkit-mask: var(--m-feuille) center / 100% 100% no-repeat; mask: var(--m-feuille) center / 100% 100% no-repeat;
+}
+.settings { padding: 22px 30px 20px; rotate: -0.4deg; }
+.sheet-actions { padding: 16px 18px 14px; rotate: 0.6deg; }
+.modal-box .event, .modal-box.age .event { padding: 16px 20px; rotate: -0.8deg; }
+.settings::after, .sheet-actions::after, .modal-box.age .event::after, .settings::before, .sheet-actions::before, .modal-box.age .event::before { content: none; }
+.settings h1, .modal-box h2, .sheet-actions h3 { font-family: 'IM Fell English SC', 'IM Fell English', serif; font-weight: 400; }
+/* Boutons : onglet de tissu rouille pour l'action principale, vert pour les autres. */
+.primary, .sheet-actions button.primary, .st-btn, .home2-tools .install, .mode-alt, .pg-back:not(.rl-foot .pg-back), .rv-back, .ol-open, .sheet-actions button:not(.link):not(.primary) {
+  background: none; clip-path: none; box-shadow: none; border-radius: 0;
+  border: 0 solid transparent; border-image: var(--tab-rust) 0 40 0 60 fill / 0 12px 0 18px stretch;
+  padding-left: 24px; padding-right: 18px; color: #fff4dc; text-shadow: 0 1px 2px #000d, 0 0 6px #0007;
+  font-family: 'IM Fell English SC', 'IM Fell English', serif; filter: drop-shadow(0 2px 2px #0009);
+}
+.st-btn, .home2-tools .install, .mode-alt, .pg-back:not(.rl-foot .pg-back), .rv-back, .ol-open, .sheet-actions button:not(.link):not(.primary) { border-image-source: var(--tab-green); color: #f4ecd8; }
+.primary:not(:disabled):active, .st-btn:active, .home2-tools .install:active, .mode-alt:active, .sheet-actions button:not(.link):not(:disabled):active { translate: 4px 0; filter: brightness(1.15) drop-shadow(0 1px 1px #0009); }
+.primary:disabled { filter: grayscale(0.7) brightness(0.8); }
+.home2-tools .install .ui-icon, .mode-alt .ui-icon { color: #f1e2bd; }
+/* Pastilles des réglages : fond d'encre, choix actif en tissu rouille. */
+.settings .st-seg { background: #2b211add; border: none; clip-path: none; border-radius: 2px; box-shadow: inset 0 1px 3px #000c; }
+.settings .st-seg button { clip-path: none; }
+.settings .st-seg button.on { background: none; border: 0 solid transparent; border-image: var(--tab-rust) 0 40 0 60 fill / 0 10px 0 14px stretch; padding-left: 16px; color: #fff4dc; text-shadow: 0 1px 2px #000c; }
+.mode.online, .mode.soon { background: none; border: 0 solid transparent; border-image: var(--wood) 236 fill / 26px stretch; }
+.mode.online:active { filter: brightness(1.15) drop-shadow(0 8px 14px #000c); }
+.mode .mode-icon { color: #f1e2bd; }
+.settings { padding-bottom: 30px; }
+.settings .st-btn { background: none; clip-path: none; box-shadow: none; border: 0 solid transparent; border-image: var(--tab-green) 0 40 0 60 fill / 0 12px 0 18px stretch; color: #f4ecd8; }
+/* Fiche d'action : les choix restent des lignes à l'encre sur le parchemin ; l'action principale en tissu rouille. */
+.sheet-actions button:not(.link):not(.primary) {
+  border: none; border-image: none; filter: none; padding: 6px 4px 6px 22px; color: #2e2419; text-shadow: none; font-family: 'IM Fell English', serif;
+  background: var(--ink-line2, none) bottom / 100% 6px no-repeat;
+}
+.sheet-actions button:not(.link):not(.primary) * { color: inherit; }
+.sheet-actions button.primary { min-height: 52px; padding: 6px 18px 8px 26px; }
+.sheet-actions button.primary:disabled { filter: saturate(0.35) brightness(0.75); }
+.sheet-actions button.primary * { color: #fff4dc !important; }
+
+:root { --ink-line1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='8' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C40 3.6 70 5.2 110 4.2S190 3.2 230 4.6 320 5.4 360 3.9 392 4.3 398 4.8' fill='none' stroke='%233a2a1a' stroke-opacity='.55' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M14 5.1C60 4.5 120 5.6 170 4.9' fill='none' stroke='%233a2a1a' stroke-opacity='.18' stroke-width='.7'/%3E%3C/svg%3E"); --ink-line2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='8' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M3 3.8C50 4.9 95 3.5 140 4.4S240 5.3 290 4 370 3.4 397 4.2' fill='none' stroke='%233a2a1a' stroke-opacity='.5' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M220 4.8C270 5.3 320 4.6 360 4.9' fill='none' stroke='%233a2a1a' stroke-opacity='.15' stroke-width='.7'/%3E%3C/svg%3E"); }
+.settings .st-close { flex: none; min-height: 38px; margin: 4px auto 6px; padding: 4px 30px 6px 34px; }
+.settings { max-height: calc(100% - 8px); }

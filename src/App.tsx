@@ -28,6 +28,14 @@ import { MilitaryTrack, ScienceColumn } from './components/TelemetrySidebars';
 import { Tutorial } from './components/Tutorial';
 import { TurnSummary, type JournalEntry } from './components/TurnSummary';
 import { WonderView } from './components/WonderView';
+import { UiIcon, type UiIconName } from './ui/UiIcon';
+import PAPER_ART from './assets/ui/feuille_essai.webp';
+import WOOD_PANEL from './assets/ui/panneau_bois.webp';
+import TAB_GREEN from './assets/ui/onglet_vert.webp';
+import TAB_RUST from './assets/ui/onglet_rouille.webp';
+import MASK_JOURNAL from './assets/ui/masque_feuille.png';
+import MASK_UNDER from './assets/ui/masque_feuille_dessous.png';
+import EDGE_JOURNAL from './assets/ui/bord_feuille.webp';
 import { CardThumb } from './components/CardFace';
 import { WonderReveal } from './components/WonderReveal';
 import { COIN_ART } from './data/coinArt';
@@ -107,8 +115,8 @@ function InstallButtons() {
   if (isInstalled()) return null;
   return (
     <>
-      {canInstall && <button className="install" onClick={install}>⤓ Installer le jeu</button>}
-      {fs.supported && !fs.active && <button className="install" onClick={fs.toggle}>⛶ Plein écran</button>}
+      {canInstall && <button className="install" onClick={install}><UiIcon name="install" /> Installer le jeu</button>}
+      {fs.supported && !fs.active && <button className="install" onClick={fs.toggle}><UiIcon name="fullscreen" /> Plein écran</button>}
     </>
   );
 }
@@ -121,35 +129,44 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
   const [settings, setSettings] = useState(false);
   if (rules) return <Rules onClose={() => setRules(false)} />;
   if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
+  // Entre-deux voulu par JONATHAN (17/12) : la mise en page de la v2 (liste à gauche, journal sur parchemin à droite)
+  // habillée des matières peintes du livre : bureau de bois sculpté, onglets de tissu qui sortent de sous la feuille,
+  // parchemin taché avec marque-page rouille. Pas de livre ouvert.
+  const mat = { '--wood': `url(${WOOD_PANEL})`, '--tab-green': `url(${TAB_GREEN})`, '--tab-rust': `url(${TAB_RUST})`, '--paper-img': `url(${PAPER_ART})`, '--m-journal': `url(${MASK_JOURNAL})`, '--m-under': `url(${MASK_UNDER})`, '--e-journal': `url(${EDGE_JOURNAL})` } as CSSProperties;
+  const items: [UiIconName, string, () => void][] = [
+    ['city', 'Ma cité et mes cartes', onCity],
+    ...(fs.supported && !(isInstalled() && !fs.active) ? [[fs.active ? 'windowed' : 'fullscreen', fs.active ? 'Quitter le plein écran' : 'Plein écran', fs.toggle] as [UiIconName, string, () => void]] : []),
+    ['rules', 'Règles du jeu', () => setRules(true)],
+    ['settings', 'Réglages', () => setSettings(true)],
+  ];
   return (
-    <div className="menu-backdrop" onClick={onClose}>
-      <div className="game-menu" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
-        <nav className="gm-items">
-          <button className="primary" onClick={onClose}>Reprendre la partie</button>
-          <button onClick={onCity}>🏛️ Ma cité et mes cartes</button>
-          {fs.supported && !(isInstalled() && !fs.active) && (
-            <button onClick={fs.toggle}>{fs.active ? '⤡ Quitter le plein écran' : '⛶ Plein écran'}</button>
-          )}
-          <button onClick={() => setRules(true)}>📜 Règles du jeu</button>
-          <button onClick={() => setSettings(true)}>⚙️ Réglages</button>
+    <div className="menu-backdrop desk-backdrop" onClick={onClose}>
+      <div className="desk gm-desk" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()} style={mat}>
+        <nav className="desk-tabs">
+          <button className="ftab rust" onClick={onClose}><UiIcon name="resume" /><span>Reprendre la partie</span></button>
+          {items.map(([icon, label, go]) => <button key={label} className="ftab" onClick={go}><UiIcon name={icon} /><span>{label}</span></button>)}
           {confirm ? (
-            <div className="gm-confirm">
-              <span>Quitter ? La partie en cours sera perdue.</span>
-              <button className="danger" onClick={onQuit}>Oui, quitter</button>
-              <button onClick={() => setConfirm(false)}>Non</button>
+            <div className="desk-confirm">
+              <span>Quitter ? La partie sera perdue.</span>
+              <button className="ftab rust small" onClick={onQuit}><span>Oui, quitter</span></button>
+              <button className="ftab small" onClick={() => setConfirm(false)}><span>Non</span></button>
             </div>
           ) : (
-            <button onClick={() => setConfirm(true)}>Quitter la partie</button>
+            <button className="ftab" onClick={() => setConfirm(true)}><UiIcon name="leave" /><span>Quitter la partie</span></button>
           )}
         </nav>
-        <section className="gm-journal" aria-label="Journal des actions">
-          <h2>Journal des actions</h2>
-          {journal.length ? (
-            <ol>{journal.map((e) => <li key={e.id}><TurnSummary entry={e} compact /></li>)}</ol>
-          ) : (
-            <p>Aucune action pour l’instant.</p>
-          )}
-        </section>
+        <div className="desk-sheets">
+          <span className="psheet under" aria-hidden />
+          <section className="psheet" aria-label="Journal des actions">
+            <h2 className="ink-title">Journal des actions</h2>
+            {journal.length ? (
+              <ol className="ink-list">{journal.map((e) => <li key={e.id}><TurnSummary entry={e} compact /></li>)}</ol>
+            ) : (
+              <p className="ink-empty">Aucune action pour l’instant.</p>
+            )}
+          </section>
+          <i className="ribbon" aria-hidden />
+        </div>
       </div>
     </div>
   );
@@ -164,11 +181,11 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
   if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
   if (rules) return <Rules onClose={() => setRules(false)} />;
   const n = savedGames().filter((g) => g.status !== 'finished').length;
-  const modes: [string, string, string, PlayMode | 'liste' | null][] = [
-    ['🌐', 'Mes parties en ligne', n ? `${n} partie(s) en cours` : 'Tes parties en cours', 'liste'],
-    ['✚', 'Créer une partie', 'Inviter un ami en ligne', 'creer'],
-    ['➜', 'Rejoindre une partie', 'Avec un code ou un lien', 'rejoindre'],
-    ['📱', 'À deux sur ce téléphone', 'On se passe le téléphone', 'local2'],
+  const modes: [UiIconName, string, string, PlayMode | 'liste' | null][] = [
+    ['online', 'Mes parties en ligne', n ? `${n} partie(s) en cours` : 'Tes parties en cours', 'liste'],
+    ['create', 'Créer une partie', 'Inviter un ami en ligne', 'creer'],
+    ['join', 'Rejoindre une partie', 'Avec un code ou un lien', 'rejoindre'],
+    ['duo', 'À deux sur ce téléphone', 'On se passe le téléphone', 'local2'],
   ];
   return (
     <main className="app home2" style={biomeBackground('littoral')}>
@@ -181,7 +198,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
       </header>
       <section className="modes" aria-label="Modes de jeu">
         <div className="mode main">
-          <span className="mode-icon" aria-hidden>⚔</span>
+          <UiIcon name="duel" className="mode-icon" />
           <strong>Contre l'IA</strong>
           <span>Un architecte rival, en 20 à 30 minutes.</span>
           <button className="primary" onClick={() => onPlay('rapide')}>Partie rapide</button>
@@ -189,7 +206,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
         </div>
         {modes.map(([icon, title, text, m]) => (
           <button key={title} className={`mode ${m ? 'online' : 'soon'}`} disabled={!m} onClick={() => m && onPlay(m)}>
-            <span className="mode-icon" aria-hidden>{icon}</span>
+            <UiIcon name={icon} className="mode-icon" />
             <strong>{title}</strong>
             <span>{text}</span>
             {!m && <em>Bientôt</em>}
@@ -203,8 +220,8 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
         </span>
         <span className="home2-tools">
           <InstallButtons />
-          <button className="install" onClick={() => setRules(true)}>Règles</button>
-          <button className="install" onClick={() => setSettings(true)}>Réglages</button>
+          <button className="install" onClick={() => setRules(true)}><UiIcon name="rules" /> Règles</button>
+          <button className="install" onClick={() => setSettings(true)}><UiIcon name="settings" /> Réglages</button>
           <small className="version">Règles v0.5</small>
         </span>
       </footer>
