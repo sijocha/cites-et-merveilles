@@ -36,3 +36,4 @@ Mise en page de la v2 (liste à gauche, journal à droite, feuilles empilées, m
 bureau de bois sculpté (`panneau_bois.webp`, 9-slice, remplace l'ardoise), onglets de tissu détourés (`onglet_vert/rouille.webp` :
 rouille = action principale, vert = les autres), parchemin peint à bord barbé doux (`feuille_essai.webp` + `masque_feuille.png` + `bord_feuille.webp`).
 Toujours pas de livre ouvert. Matières régénérées par `python3 scripts/ui_matieres.py`.
+- Unification (17/12) : une seule famille de polices, IM Fell English (texte) et IM Fell English SC (titres, boutons ; remplace partout `font-variant: small-caps`). EB Garamond n'est plus chargé. Toute pastille sombre d'origine devient une petite plaque de bois (`border-image: var(--wood) 236 fill / 9px`), toute feuille claire un parchemin peint masqué (`--paper-img`, `--m-feuille`, `--e-feuille`), tout bouton un onglet de tissu (`--tab-rust` principal, `--tab-green` autres). Variables dans `:root` à la fin de styles.css.
