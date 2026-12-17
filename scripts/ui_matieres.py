@@ -62,8 +62,6 @@ Image.fromarray(out.astype('uint8'),'RGBA').save('/tmp/ui_matieres/tab_rouille2.
 
 from PIL import Image as _I
 _I.open(TMP + '/panneau_bois.jpg').resize((1600, 1200), _I.LANCZOS).save(OUT + '/panneau_bois.webp', quality=80)
-_I.open(TMP + '/tab_vert.png').save(OUT + '/onglet_vert.webp', quality=88)
-_I.open(TMP + '/tab_rouille2.png').save(OUT + '/onglet_rouille.webp', quality=88)
 
 # Feuille de parchemin : bord barbé doux (pas déchiré), brûlure légère sur le pourtour.
 import numpy as _np
@@ -109,6 +107,4 @@ def _carre(im):
     return out
 tabs = {'vert': _I.open(TMP + '/tab_vert.png').convert('RGBA')}
 for k, st in PALETTES.items(): tabs[k] = _teinte(st)
-for k, im in tabs.items():
-    if k in ('ocre', 'bleu'): im.save(OUT + f'/onglet_{k}.webp', quality=88)
-    _carre(im).save(OUT + f'/onglet_{k}_carre.webp', quality=88)
+# Remplacés le 17/12 par les bandes peintes de scripts/tissus.py (onglet_*.webp) : plus rien n'est écrit ici.

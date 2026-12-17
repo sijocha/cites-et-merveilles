@@ -1964,3 +1964,9 @@ html.calme .paper { animation: none; }
 .home2 .mode, .home2 .mode.online, .home2 .mode.main, .home2-arch { background: linear-gradient(#0000, #0000004d), var(--ardoise-panneau) center / cover no-repeat !important; background-blend-mode: normal; }
 .home2 .mode.main { background: radial-gradient(120% 80% at 50% 0%, #e8c37a26, transparent 60%), var(--ardoise-panneau) center / cover no-repeat !important; }
 .home2 .mode span { color: #ddd0b4; }
+/* Bandes de tissu peintes (scripts/tissus.py) : bouts en biais en plus, pour varier les boutons voisins. */
+:root { --tab-green-bi: url('./assets/ui/onglet_vert_biais.webp'); --tab-rust-bi: url('./assets/ui/onglet_rouille_biais.webp'); --tab-ocre-bi: url('./assets/ui/onglet_ocre_biais.webp'); --tab-blue-bi: url('./assets/ui/onglet_bleu_biais.webp'); }
+.desk-tabs > .ftab:not(.rust):nth-child(even) { border-image-source: var(--tab-green-bi); border-image-slice: 0 40 0 40 fill; border-image-width: 0 14px 0 14px; padding-left: 22px; }
+.desk-tabs > .ftab:not(.rust):nth-child(odd) { border-image-source: var(--tab-green-sq); border-image-slice: 0 40 0 40 fill; border-image-width: 0 12px 0 12px; padding-left: 22px; }
+.home2-tools .install:nth-child(odd) { border-image-source: var(--tab-green-bi); border-image-slice: 0 40 0 40 fill; border-image-width: 0 14px 0 14px; padding-left: 20px; }
+.home2 .mode.main .mode-alt { border-image-source: var(--tab-ocre); }
