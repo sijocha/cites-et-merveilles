@@ -734,11 +734,7 @@ body { position: fixed; inset: 0; touch-action: manipulation; -webkit-user-selec
 .pg-name input { flex: 1; max-width: 260px; height: 36px; padding: 0 10px; background: #2a2826; border: 1px solid #c9a96e88; border-radius: 2px; color: #f3e9d6; font: inherit; font-size: 1.05rem; font-variant: normal; -webkit-user-select: text; user-select: text; }
 .pg-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
 .pg-portrait { aspect-ratio: 1; max-height: 62px; justify-self: center; width: 100%; max-width: 62px; border-radius: 50%; border: 1px dashed var(--line); background: #2a2826; color: #8d857a; font-size: 0.7rem; padding: 0; }
-.pg-banner { height: 58px; border: none; background: #3a3734; color: #8d857a; font-size: 0.7rem; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
-.pg-banner.shape-1 { clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%); }
-.pg-banner.shape-2 { clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 85%, 50% 100%, 25% 85%, 0 100%); }
 .pg-portrait.on { border: 2px solid var(--gold); background: #3a3328; color: var(--gold); box-shadow: 0 0 12px #e8c37a66; }
-.pg-banner.on { background: var(--gold); color: #1e1c1a; }
 
 .pg-terre { display: flex; flex-direction: column; gap: 10px; padding-bottom: 54px; }
 .pg-lands { flex: 1; min-height: 0; display: flex; gap: 14px; justify-content: center; }
@@ -1836,9 +1832,8 @@ html.calme .paper { animation: none; }
 .ow-box, .ol-box { background: none; border-radius: 0; clip-path: none; border: 0 solid transparent; border-image: var(--wood) 236 fill / 34px stretch; padding: 28px 34px; filter: drop-shadow(0 12px 22px #000c); }
 .ow-box h2, .ol-box h1 { color: #f1e2bd; text-shadow: 0 1px 2px #000c; }
 /* Emplacements « à venir » de l'avant-partie : parchemin vierge, choix actif en rouille. */
-.pg-portrait-big, .pg-portrait, .pg-banner { background: var(--paper-img) center / cover no-repeat; color: #6a5236; border: none; box-shadow: inset 0 0 0 1px #5a412866, inset 0 0 14px #5a412855; filter: saturate(0.6) brightness(0.72); }
-.pg-portrait.on, .pg-banner.on { filter: none; color: #7a3622; box-shadow: inset 0 0 0 2px #9c3f24, 0 0 10px #ffb45a55; background: var(--paper-img) center / cover no-repeat; }
-.pg-banner.on { background: #9c3f24 var(--tab-rust) center / 300% 100%; color: #fff4dc; box-shadow: none; }
+.pg-portrait-big, .pg-portrait { background: var(--paper-img) center / cover no-repeat; color: #6a5236; border: none; box-shadow: inset 0 0 0 1px #5a412866, inset 0 0 14px #5a412855; filter: saturate(0.6) brightness(0.72); }
+.pg-portrait.on { filter: none; color: #7a3622; box-shadow: inset 0 0 0 2px #9c3f24, 0 0 10px #ffb45a55; background: var(--paper-img) center / cover no-repeat; }
 .pg-portrait-big { filter: saturate(0.7) brightness(0.85); }
 .pg-seat { background: none; border: 0 solid transparent; border-radius: 0; clip-path: none; border-image: var(--tab-green) 0 40 0 60 fill / 0 10px 0 15px stretch; color: #f4ecd8; padding: 2px 14px 4px 20px; text-shadow: 0 1px 2px #000c; }
 /* Terres, origines, merveilles : cadres d'origine remplacés (photo peinte posée sur le bois, parchemins pour les choix). */
@@ -1970,3 +1965,10 @@ html.calme .paper { animation: none; }
 .desk-tabs > .ftab:not(.rust):nth-child(odd) { border-image-source: var(--tab-green-sq); border-image-slice: 0 40 0 40 fill; border-image-width: 0 12px 0 12px; padding-left: 22px; }
 .home2-tools .install:nth-child(odd) { border-image-source: var(--tab-green-bi); border-image-slice: 0 40 0 40 fill; border-image-width: 0 14px 0 14px; padding-left: 20px; }
 .home2 .mode.main .mode-alt { border-image-source: var(--tab-ocre); }
+
+/* Bannières peintes : image crème + calque teinté (masque du tissu, multiplié) quand --bn-tint est donné. */
+.pg-banner { position: relative; height: 66px; width: 100%; padding: 0; border: none; background: var(--bn) center bottom / contain no-repeat; filter: brightness(0.62) saturate(0.7) drop-shadow(0 3px 3px #000a); transition: filter 0.2s, translate 0.2s; }
+.pg-banner i { position: absolute; inset: 0; background: var(--bn-tint, transparent); mix-blend-mode: multiply; -webkit-mask: var(--bn-m) center bottom / contain no-repeat; mask: var(--bn-m) center bottom / contain no-repeat; pointer-events: none; }
+.pg-banner.on { filter: drop-shadow(0 4px 4px #000c) drop-shadow(0 0 8px #ffb45a88); translate: 0 -3px; }
+.pg-banner.pg-land-banner { position: absolute; top: auto; bottom: 126px; left: 20px; width: 70px; height: 88px; z-index: 1; filter: drop-shadow(0 4px 5px #000c); background-position: center top; }
+.pg-land-banner i { -webkit-mask-position: center top; mask-position: center top; }

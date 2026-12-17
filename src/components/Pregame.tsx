@@ -37,6 +37,12 @@ const PAIRS: [BiomeId, BiomeId][] = BIOME_IDS.flatMap((a, i) => BIOME_IDS.slice(
 
 const plans = import.meta.glob<string>('../assets/plans/*.webp', { eager: true, query: '?url', import: 'default' });
 const planOf = (id: string) => plans[`../assets/plans/${id}.webp`];
+// Bannières peintes (scripts/bannieres.py) : l'image et le masque du seul tissu, qui se teinte à la couleur de la terre.
+const bannerImgs = import.meta.glob<string>('../assets/ui/banniere_?.webp', { eager: true, query: '?url', import: 'default' });
+const bannerMasks = import.meta.glob<string>('../assets/ui/banniere_?_tissu.png', { eager: true, query: '?url', import: 'default' });
+const LAND_TINT: Record<BiomeId, string> = { desertique: '#c9934a', fluvial: '#4f8a7a', littoral: '#4f6c9a', montagneux: '#8e5a48' };
+const bannerStyle = (i: number, tint?: string) =>
+  ({ '--bn': `url(${bannerImgs[`../assets/ui/banniere_${i + 1}.webp`]})`, '--bn-m': `url(${bannerMasks[`../assets/ui/banniere_${i + 1}_tissu.png`]})`, ...(tint ? { '--bn-tint': tint } : {}) }) as CSSProperties;
 
 /** Fond peint d'une terre : son ciel et son décor. */
 export function biomeBackground(id: BiomeId): CSSProperties {
@@ -219,8 +225,8 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
             <h2>Ta bannière <small>le fond prendra la couleur de ta terre</small></h2>
             <div className="pg-grid">
               {Array.from({ length: 8 }, (_, i) => (
-                <button key={i} className={`pg-banner shape-${i % 3} ${arch.banner === i ? 'on' : ''}`} onClick={() => setArch({ ...arch, banner: i })} aria-label={`Bannière ${i + 1}`}>
-                  à venir
+                <button key={i} className={`pg-banner ${arch.banner === i ? 'on' : ''}`} style={bannerStyle(i)} onClick={() => setArch({ ...arch, banner: i })} aria-label={`Bannière ${i + 1}`}>
+                  <i aria-hidden />
                 </button>
               ))}
             </div>
@@ -250,6 +256,7 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
                 onClick={() => setBiome(id)}
                 disabled={dieMode === 'rapide'}
               >
+                <span className="pg-banner pg-land-banner" style={bannerStyle(arch.banner, LAND_TINT[id])} aria-hidden><i /></span>
                 <span className="pg-land-text">
                   <strong>{BIOMES[id].name}</strong>
                   <span>{BIOMES[id].description}</span>
