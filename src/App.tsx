@@ -32,6 +32,14 @@ import { UiIcon, type UiIconName } from './ui/UiIcon';
 import PAPER_ART from './assets/ui/feuille_essai.webp';
 import CLOTH_RUST from './assets/ui/tissu_rouille.webp';
 import CLOTH_GREEN from './assets/ui/tissu_vert.webp';
+import MASK_JOURNAL from './assets/ui/masque_journal.png';
+import MASK_ACTIONS from './assets/ui/masque_actions.png';
+import MASK_UNDER from './assets/ui/masque_under.png';
+import MASK_TAG from './assets/ui/masque_tag.png';
+import EDGE_JOURNAL from './assets/ui/bord_journal.webp';
+import EDGE_ACTIONS from './assets/ui/bord_actions.webp';
+import EDGE_UNDER from './assets/ui/bord_under.webp';
+import EDGE_TAG from './assets/ui/bord_tag.webp';
 import { CardThumb } from './components/CardFace';
 import { WonderReveal } from './components/WonderReveal';
 import { COIN_ART } from './data/coinArt';
@@ -125,46 +133,52 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
   const [settings, setSettings] = useState(false);
   if (rules) return <Rules onClose={() => setRules(false)} />;
   if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
-  // Le menu est une pile de feuilles de manuscrit posées sur le jeu : la feuille des actions (avec ses onglets de
-  // tissu épinglés sur le bord), la feuille du journal par-dessus, d'autres feuilles en dessous.
-  const paper = { backgroundImage: `url(${PAPER_ART})`, '--cloth-rust': `url(${CLOTH_RUST})`, '--cloth-green': `url(${CLOTH_GREEN})` } as CSSProperties;
+  // Le menu est un amas de parchemins de formes différentes posés sur le jeu (pas de livre : l'époque n'en a pas).
+  // Un grand fragment pour le journal, un fragment étroit cousu par-dessus pour les actions, et de petites étiquettes
+  // de parchemin épinglées pour aller ailleurs ; l'étiquette ouverte porte une bande de tissu rouille cousue.
+  const paper = { '--paper-img': `url(${PAPER_ART})`, '--cloth-rust': `url(${CLOTH_RUST})`, '--cloth-green': `url(${CLOTH_GREEN})`, '--m-journal': `url(${MASK_JOURNAL})`, '--m-actions': `url(${MASK_ACTIONS})`, '--m-under': `url(${MASK_UNDER})`, '--m-tag': `url(${MASK_TAG})`, '--e-journal': `url(${EDGE_JOURNAL})`, '--e-actions': `url(${EDGE_ACTIONS})`, '--e-under': `url(${EDGE_UNDER})`, '--e-tag': `url(${EDGE_TAG})` } as CSSProperties;
+  const tags: [string, () => void, boolean][] = [['Partie', onClose, true], ['Ma cité', onCity, false], ['Règles', () => setRules(true), false], ['Réglages', () => setSettings(true), false]];
   return (
     <div className="menu-backdrop pile-backdrop" onClick={onClose}>
-      <div className="pile" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
-        <span className="paper under u1" style={paper} aria-hidden />
-        <span className="paper under u2" style={paper} aria-hidden />
-        <section className="paper sheet-a" style={paper}>
-          <nav className="cloth-tabs" aria-label="Onglets">
-            <button className="cloth on" onClick={onClose}>Partie</button>
-            <button className="cloth" onClick={onCity}>Ma cité</button>
-            <button className="cloth" onClick={() => setRules(true)}>Règles</button>
-            <button className="cloth" onClick={() => setSettings(true)}>Réglages</button>
-          </nav>
-          <h2 className="ink-title">La partie</h2>
-          <button className="ink-row lead" onClick={onClose}><UiIcon name="resume" /><span>Reprendre la partie<small>Retour au chantier</small></span></button>
-          <button className="ink-row" onClick={onCity}><UiIcon name="city" /><span>Ma cité et mes cartes<small>Tes cartes rangées par famille</small></span></button>
-          {fs.supported && !(isInstalled() && !fs.active) && (
-            <button className="ink-row" onClick={fs.toggle}>{fs.active ? <><UiIcon name="windowed" /><span>Quitter le plein écran</span></> : <><UiIcon name="fullscreen" /><span>Plein écran</span></>}</button>
-          )}
-          {confirm ? (
-            <div className="ink-confirm">
-              <span>Quitter ? La partie en cours sera perdue.</span>
-              <button className="ink-danger" onClick={onQuit}>Oui, quitter</button>
-              <button className="ink-row small" onClick={() => setConfirm(false)}><span>Non, rester</span></button>
+      <div className="pile scraps" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()} style={paper}>
+        <div className="scrap s-under" aria-hidden><span className="paper" /></div>
+        <div className="scrap s-journal">
+          <section className="paper" aria-label="Journal des actions">
+            <h2 className="ink-title">Journal des actions</h2>
+            {journal.length ? (
+              <ol className="ink-list">{journal.map((e) => <li key={e.id}><TurnSummary entry={e} compact /></li>)}</ol>
+            ) : (
+              <p className="ink-empty">Aucune action pour l’instant.</p>
+            )}
+          </section>
+        </div>
+        <div className="scrap s-actions">
+          <section className="paper">
+            <i className="stitches" aria-hidden />
+            <h2 className="ink-title">La partie</h2>
+            <button className="ink-row lead" onClick={onClose}><UiIcon name="resume" /><span>Reprendre<small>Retour au chantier</small></span></button>
+            <button className="ink-row" onClick={onCity}><UiIcon name="city" /><span>Ma cité et mes cartes</span></button>
+            {fs.supported && !(isInstalled() && !fs.active) && (
+              <button className="ink-row" onClick={fs.toggle}>{fs.active ? <><UiIcon name="windowed" /><span>Quitter le plein écran</span></> : <><UiIcon name="fullscreen" /><span>Plein écran</span></>}</button>
+            )}
+            {confirm ? (
+              <div className="ink-confirm">
+                <span>Quitter ? La partie sera perdue.</span>
+                <button className="ink-danger" onClick={onQuit}>Oui, quitter</button>
+                <button className="ink-row small" onClick={() => setConfirm(false)}><span>Non</span></button>
+              </div>
+            ) : (
+              <button className="ink-row" onClick={() => setConfirm(true)}><UiIcon name="leave" /><span>Quitter la partie</span></button>
+            )}
+          </section>
+        </div>
+        <nav className="tags" aria-label="Aller à">
+          {tags.map(([label, go, on]) => (
+            <div key={label} className={`scrap tag-wrap ${on ? 'on' : ''}`}>
+              <button className="paper tag" onClick={go} aria-current={on || undefined}><i className="pin" aria-hidden />{label}</button>
             </div>
-          ) : (
-            <button className="ink-row" onClick={() => setConfirm(true)}><UiIcon name="leave" /><span>Quitter la partie</span></button>
-          )}
-        </section>
-        <section className="paper sheet-b" style={paper} aria-label="Journal des actions">
-          <i className="pin" aria-hidden />
-          <h2 className="ink-title">Journal des actions</h2>
-          {journal.length ? (
-            <ol className="ink-list">{journal.map((e) => <li key={e.id}><TurnSummary entry={e} compact /></li>)}</ol>
-          ) : (
-            <p className="ink-empty">Aucune action pour l’instant.</p>
-          )}
-        </section>
+          ))}
+        </nav>
       </div>
     </div>
   );

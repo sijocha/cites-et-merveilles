@@ -1555,3 +1555,83 @@ html.calme .paper { animation: none; }
 .pile .cloth:nth-child(4) { width: 84px; rotate: 2deg; margin-left: 4px; }
 /* Marque-page : bas effiloché. */
 .sheet-b::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 88% 96%, 76% 99%, 64% 92%, 50% 84%, 36% 92%, 24% 98%, 12% 95%, 0 100%); }
+
+/* ===== 17/12 : amas de parchemins (plus de livre) =====
+   Chaque morceau a sa propre forme déchirée (clip-path), son ombre vient du conteneur .scrap (sinon la découpe la mange). */
+.scraps { font-size: 15px; }
+.scraps .scrap { position: absolute; filter: drop-shadow(0 7px 8px #000a) drop-shadow(0 1px 1px #0008); }
+.scraps .paper { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0;
+  background: var(--paper-img) var(--bgpos, center) / var(--bgsize, 180% 160%) no-repeat; filter: saturate(0.55) sepia(0.12) brightness(0.98); animation: none; rotate: 0deg; translate: none; }
+.scraps .paper::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.55;
+  background: var(--paper-noise), radial-gradient(110% 90% at 50% 45%, #0000 50%, #5a463066); }
+.scraps .scrap { animation: drop-sheet 0.4s cubic-bezier(.2,.8,.3,1) backwards; }
+
+/* Petit fragment sous le reste, de travers. */
+.s-under { left: calc(50% + 160px); top: 210px; width: 190px; height: 150px; rotate: 11deg; }
+.s-under .paper { --bgpos: 20% 80%; filter: saturate(0.4) brightness(0.78); clip-path: polygon(3% 8%, 30% 2%, 58% 6%, 96% 0, 100% 40%, 95% 72%, 98% 97%, 60% 93%, 28% 100%, 0 90%, 4% 55%); }
+
+/* Grand fragment du journal : large, bord droit très déchiré, coin haut gauche replié manquant. */
+.s-journal { left: calc(50% - 90px); top: 12px; width: 410px; height: 352px; rotate: 1.8deg; animation-delay: 0.05s; }
+.s-journal .paper { --bgpos: 70% 30%; padding: 30px 46px 24px 92px;
+  clip-path: polygon(6% 3%, 22% 0, 41% 2%, 63% 0, 82% 3%, 94% 1%, 97% 14%, 93% 27%, 99% 41%, 95% 58%, 100% 74%, 94% 88%, 97% 100%, 74% 97%, 52% 100%, 30% 96%, 9% 99%, 2% 86%, 0 64%, 3% 41%, 0 20%); }
+.s-journal .paper::before {
+  content: ''; position: absolute; top: -2px; right: 70px; width: 28px; height: 60px; z-index: 2;
+  background: var(--cloth-rust) center / cover; clip-path: polygon(0 0, 100% 0, 100% 100%, 86% 95%, 70% 99%, 50% 84%, 30% 98%, 14% 94%, 0 100%); }
+
+/* Fragment étroit des actions, cousu par-dessus le journal (points de couture le long du bord droit). */
+.s-actions { left: calc(50% - 290px); top: 30px; width: 262px; height: 322px; rotate: -3.2deg; animation-delay: 0.12s; }
+.s-actions .paper { --bgpos: 15% 60%; --bgsize: 210% 170%; padding: 26px 22px 18px 26px;
+  clip-path: polygon(2% 2%, 35% 0, 70% 3%, 99% 0, 97% 30%, 100% 62%, 96% 98%, 66% 100%, 40% 96%, 12% 100%, 0 78%, 3% 46%, 0 18%); }
+.stitches { position: absolute; right: 7px; top: 18%; height: 58%; width: 6px; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, #5b3b22 0 7px, #0000 7px 13px); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); rotate: 1.5deg;
+  -webkit-mask: repeating-linear-gradient(to bottom, #000 0 7px, #0000 7px 13px); }
+.stitches::after { content: ''; position: absolute; inset: 0; }
+.s-actions .ink-title { font-size: 1.3em; }
+.s-actions .ink-row { min-height: 2.3em; }
+
+/* Étiquettes de parchemin épinglées (navigation). L'ouverte porte une bande de tissu rouille cousue. */
+.tags { position: absolute; left: calc(50% - 400px); top: 26px; width: 120px; display: flex; flex-direction: column; gap: 4px; }
+.tags .tag-wrap { position: relative; height: 44px; animation: drop-sheet 0.4s cubic-bezier(.2,.8,.3,1) backwards; }
+.tags .tag-wrap:nth-child(1) { width: 104px; rotate: -6deg; margin-left: 8px; }
+.tags .tag-wrap:nth-child(2) { width: 92px; rotate: 4deg; margin-left: 14px; animation-delay: 0.05s; }
+.tags .tag-wrap:nth-child(3) { width: 88px; rotate: -2deg; margin-left: 4px; animation-delay: 0.1s; }
+.tags .tag-wrap:nth-child(4) { width: 100px; rotate: 5deg; margin-left: 10px; animation-delay: 0.15s; }
+.scraps .tag { border: none; font: inherit; font-family: 'IM Fell English SC', serif; font-size: 1.02em; color: #33261a; justify-content: center; align-items: center; padding: 0 6px 0 14px;
+  --bgsize: 600% 700%; text-shadow: 0 0 0.6px #2b201888;
+  clip-path: polygon(0 12%, 14% 0, 48% 6%, 100% 0, 96% 50%, 100% 100%, 50% 94%, 12% 100%, 0 86%, 4% 50%); }
+.tags .tag-wrap:nth-child(2) .tag { --bgpos: 30% 70%; }
+.tags .tag-wrap:nth-child(3) .tag { --bgpos: 70% 20%; }
+.tags .tag-wrap:nth-child(4) .tag { --bgpos: 50% 50%; }
+.scraps .tag .pin { display: block; position: absolute; left: 7px; top: 50%; margin-top: -5px; width: 10px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f3e1b0, #a8874e 45%, #4b3418 85%); box-shadow: 1px 2px 2px #0008; }
+.tags .tag-wrap.on .tag { color: #fff0dc; text-shadow: 0 1px 1px #000a; }
+.tags .tag-wrap.on .tag::before { content: ''; position: absolute; inset: 18% -2% 16% 0; z-index: -1;
+  background: var(--cloth-rust) center / cover; clip-path: polygon(0 6%, 100% 0, 98% 100%, 2% 94%);
+  box-shadow: inset 0 0 0 1px #0003; }
+.tags .tag-wrap.on .tag::after { mix-blend-mode: normal; opacity: 1; inset: 22% 2% 20% 4%; background: none;
+  border-top: 1.5px dashed #e8cfa8aa; border-bottom: 1.5px dashed #e8cfa8aa; }
+.tags .tag-wrap.on .tag { isolation: isolate; }
+.tags .tag-wrap:not(.on) .tag:active { translate: 2px 1px; }
+.scraps .ink-row.lead span { color: #7a3622; }
+/* Bords déchirés organiques : masques générés (scripts dans l'historique, src/assets/ui/masque_*.png). */
+.s-under .paper { clip-path: none; -webkit-mask: var(--m-under) center / 100% 100% no-repeat; mask: var(--m-under) center / 100% 100% no-repeat; }
+.s-journal .paper { clip-path: none; -webkit-mask: var(--m-journal) center / 100% 100% no-repeat; mask: var(--m-journal) center / 100% 100% no-repeat; padding: 30px 40px 24px 92px; }
+.s-actions .paper { clip-path: none; -webkit-mask: var(--m-actions) center / 100% 100% no-repeat; mask: var(--m-actions) center / 100% 100% no-repeat; }
+.scraps .tag { clip-path: none; -webkit-mask: var(--m-tag) center / 100% 100% no-repeat; mask: var(--m-tag) center / 100% 100% no-repeat; }
+/* Bord plus foncé (papier brûlé par le temps) près de la déchirure. */
+.scraps .paper::after { background: var(--paper-noise), radial-gradient(100% 100% at 50% 50%, #0000 62%, #4a382455 88%, #3a2a1a88); }
+.scraps .paper::after { mix-blend-mode: multiply; opacity: 0.9; background: var(--edge) center / 100% 100% no-repeat, var(--paper-noise); }
+.s-journal .paper { --edge: var(--e-journal); }
+.s-actions .paper { --edge: var(--e-actions); }
+.s-under .paper { --edge: var(--e-under); }
+.scraps .tag { --edge: var(--e-tag); }
+.tags .tag-wrap.on .tag::after { background: none; }
+.scraps .tag .pin { left: 13px; }
+.scraps .tag { padding-left: 22px; }
+.stitches { right: 16px; width: 5px; background: repeating-linear-gradient(to bottom, #6b4428 0 6px, #0000 6px 12px); -webkit-mask: none; clip-path: none; }
+/* Petite pièce de tissu cousue qui relie les deux parchemins (une « reprise »). */
+.s-actions .paper .stitches::before { content: ''; position: absolute; left: -30px; top: 40%; width: 64px; height: 34px; rotate: -8deg;
+  background: var(--cloth-green) center / cover; clip-path: polygon(4% 10%, 96% 0, 100% 88%, 6% 100%); opacity: 0.95; }
+.s-actions .paper .stitches::after { content: ''; position: absolute; left: -26px; top: calc(40% + 3px); width: 56px; height: 28px; rotate: -8deg;
+  border: 1.5px dashed #e6d2ae99; }
+.s-actions .paper .stitches::before, .s-actions .paper .stitches::after { content: none; }
