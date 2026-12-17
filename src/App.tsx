@@ -31,6 +31,7 @@ import { WonderView } from './components/WonderView';
 import { UiIcon, type UiIconName } from './ui/UiIcon';
 import PAPER_ART from './assets/ui/feuille_essai.webp';
 import WOOD_PANEL from './assets/ui/panneau_bois.webp';
+import LOGO from './assets/ui/logo.webp';
 import TAB_GREEN from './assets/ui/onglet_vert.webp';
 import TAB_RUST from './assets/ui/onglet_rouille.webp';
 import MASK_JOURNAL from './assets/ui/masque_feuille.png';
@@ -201,7 +202,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
       <div className="home2-shade" aria-hidden />
       <Weather theme={weather} part="under" />
       <header className="home2-title">
-        <h1>Cités &amp; Merveilles</h1>
+        <h1><img src={LOGO} alt="Cités & Merveilles" draggable={false} /></h1>
         <p>Bâtis ta merveille avant ton rival.</p>
       </header>
       <small className="home2-version">v0.5</small>
