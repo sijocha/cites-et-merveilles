@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 W, H = 1664, 2480
 GRAND, MINI = 600, 160
@@ -45,7 +45,8 @@ def main(src: Path):
     DEST.mkdir(parents=True, exist_ok=True)
     # Toutes les illustrations : une par famille (illu_<famille>.jpg) et une par thème (illu_<thème>.jpg).
     for chemin in sorted(src.glob('illu_*.jpg')):
-        illu = Image.open(chemin).convert('RGB').resize((W, H), Image.LANCZOS)
+        # Gemini sort du 3:4 : on recadre au centre (côtés) au format de la carte, sans déformer.
+        illu = ImageOps.fit(Image.open(chemin).convert('RGB'), (W, H), Image.LANCZOS, centering=(0.5, 0.5))
         ecrit(illu, chemin.stem, GRAND)
         ecrit(illu, f'{chemin.stem}_mini', MINI)
     for f in FAMILLES:
