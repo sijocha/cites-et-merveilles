@@ -1521,3 +1521,37 @@ html.calme .paper { animation: none; }
 .pile .ink-title { font-weight: 500; color: #2e2419; }
 .pile .ink-row span { font-weight: 600; color: #2e2419; }
 .pile .ink-row.lead span { color: #7a3622; }
+
+/* 17/12 « pas assez organique » : typo d'imprimerie ancienne (IM Fell), encre qui boit le papier, filets tracés à la
+   main, onglets de tissu effilochés et inégaux, feuilles moins alignées, une tache d'encre. */
+.pile { font-family: 'IM Fell English', 'EB Garamond', Georgia, serif; --ink-line1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='8' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C40 3.6 70 5.2 110 4.2S190 3.2 230 4.6 320 5.4 360 3.9 392 4.3 398 4.8' fill='none' stroke='%233a2a1a' stroke-opacity='.55' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M14 5.1C60 4.5 120 5.6 170 4.9' fill='none' stroke='%233a2a1a' stroke-opacity='.18' stroke-width='.7'/%3E%3C/svg%3E"); --ink-line2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='8' viewBox='0 0 400 8' preserveAspectRatio='none'%3E%3Cpath d='M3 3.8C50 4.9 95 3.5 140 4.4S240 5.3 290 4 370 3.4 397 4.2' fill='none' stroke='%233a2a1a' stroke-opacity='.5' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M220 4.8C270 5.3 320 4.6 360 4.9' fill='none' stroke='%233a2a1a' stroke-opacity='.15' stroke-width='.7'/%3E%3C/svg%3E"); }
+.pile .ink-title { font-family: 'IM Fell English SC', 'IM Fell English', serif; font-size: 1.45em; letter-spacing: 0.02em; background: var(--ink-line1) bottom / 100% 6px no-repeat; }
+.pile .ink-title, .pile .ink-row span, .pile .ink-list, .pile .ink-empty { text-shadow: 0 0 0.6px #2b201888, 0.3px 0.2px 0 #2b201822; }
+.pile .ink-row span { font-weight: 400; font-size: 1.08em; }
+.pile .ink-row small { font-size: 0.8em; }
+.pile .ink-row { background: var(--ink-line2) bottom / 100% 6px no-repeat; }
+.pile .ink-row:nth-of-type(odd) { background-image: var(--ink-line1); }
+.pile .ink-list li { background: var(--ink-line2) bottom / 100% 6px no-repeat; }
+.pile .ink-list li:nth-child(odd) { background-image: var(--ink-line1); }
+.pile .ts-card { border-bottom: none; font-style: italic; }
+.pile .ts-card::after { content: ''; }
+/* Tache d'encre dans un coin de la feuille des actions. */
+.sheet-a::before { content: ''; position: absolute; right: 26px; bottom: 30px; width: 54px; height: 36px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40'%3E%3Cpath d='M8 22c3-6 9-8 15-6 4-5 12-4 14 1 5-1 9 3 7 7 4 3 1 8-4 7-3 4-10 4-13 1-5 2-11 0-12-4-5 0-8-4-7-6z' fill='%232a1d12' fill-opacity='.18'/%3E%3Ccircle cx='50' cy='12' r='1.6' fill='%232a1d12' fill-opacity='.2'/%3E%3Ccircle cx='4' cy='33' r='1' fill='%232a1d12' fill-opacity='.2'/%3E%3C/svg%3E") center / contain no-repeat; rotate: -14deg; pointer-events: none; }
+/* Feuilles : angles moins réguliers. */
+.paper.sheet-a { rotate: -1.6deg; translate: 0 2px; }
+.paper.sheet-b { rotate: 1.1deg; translate: 0 -2px; }
+.paper.u1 { rotate: -3.4deg; }
+.paper.u2 { rotate: 2.6deg; }
+/* Onglets : bouts effilochés, longueurs et angles inégaux. */
+.pile .cloth {
+  font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 0.95em; letter-spacing: 0.02em;
+  clip-path: polygon(0 4%, 18% 0, 60% 3%, 100% 0, 100% 100%, 62% 97%, 20% 100%, 0 95%, 9px 80%, 4px 66%, 11px 52%, 5px 38%, 10px 22%);
+  box-shadow: inset 0 1px 0 #ffffff1f, inset 0 -4px 6px #0006;
+}
+.cloth-tabs { gap: 0; }
+.pile .cloth:nth-child(1) { width: 90px; rotate: -2deg; margin-bottom: 9px; }
+.pile .cloth:nth-child(2) { width: 80px; rotate: 1.5deg; margin-left: 6px; margin-bottom: 12px; }
+.pile .cloth:nth-child(3) { width: 86px; rotate: -1deg; margin-left: 2px; margin-bottom: 7px; }
+.pile .cloth:nth-child(4) { width: 84px; rotate: 2deg; margin-left: 4px; }
+/* Marque-page : bas effiloché. */
+.sheet-b::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 88% 96%, 76% 99%, 64% 92%, 50% 84%, 36% 92%, 24% 98%, 12% 95%, 0 100%); }
