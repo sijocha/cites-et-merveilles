@@ -37,6 +37,12 @@ const PAIRS: [BiomeId, BiomeId][] = BIOME_IDS.flatMap((a, i) => BIOME_IDS.slice(
 
 const plans = import.meta.glob<string>('../assets/plans/*.webp', { eager: true, query: '?url', import: 'default' });
 const planOf = (id: string) => plans[`../assets/plans/${id}.webp`];
+// Bannières peintes (scripts/bannieres.py) : l'image et le masque du seul tissu, qui se teinte à la couleur de la terre.
+const bannerImgs = import.meta.glob<string>('../assets/ui/banniere_?.webp', { eager: true, query: '?url', import: 'default' });
+const bannerMasks = import.meta.glob<string>('../assets/ui/banniere_?_tissu.png', { eager: true, query: '?url', import: 'default' });
+const LAND_TINT: Record<BiomeId, string> = { desertique: '#c9934a', fluvial: '#4f8a7a', littoral: '#4f6c9a', montagneux: '#8e5a48' };
+const bannerStyle = (i: number, tint?: string) =>
+  ({ '--bn': `url(${bannerImgs[`../assets/ui/banniere_${i + 1}.webp`]})`, '--bn-m': `url(${bannerMasks[`../assets/ui/banniere_${i + 1}_tissu.png`]})`, ...(tint ? { '--bn-tint': tint } : {}) }) as CSSProperties;
 
 /** Fond peint d'une terre : son ciel et son décor. */
 export function biomeBackground(id: BiomeId): CSSProperties {
@@ -201,14 +207,12 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
           </div>
           <div className="pg-arch-right">
             {mode === 'rejoindre' && (
-              <label className="pg-name pg-code">
-                Code de la partie
-                <input value={code} placeholder="ex. K7M2QX" maxLength={6} autoCapitalize="characters" onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
+              <label className="pg-name pg-code" aria-label="Code de la partie">
+                <input value={code} placeholder="Code de la partie (ex. K7M2QX)" maxLength={6} autoCapitalize="characters" onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
               </label>
             )}
-            <label className="pg-name">
-              Nom de l'architecte
-              <input value={arch.name === 'Toi' ? '' : arch.name} placeholder="Ton nom" maxLength={18} onChange={(e) => setArch({ ...arch, name: e.target.value })} />
+            <label className="pg-name" aria-label="Nom de l'architecte">
+              <input value={arch.name === 'Toi' ? '' : arch.name} placeholder="Écris ici le nom de ton architecte" maxLength={18} onChange={(e) => setArch({ ...arch, name: e.target.value })} />
             </label>
             <h2>Ton portrait</h2>
             <div className="pg-grid">
@@ -221,8 +225,8 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
             <h2>Ta bannière <small>le fond prendra la couleur de ta terre</small></h2>
             <div className="pg-grid">
               {Array.from({ length: 8 }, (_, i) => (
-                <button key={i} className={`pg-banner shape-${i % 3} ${arch.banner === i ? 'on' : ''}`} onClick={() => setArch({ ...arch, banner: i })} aria-label={`Bannière ${i + 1}`}>
-                  à venir
+                <button key={i} className={`pg-banner ${arch.banner === i ? 'on' : ''}`} style={bannerStyle(i)} onClick={() => setArch({ ...arch, banner: i })} aria-label={`Bannière ${i + 1}`}>
+                  <i aria-hidden />
                 </button>
               ))}
             </div>
@@ -252,6 +256,7 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
                 onClick={() => setBiome(id)}
                 disabled={dieMode === 'rapide'}
               >
+                <span className="pg-banner pg-land-banner" style={bannerStyle(arch.banner, LAND_TINT[id])} aria-hidden><i /></span>
                 <span className="pg-land-text">
                   <strong>{BIOMES[id].name}</strong>
                   <span>{BIOMES[id].description}</span>
@@ -358,9 +363,30 @@ function Die({ face, rolling }: { face: number; rolling: boolean }) {
     6: [[30, 26], [70, 26], [30, 50], [70, 50], [30, 74], [70, 74]],
   };
   return (
+    // Dé taillé dans l'os, points gravés à l'encre rouille (dans l'esprit peint du jeu, plus de dé plat).
     <svg className={`die ${rolling ? 'rolling' : ''}`} viewBox="0 0 100 100" role="img" aria-label={rolling ? 'Le dé roule' : `Dé : ${face}`}>
-      <rect x="8" y="8" width="84" height="84" rx="14" fill="#efe4cc" stroke="#6b5a40" strokeWidth="3" />
-      {pips[face].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="8" fill="#9c4a30" />)}
+      <defs>
+        <radialGradient id="die-face" cx="35%" cy="30%" r="80%">
+          <stop offset="0" stopColor="#f6ecd6" />
+          <stop offset="0.6" stopColor="#e2d2ae" />
+          <stop offset="1" stopColor="#b9a47c" />
+        </radialGradient>
+        <radialGradient id="die-pip" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stopColor="#4a1d10" />
+          <stop offset="1" stopColor="#8a3e26" />
+        </radialGradient>
+        <filter id="die-grain"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="4" /><feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0.35 0" /><feComposite in2="SourceGraphic" operator="in" /></filter>
+      </defs>
+      <rect x="10" y="12" width="82" height="82" rx="18" fill="#6b5536" />
+      <rect x="8" y="8" width="82" height="82" rx="18" fill="url(#die-face)" stroke="#5a4128" strokeWidth="1.5" />
+      <rect x="8" y="8" width="82" height="82" rx="18" fill="#000" filter="url(#die-grain)" />
+      <path d="M22 13 Q49 9 76 13" stroke="#fffaf0" strokeOpacity="0.7" strokeWidth="2" fill="none" strokeLinecap="round" />
+      {pips[face].map(([x, y], i) => (
+        <g key={i}>
+          <circle cx={x - 1} cy={y - 1} r="8.5" fill="#fffaf0" opacity="0.55" />
+          <circle cx={x - 1} cy={y - 1} r="7.5" fill="url(#die-pip)" />
+        </g>
+      ))}
     </svg>
   );
 }

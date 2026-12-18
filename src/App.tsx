@@ -31,6 +31,7 @@ import { WonderView } from './components/WonderView';
 import { UiIcon, type UiIconName } from './ui/UiIcon';
 import PAPER_ART from './assets/ui/feuille_essai.webp';
 import WOOD_PANEL from './assets/ui/panneau_bois.webp';
+import LOGO from './assets/ui/logo.webp';
 import TAB_GREEN from './assets/ui/onglet_vert.webp';
 import TAB_RUST from './assets/ui/onglet_rouille.webp';
 import MASK_JOURNAL from './assets/ui/masque_feuille.png';
@@ -42,7 +43,7 @@ import { COIN_ART } from './data/coinArt';
 import { isInstalled, isIOS, useFullscreen, useInstallPrompt } from './pwa';
 import { actionLabel, COIN, describeCard, fmtBag, RES_ICON, RES_LABEL, ROMAN } from './ui/labels';
 import { RESOURCES, type GameState, type PlayerState, type TurnAction, type TurnReport } from './types/game';
-import { IconText, ResIcon } from './components/ResIcon';
+import { Ico, IconText, ResIcon } from './components/ResIcon';
 
 const TUTORIAL_KEY = 'cm-tutorial-v05';
 const MARKET_KEY = 'cm-marche';
@@ -181,37 +182,40 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
   if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
   if (rules) return <Rules onClose={() => setRules(false)} />;
   const n = savedGames().filter((g) => g.status !== 'finished').length;
-  const modes: [UiIconName, string, string, PlayMode | 'liste' | null][] = [
-    ['online', 'Mes parties en ligne', n ? `${n} partie(s) en cours` : 'Tes parties en cours', 'liste'],
-    ['create', 'Créer une partie', 'Inviter un ami en ligne', 'creer'],
-    ['join', 'Rejoindre une partie', 'Avec un code ou un lien', 'rejoindre'],
-    ['duo', 'À deux sur ce téléphone', 'On se passe le téléphone', 'local2'],
+  // Icônes peintes (planches Gemini) plutôt que les icônes au trait ; « Créer une partie » vient en premier (JONATHAN 17/12).
+  const modes: [string, string, string, PlayMode | 'liste'][] = [
+    ['parchemin', 'Créer une partie', 'Inviter un ami en ligne', 'creer'],
+    ['evenement', 'Rejoindre une partie', 'Avec un code ou un lien', 'rejoindre'],
+    ['astrolabe', 'Mes parties en ligne', n ? `${n} partie(s) en cours` : 'Tes parties en cours', 'liste'],
+    ['marche', 'À deux sur ce téléphone', 'On se passe le téléphone', 'local2'],
   ];
+  const card = ([icon, title, text, m]: (typeof modes)[number]) => (
+    <button key={title} className="mode online" onClick={() => onPlay(m)}>
+      <Ico name={icon} className="mode-icon" />
+      <strong>{title}</strong>
+      <span>{text}</span>
+    </button>
+  );
   return (
     <main className="app home2" style={biomeBackground('littoral')}>
       <WeatherBackdrop theme={weather} />
       <div className="home2-shade" aria-hidden />
       <Weather theme={weather} part="under" />
       <header className="home2-title">
-        <h1>Cités &amp; Merveilles</h1>
+        <h1><img src={LOGO} alt="Cités & Merveilles" draggable={false} /></h1>
         <p>Bâtis ta merveille avant ton rival.</p>
       </header>
+      <small className="home2-version">v0.5</small>
       <section className="modes" aria-label="Modes de jeu">
+        {card(modes[0])}
         <div className="mode main">
-          <UiIcon name="duel" className="mode-icon" />
+          <Ico name="force" className="mode-icon" />
           <strong>Contre l'IA</strong>
           <span>Un architecte rival, en 20 à 30 minutes.</span>
           <button className="primary" onClick={() => onPlay('rapide')}>Partie rapide</button>
-          <button className="mode-alt" onClick={() => onPlay('complete')}>Partie complète <small>tu choisis ta terre</small></button>
+          <button className="mode-alt" onClick={() => onPlay('complete')} title="Tu choisis ta terre">Partie complète</button>
         </div>
-        {modes.map(([icon, title, text, m]) => (
-          <button key={title} className={`mode ${m ? 'online' : 'soon'}`} disabled={!m} onClick={() => m && onPlay(m)}>
-            <UiIcon name={icon} className="mode-icon" />
-            <strong>{title}</strong>
-            <span>{text}</span>
-            {!m && <em>Bientôt</em>}
-          </button>
-        ))}
+        {modes.slice(1).map(card)}
       </section>
       <footer className="home2-foot">
         <span className="home2-arch">
@@ -222,14 +226,12 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
           <InstallButtons />
           <button className="install" onClick={() => setRules(true)}><UiIcon name="rules" /> Règles</button>
           <button className="install" onClick={() => setSettings(true)}><UiIcon name="settings" /> Réglages</button>
-          <small className="version">Règles v0.5</small>
         </span>
       </footer>
       {isIOS() && !isInstalled() && (
         <small className="ios-hint home2-ios">Pour jouer sans les barres de Safari : Partager, puis « Sur l'écran d'accueil ».</small>
       )}
-      <Weather theme={weather} part="over" />
-    </main>
+          </main>
   );
 }
 

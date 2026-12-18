@@ -62,8 +62,6 @@ Image.fromarray(out.astype('uint8'),'RGBA').save('/tmp/ui_matieres/tab_rouille2.
 
 from PIL import Image as _I
 _I.open(TMP + '/panneau_bois.jpg').resize((1600, 1200), _I.LANCZOS).save(OUT + '/panneau_bois.webp', quality=80)
-_I.open(TMP + '/tab_vert.png').save(OUT + '/onglet_vert.webp', quality=88)
-_I.open(TMP + '/tab_rouille2.png').save(OUT + '/onglet_rouille.webp', quality=88)
 
 # Feuille de parchemin : bord barbé doux (pas déchiré), brûlure légère sur le pourtour.
 import numpy as _np
@@ -88,3 +86,25 @@ def feuille(w, h, seed, amp=7, name='feuille'):
     if name == 'feuille': _I.fromarray(b, 'RGBA').save(OUT + f'/bord_{name}.webp', quality=80)
 feuille(820, 704, 7, name='feuille')
 feuille(820, 704, 11, amp=9, name='feuille_dessous')
+
+# Onglets de tissu en plusieurs couleurs et bouts (JONATHAN 17/12 : boutons voisins de couleurs différentes, pas tous en queue d'aronde).
+_g = _np.asarray(_I.open(TMP + '/tab_vert.png')).astype(float)
+_lum = (0.3 * _g[..., 0] + 0.59 * _g[..., 1] + 0.11 * _g[..., 2]) / 255
+PALETTES = {
+    'rouille': [[0, 40, 18, 12], [0.35, 120, 45, 28], [0.55, 168, 72, 44], [0.75, 212, 128, 88], [1, 240, 200, 160]],
+    'ocre': [[0, 44, 30, 10], [0.35, 128, 88, 30], [0.55, 176, 128, 52], [0.75, 214, 176, 104], [1, 244, 222, 170]],
+    'bleu': [[0, 16, 24, 32], [0.35, 52, 70, 88], [0.55, 82, 104, 124], [0.75, 140, 160, 176], [1, 210, 222, 228]],
+}
+def _teinte(stops):
+    st = _np.array(stops, float); out = _np.zeros_like(_g)
+    for c in range(3): out[..., c] = _np.interp(_lum, st[:, 0], st[:, c + 1])
+    out[..., 3] = _g[..., 3]
+    return _I.fromarray(out.astype('uint8'), 'RGBA')
+def _carre(im):
+    """Bout carré : la moitié droite (bord droit) recopiée en miroir à gauche."""
+    w, h = im.size; half = int(w * 0.48)
+    right = im.crop((w - half, 0, w, h)); out = _I.new('RGBA', (half * 2, h)); out.paste(right, (half, 0)); out.paste(right.transpose(_I.FLIP_LEFT_RIGHT), (0, 0))
+    return out
+tabs = {'vert': _I.open(TMP + '/tab_vert.png').convert('RGBA')}
+for k, st in PALETTES.items(): tabs[k] = _teinte(st)
+# Remplacés le 17/12 par les bandes peintes de scripts/tissus.py (onglet_*.webp) : plus rien n'est écrit ici.

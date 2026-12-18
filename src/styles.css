@@ -734,11 +734,7 @@ body { position: fixed; inset: 0; touch-action: manipulation; -webkit-user-selec
 .pg-name input { flex: 1; max-width: 260px; height: 36px; padding: 0 10px; background: #2a2826; border: 1px solid #c9a96e88; border-radius: 2px; color: #f3e9d6; font: inherit; font-size: 1.05rem; font-variant: normal; -webkit-user-select: text; user-select: text; }
 .pg-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
 .pg-portrait { aspect-ratio: 1; max-height: 62px; justify-self: center; width: 100%; max-width: 62px; border-radius: 50%; border: 1px dashed var(--line); background: #2a2826; color: #8d857a; font-size: 0.7rem; padding: 0; }
-.pg-banner { height: 58px; border: none; background: #3a3734; color: #8d857a; font-size: 0.7rem; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
-.pg-banner.shape-1 { clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%); }
-.pg-banner.shape-2 { clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 85%, 50% 100%, 25% 85%, 0 100%); }
 .pg-portrait.on { border: 2px solid var(--gold); background: #3a3328; color: var(--gold); box-shadow: 0 0 12px #e8c37a66; }
-.pg-banner.on { background: var(--gold); color: #1e1c1a; }
 
 .pg-terre { display: flex; flex-direction: column; gap: 10px; padding-bottom: 54px; }
 .pg-lands { flex: 1; min-height: 0; display: flex; gap: 14px; justify-content: center; }
@@ -1836,9 +1832,8 @@ html.calme .paper { animation: none; }
 .ow-box, .ol-box { background: none; border-radius: 0; clip-path: none; border: 0 solid transparent; border-image: var(--wood) 236 fill / 34px stretch; padding: 28px 34px; filter: drop-shadow(0 12px 22px #000c); }
 .ow-box h2, .ol-box h1 { color: #f1e2bd; text-shadow: 0 1px 2px #000c; }
 /* Emplacements « à venir » de l'avant-partie : parchemin vierge, choix actif en rouille. */
-.pg-portrait-big, .pg-portrait, .pg-banner { background: var(--paper-img) center / cover no-repeat; color: #6a5236; border: none; box-shadow: inset 0 0 0 1px #5a412866, inset 0 0 14px #5a412855; filter: saturate(0.6) brightness(0.72); }
-.pg-portrait.on, .pg-banner.on { filter: none; color: #7a3622; box-shadow: inset 0 0 0 2px #9c3f24, 0 0 10px #ffb45a55; background: var(--paper-img) center / cover no-repeat; }
-.pg-banner.on { background: #9c3f24 var(--tab-rust) center / 300% 100%; color: #fff4dc; box-shadow: none; }
+.pg-portrait-big, .pg-portrait { background: var(--paper-img) center / cover no-repeat; color: #6a5236; border: none; box-shadow: inset 0 0 0 1px #5a412866, inset 0 0 14px #5a412855; filter: saturate(0.6) brightness(0.72); }
+.pg-portrait.on { filter: none; color: #7a3622; box-shadow: inset 0 0 0 2px #9c3f24, 0 0 10px #ffb45a55; background: var(--paper-img) center / cover no-repeat; }
 .pg-portrait-big { filter: saturate(0.7) brightness(0.85); }
 .pg-seat { background: none; border: 0 solid transparent; border-radius: 0; clip-path: none; border-image: var(--tab-green) 0 40 0 60 fill / 0 10px 0 15px stretch; color: #f4ecd8; padding: 2px 14px 4px 20px; text-shadow: 0 1px 2px #000c; }
 /* Terres, origines, merveilles : cadres d'origine remplacés (photo peinte posée sur le bois, parchemins pour les choix). */
@@ -1868,3 +1863,112 @@ html.calme .paper { animation: none; }
 .market-panel .market-wrap { background: none; border: 0 solid transparent; border-radius: 0; border-image: var(--wood) 236 fill / 16px stretch; }
 .hs-box { background: none; border: 0 solid transparent; border-radius: 0; box-shadow: none; border-image: var(--wood) 236 fill / 34px stretch; padding: 28px 34px; }
 .hs-last { border: none; color: #2e2419; background: var(--paper-img) center / 100% 100% no-repeat; box-shadow: inset 0 0 0 1px #5a412855; }
+
+/* ===== Retours du 17/12 après-midi ===== */
+/* Ardoise feutrée de la réf « status cluster » : gris chaud sombre, grain, dégradé, double filet or. */
+:root {
+  --slate-felt: radial-gradient(120% 90% at 30% 0%, #3b3833, #262421 60%, #1d1b19), #262421;
+  --slate-grain: var(--paper-noise);
+}
+/* Accueil : moins de bois, cartes en ardoise ; la météo reste derrière et ne voile plus l'écran. */
+.home2 .wx { opacity: 0.55; }
+.home2-shade { background: linear-gradient(90deg, #15130fe6, #15130f8c 45%, #15130f40 75%, #15130f8c), linear-gradient(to top, #15130fcc, transparent 40%); }
+.home2 .modes { z-index: 2; grid-template-columns: repeat(2, minmax(0, 1fr)) 1.5fr repeat(2, minmax(0, 1fr)); }
+.home2 .modes > .mode:nth-child(2) { grid-column: 3; grid-row: 1; }
+.home2 .modes > .mode:nth-child(1) { grid-column: 1; grid-row: 1; }
+.home2 .modes > .mode:nth-child(3) { grid-column: 2; grid-row: 1; }
+.home2 .home2-foot, .home2 .home2-title { z-index: 2; }
+.home2 .mode, .home2 .mode.online, .home2 .mode.main {
+  background: var(--slate-grain), var(--slate-felt); background-blend-mode: soft-light, normal;
+  border: 1px solid transparent; border-image: var(--frame-panel) 16 / 14px stretch; clip-path: var(--notch);
+  filter: drop-shadow(0 8px 14px #000a); padding: 14px 14px 14px;
+}
+.home2 .mode.main { background: radial-gradient(120% 80% at 50% 0%, #e8c37a22, transparent 60%), var(--slate-grain), var(--slate-felt); }
+.home2 .mode.online:active { filter: brightness(1.2) drop-shadow(0 8px 14px #000a); }
+.home2 .mode-icon { position: static; width: 46px; height: 46px; margin-bottom: auto; color: #e9dcc0; opacity: 0.95; }
+.home2 .mode.main .mode-icon { width: 40px; height: 40px; margin-bottom: 2px; }
+.home2 .mode strong { font-size: 1.05rem; line-height: 1.1; }
+.home2 .mode span { font-size: 0.8rem; line-height: 1.2; color: #c9bba0; }
+.home2 .mode.main .mode-alt { flex-direction: row; white-space: nowrap; min-height: 34px; padding: 2px 14px 4px 24px; font-size: 0.95rem; }
+.home2 .mode.main .primary { min-height: 38px; }
+.home2-arch { background: var(--slate-grain), var(--slate-felt) !important; background-blend-mode: soft-light, normal; border-image: var(--frame-panel) 16 / 12px stretch !important; clip-path: var(--notch-s) !important; padding: 4px 16px 4px 4px; }
+.home2-version { position: absolute; z-index: 2; top: 10px; right: var(--side-r); font-size: 0.75rem; color: #c9bba0; opacity: 0.6; }
+/* --- Avant-partie : fond d'ardoise grise neutre (réf status cluster), plus de bois --- */
+:root {
+  --tab-ocre: url('./assets/ui/onglet_ocre.webp'); --tab-blue: url('./assets/ui/onglet_bleu.webp');
+  --tab-green-sq: url('./assets/ui/onglet_vert_carre.webp'); --tab-rust-sq: url('./assets/ui/onglet_rouille_carre.webp');
+  --tab-ocre-sq: url('./assets/ui/onglet_ocre_carre.webp'); --tab-blue-sq: url('./assets/ui/onglet_bleu_carre.webp');
+}
+.pregame {
+  border-image: none; border: none;
+  background: var(--paper-noise), radial-gradient(110% 90% at 30% 20%, #4a4741, #33312d 55%, #23211e); background-blend-mode: soft-light, normal;
+}
+.pregame::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 80px #000a; }
+/* Drapeaux d'étape plus grands : bout carré pour les étapes, queue d'aronde rouille pour l'étape en cours. */
+.pregame .pg-steps { top: 8px; }
+.pg-steps span, .pg-steps .done { font-size: 1rem; min-height: 36px; display: inline-flex; align-items: center; padding: 2px 18px 4px 18px; border-image-source: var(--tab-blue-sq); border-image-slice: 0 40 0 40 fill; border-image-width: 0 14px 0 14px; filter: drop-shadow(0 2px 2px #0009) saturate(0.8) brightness(0.85); }
+.pg-steps .done { border-image-source: var(--tab-green-sq); filter: drop-shadow(0 2px 2px #0009); }
+.pg-steps .on { font-size: 1.08rem; border-image-source: var(--tab-rust); border-image-slice: 0 40 0 60 fill; border-image-width: 0 14px 0 21px; padding-left: 26px; }
+.pregame .pg-body { top: 56px; }
+/* Pied : boutons de même hauteur, espacés, couleurs et bouts différents. */
+.pg-foot { gap: 16px; align-items: center; }
+.pg-foot > button { min-height: 44px !important; height: 44px; display: inline-flex; align-items: center; margin: 0; }
+.pg-foot .pg-back { border-image-source: var(--tab-blue-sq) !important; border-image-slice: 0 40 0 40 fill !important; border-image-width: 0 14px 0 14px !important; padding: 0 20px 2px !important; }
+/* Architecte : nom écrit directement, grand portrait sur parchemin, décalé à gauche. */
+.pregame .pg-arch { grid-template-columns: 190px 1fr; gap: 26px; margin-left: -10px; }
+.pg-name input { max-width: 420px; height: 40px; font-size: 1.15rem; padding: 0 14px; -webkit-mask: var(--m-feuille) center / 100% 100% no-repeat; mask: var(--m-feuille) center / 100% 100% no-repeat; }
+.pregame .pg-portrait-big { filter: none; border-radius: 0; box-shadow: none; color: #6a5236;
+  background: var(--e-feuille) center / 100% 100% no-repeat, var(--paper-img) center / 100% 100% no-repeat;
+  -webkit-mask: var(--m-feuille) center / 100% 100% no-repeat; mask: var(--m-feuille) center / 100% 100% no-repeat; rotate: -1deg; }
+.pg-seat { position: absolute; top: auto; bottom: max(10px, env(safe-area-inset-bottom)); left: max(28px, env(safe-area-inset-left)); right: auto; width: auto; white-space: nowrap; translate: none; z-index: 3; padding: 0 18px 2px; border-image-source: var(--tab-ocre-sq); border-image-slice: 0 40 0 40 fill; border-image-width: 0 12px 0 12px; min-height: 36px; display: inline-flex; align-items: center; }
+/* Terre : la terre proposée en plein écran (deux terres : moitié chacune), le dé au milieu. */
+.pregame .pg-terre { position: absolute; inset: 0; padding: 0; }
+.pregame .pg-terre .pg-lands { position: absolute; inset: 0; gap: 0; }
+.pregame .pg-terre .pg-land { flex: 1; max-width: none; height: 100%; outline: none; box-shadow: none; filter: saturate(0.75) brightness(0.7); transition: filter 0.3s; }
+.pregame .pg-terre .pg-land.on, .pregame .pg-terre .pg-lands.n1 .pg-land { filter: none; }
+.pregame .pg-terre .pg-land.on::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px #b0502f, inset 0 0 40px #ffb45a55; pointer-events: none; }
+.pregame .pg-terre .pg-land-text { padding: 60px 28px 70px; background: linear-gradient(transparent, #15130fee 55%); }
+.pregame .pg-terre .pg-land-text strong { font-size: 1.6rem; }
+.pregame .pg-terre .pg-die-box { position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%; width: auto; }
+.pregame .pg-terre .pg-lands.n1 .pg-die-box { left: auto; right: calc(var(--side-r) + 20px); translate: 0 -50%; }
+.pregame .pg-terre .pg-die-box small { color: #e9dcc0; text-shadow: 0 1px 3px #000; max-width: 130px; }
+.pregame .pg-terre .pg-lead { position: absolute; z-index: 2; top: 50px; left: 0; right: 0; text-align: center; margin: 0; }
+.pregame .pg-terre .pg-foot { right: var(--side-r); bottom: max(10px, env(safe-area-inset-bottom)); z-index: 3; }
+.pregame .pg-terre .pg-error { color: #ffcfb0; }
+.pregame .pg-steps { z-index: 3; }
+.die { width: 96px; height: 96px; filter: drop-shadow(0 8px 10px #000c); }
+
+.pregame .pg-terre::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 90px; background: linear-gradient(#15130fdd, transparent); pointer-events: none; }
+/* Accueil avec le logo peint : logo à gauche, modes à droite (Créer une partie en premier, Contre l'IA en grand). */
+.home2 .home2-title { top: 10px; left: var(--side); width: 232px; display: flex; flex-direction: column; align-items: center; }
+.home2 .home2-title h1 { margin: 0; line-height: 0; }
+.home2 .home2-title h1 img { width: 232px; height: auto; filter: drop-shadow(0 6px 14px #000c); }
+.home2 .home2-title p { margin: 4px 0 0; font-size: 0.85rem; text-align: center; color: #e9dcc0; }
+.home2 .modes { left: calc(var(--side) + 250px); top: 14px; bottom: 70px; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.25fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.home2 .modes > .mode:nth-child(1) { grid-column: 1; grid-row: 1; }
+.home2 .modes > .mode:nth-child(2) { grid-column: 3; grid-row: 1 / span 2; }
+.home2 .modes > .mode:nth-child(3) { grid-column: 2; grid-row: 1; }
+.home2 .modes > .mode:nth-child(4) { grid-column: 1; grid-row: 2; }
+.home2 .modes > .mode:nth-child(5) { grid-column: 2; grid-row: 2; }
+.home2 .mode-icon { width: 38px; height: 38px; }
+.home2 .mode.main .mode-icon { width: 46px; height: 46px; margin-bottom: auto; }
+/* Ardoise peinte (Gemini, ui/peint/03_ardoise.jpg) : fond de l'avant-partie et des panneaux de l'accueil. */
+:root { --ardoise: url('./assets/ui/ardoise.webp'); --ardoise-panneau: url('./assets/ui/ardoise_panneau.webp'); }
+.pregame { background: var(--ardoise) center / cover no-repeat, #4a4741; }
+.pregame::after { box-shadow: inset 0 0 60px #0008; }
+.home2 .mode, .home2 .mode.online, .home2 .mode.main, .home2-arch { background: linear-gradient(#0000, #0000004d), var(--ardoise-panneau) center / cover no-repeat !important; background-blend-mode: normal; }
+.home2 .mode.main { background: radial-gradient(120% 80% at 50% 0%, #e8c37a26, transparent 60%), var(--ardoise-panneau) center / cover no-repeat !important; }
+.home2 .mode span { color: #ddd0b4; }
+/* Bandes de tissu peintes (scripts/tissus.py) : bouts en biais en plus, pour varier les boutons voisins. */
+:root { --tab-green-bi: url('./assets/ui/onglet_vert_biais.webp'); --tab-rust-bi: url('./assets/ui/onglet_rouille_biais.webp'); --tab-ocre-bi: url('./assets/ui/onglet_ocre_biais.webp'); --tab-blue-bi: url('./assets/ui/onglet_bleu_biais.webp'); }
+.desk-tabs > .ftab:not(.rust):nth-child(even) { border-image-source: var(--tab-green-bi); border-image-slice: 0 40 0 40 fill; border-image-width: 0 14px 0 14px; padding-left: 22px; }
+.desk-tabs > .ftab:not(.rust):nth-child(odd) { border-image-source: var(--tab-green-sq); border-image-slice: 0 40 0 40 fill; border-image-width: 0 12px 0 12px; padding-left: 22px; }
+.home2-tools .install:nth-child(odd) { border-image-source: var(--tab-green-bi); border-image-slice: 0 40 0 40 fill; border-image-width: 0 14px 0 14px; padding-left: 20px; }
+.home2 .mode.main .mode-alt { border-image-source: var(--tab-ocre); }
+
+/* Bannières peintes : image crème + calque teinté (masque du tissu, multiplié) quand --bn-tint est donné. */
+.pg-banner { position: relative; height: 66px; width: 100%; padding: 0; border: none; background: var(--bn) center bottom / contain no-repeat; filter: brightness(0.62) saturate(0.7) drop-shadow(0 3px 3px #000a); transition: filter 0.2s, translate 0.2s; }
+.pg-banner i { position: absolute; inset: 0; background: var(--bn-tint, transparent); mix-blend-mode: multiply; -webkit-mask: var(--bn-m) center bottom / contain no-repeat; mask: var(--bn-m) center bottom / contain no-repeat; pointer-events: none; }
+.pg-banner.on { filter: drop-shadow(0 4px 4px #000c) drop-shadow(0 0 8px #ffb45a88); translate: 0 -3px; }
+.pg-banner.pg-land-banner { position: absolute; top: auto; bottom: 126px; left: 20px; width: 70px; height: 88px; z-index: 1; filter: drop-shadow(0 4px 5px #000c); background-position: center top; }
+.pg-land-banner i { -webkit-mask-position: center top; mask-position: center top; }
