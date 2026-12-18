@@ -1676,6 +1676,7 @@ html.calme .paper { animation: none; }
 /* --- Entre-deux étendu à tous les panneaux : bois sculpté au lieu de l'ardoise, parchemin peint, onglets de tissu --- */
 :root {
   --wood: url('./assets/ui/panneau_bois.webp');
+  --pl-longue: url('./assets/ui/plaque_longue.webp'); --pl-medaillon: url('./assets/ui/plaque_medaillon.webp'); --pl-moyenne: url('./assets/ui/plaque_moyenne.webp'); --pl-petite: url('./assets/ui/plaque_petite.webp'); --pl-petite2: url('./assets/ui/plaque_petite2.webp');
   --tab-green: url('./assets/ui/onglet_vert.webp');
   --tab-rust: url('./assets/ui/onglet_rouille.webp');
   --paper-img: url('./assets/ui/feuille_essai.webp');
@@ -1977,3 +1978,19 @@ html.calme .paper { animation: none; }
 .fan-drawer .fan { padding-bottom: 2px; }
 .fan-drawer > .fan-tab { margin-bottom: calc(var(--bottom) + 2px); font-size: 0.78rem; }
 .market-layout { bottom: calc(var(--bottom) + 150px); }
+/* --- 18/12 : plus de bois en partie. Plaques d'ardoise peintes (scripts/plaques.py), tranches de 30 px sur 158 px de haut. --- */
+.medallion-btn, .rival-badge, .hud-sub, .site-hint, .scol, .dock .stock .res, .reserve-card, .fan-drawer > button, .rb-see {
+  border-image: var(--pl-moyenne) 30 fill / 8px stretch !important; filter: drop-shadow(0 3px 4px #0009);
+}
+.hud-sub, .site-hint, .fan-drawer > button { border-image: var(--pl-longue) 30 fill / 8px stretch !important; }
+.dock .stock .res, .reserve-card, .rb-see { border-image: var(--pl-petite) 30 fill / 7px stretch !important; }
+.mh-toggle { background: none !important; border: none !important; border-image: none !important; filter: none; }
+.medallion-btn { border-image: var(--pl-medaillon) 30 30 30 150 fill / 8px 8px 8px 42px stretch !important; padding-left: 2px; }
+.city-view .mtrack, .app.game .mtrack { border-image: var(--pl-moyenne) 30 fill / 6px stretch !important; }
+.site { background: none !important; border: 0 solid transparent !important; border-radius: 0 !important; border-image: var(--pl-petite2) 30 fill / 7px stretch !important; filter: drop-shadow(0 3px 4px #0009); box-shadow: none !important; }
+.site.focus { filter: drop-shadow(0 0 6px #ffb45acc) drop-shadow(0 3px 4px #0009); }
+.ai-toast, .wonder-view.stage .site, .market-pin, .market-reduce, .turn-banner { border-image: var(--pl-petite2) 30 fill / 7px stretch !important; filter: drop-shadow(0 3px 4px #0009); }
+.ai-toast, .turn-banner { border-image: var(--pl-longue) 30 fill / 8px stretch !important; }
+.wonder-view.stage .site.focus { filter: drop-shadow(0 0 6px #ffb45acc) drop-shadow(0 3px 4px #0009); }
+.cv-sci { border-image: var(--pl-moyenne) 30 fill / 8px stretch; }
+.market-panel .market-wrap { border-image: var(--pl-moyenne) 30 fill / 10px stretch; }
