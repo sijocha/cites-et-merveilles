@@ -1972,3 +1972,8 @@ html.calme .paper { animation: none; }
 .pg-banner.on { filter: drop-shadow(0 4px 4px #000c) drop-shadow(0 0 8px #ffb45a88); translate: 0 -3px; }
 .pg-banner.pg-land-banner { position: absolute; top: auto; bottom: 126px; left: 20px; width: 70px; height: 88px; z-index: 1; filter: drop-shadow(0 4px 5px #000c); background-position: center top; }
 .pg-land-banner i { -webkit-mask-position: center top; mask-position: center top; }
+/* Point 1 (18/12) : la barre « À toi · Masquer la disposition » passe SOUS les cartes à prendre. */
+.fan-drawer { flex-direction: column-reverse; }
+.fan-drawer .fan { padding-bottom: 2px; }
+.fan-drawer > .fan-tab { margin-bottom: calc(var(--bottom) + 2px); font-size: 0.78rem; }
+.market-layout { bottom: calc(var(--bottom) + 150px); }
