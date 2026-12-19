@@ -1,7 +1,7 @@
 // Marché de l'Âge : 20 cartes en rangées qui se chevauchent.
 // Une carte est prenable quand plus aucune carte de la rangée de devant ne la recouvre.
 // Les rangées alternent face visible / face cachée ; une carte cachée se retourne quand elle se libère.
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { CARD_BACK_MINI, cardArtFor } from '../data/cardArt';
 import { getCard } from '../data/cards';
@@ -33,9 +33,11 @@ export function Market({ game, me, myTurn, selected, aiPick = null, onSelect }: 
   // Le marché garde ses proportions et se met à l'échelle de la place libre, en largeur comme en hauteur.
   const wrap = useRef<HTMLDivElement>(null);
   const [avail, setAvail] = useState({ w: width, h: height });
-  useEffect(() => {
+  // Mesure avant le premier affichage : sinon le marché apparaît une image à taille réelle puis se réduit (scintillement).
+  useLayoutEffect(() => {
     const el = wrap.current;
     if (!el) return;
+    setAvail({ w: el.clientWidth, h: el.clientHeight });
     const ro = new ResizeObserver(() => setAvail({ w: el.clientWidth, h: el.clientHeight }));
     ro.observe(el);
     return () => ro.disconnect();
