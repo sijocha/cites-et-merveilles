@@ -9,7 +9,6 @@ import { ResIcon } from './ResIcon';
 export function AgeTransition({ game, onStart }: { game: GameState; onStart: () => void }) {
   const event = getEvent(game.eventId);
   const layout = LAYOUTS[game.age].find((l) => l.name === game.layoutName);
-  const first = game.players[game.order[0]];
   const recap = game.age > 1 ? game.log.filter((l) => /Assaut|Trêve|forces égales/.test(l.text)).slice(-1) : [];
   const unlocked = RESOURCES.filter((r) => RULES.unlockAge[r] === game.age);
 
@@ -44,7 +43,6 @@ export function AgeTransition({ game, onStart }: { game: GameState; onStart: () 
           <span>{event.description}</span>
         </div>
 
-        <p className="first">{first.isAI ? `${first.name} ouvre cet Âge.` : 'Tu ouvres cet Âge.'} Ordre : A, B, B, A…</p>
         <button className="primary" onClick={onStart}>Commencer l'Âge {ROMAN[game.age]}</button>
         </div>
       </div>
