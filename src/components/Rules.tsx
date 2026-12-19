@@ -8,7 +8,6 @@ import { RES_LABEL, ROMAN, SYMBOL_ICON } from '../ui/labels';
 import { RESOURCES, SCIENCE_SYMBOLS, type Family } from '../types/game';
 
 import { Ico, IconText, ResIcon } from './ResIcon';
-import LIVRE from '../assets/ui/livre.webp';
 
 const plans = import.meta.glob<string>('../assets/plans/*.webp', { eager: true, query: '?url', import: 'default' });
 const PLAN = plans['../assets/plans/phare_peint.webp'] ?? plans['../assets/plans/phare.webp'];
@@ -162,31 +161,41 @@ const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode 
   },
 ];
 
-// Livre des règles (JONATHAN 19/12) : le livre peint ouvert sur le bureau (scripts/livre.py), les chapitres en onglets
-// de tissu glissés sous les pages, le texte qui court d'une page à l'autre comme dans un vrai livre.
+// Règles en parchemins superposés (JONATHAN 19/12 17h05, à la place du livre) : sur l'ardoise, les chapitres en onglets de
+// tissu ; l'onglet choisi pose sa feuille par-dessus les précédentes, légèrement inclinée avec son texte.
 const TAB_TONES = ['vert', 'bleu', 'ocre'];
+const TILTS = ['-0.8deg', '0.7deg', '-0.4deg', '1deg', '-1.1deg', '0.4deg'];
 
 export function Rules({ onClose }: { onClose: () => void }) {
-  const [i, setI] = useState(0);
-  const ch = CHAPTERS[i];
+  const [pile, setPile] = useState<number[]>([2, 1, 0]);
+  const i = pile[pile.length - 1];
+  const go = (k: number) => setPile((p) => (p[p.length - 1] === k ? p : [...p.filter((x) => x !== k), k].slice(-3)));
   return (
-    <div className="rules-book" role="dialog" aria-label="Règles du jeu">
-      <div className="rb-scene" style={{ '--livre': `url(${LIVRE})` } as CSSProperties}>
+    <div className="rules-book rules-pile" role="dialog" aria-label="Règles du jeu">
+      <div className="rb-scene">
         <nav className="rb-tabs" role="tablist" aria-label="Chapitres">
           {CHAPTERS.map((c, k) => (
-            <button key={c.title} role="tab" aria-selected={k === i} className={`rb-tab ${k === i ? 'on' : TAB_TONES[k % 3]}`} onClick={() => setI(k)}>
+            <button key={c.title} role="tab" aria-selected={k === i} className={`rb-tab ${k === i ? 'on' : TAB_TONES[k % 3]}`} onClick={() => go(k)}>
               <span aria-hidden><IconText text={c.icon} /></span>
               <span>{c.title}</span>
             </button>
           ))}
         </nav>
-        <article className="rb-spread" key={i}>
-          <h2 className="rb-title"><IconText text={ch.icon} /> {ch.title}</h2>
-          <div className="rb-text">{ch.body}</div>
-          {ch.art && <div className="rb-art">{ch.art}</div>}
-          {i > 0 && <button className="rb-turn prev" onClick={() => setI(i - 1)}>‹ {CHAPTERS[i - 1].title}</button>}
-          {i < CHAPTERS.length - 1 && <button className="rb-turn next" onClick={() => setI(i + 1)}>{CHAPTERS[i + 1].title} ›</button>}
-        </article>
+        <div className="rb-pile">
+          {pile.map((k, n) => {
+            const top = n === pile.length - 1;
+            const c = CHAPTERS[k];
+            return (
+              <article key={k} className={`rb-sheet ${top ? 'dessus' : 'dessous'}`} aria-hidden={!top} style={{ '--depth': pile.length - 1 - n, '--tilt': TILTS[k % TILTS.length] } as CSSProperties}>
+                <h2 className="rb-title"><IconText text={c.icon} /> {c.title}</h2>
+                <div className="rb-text">{c.body}</div>
+                {c.art && <div className="rb-art">{c.art}</div>}
+                {top && k > 0 && <button className="rb-turn prev" onClick={() => go(k - 1)}>‹ {CHAPTERS[k - 1].title}</button>}
+                {top && k < CHAPTERS.length - 1 && <button className="rb-turn next" onClick={() => go(k + 1)}>{CHAPTERS[k + 1].title} ›</button>}
+              </article>
+            );
+          })}
+        </div>
         <button className="rb-close" onClick={onClose}>‹ Retour</button>
       </div>
     </div>
