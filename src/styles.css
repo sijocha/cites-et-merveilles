@@ -2263,3 +2263,7 @@ button:focus:not(:focus-visible) { outline: none; }
   border: 0 solid transparent !important; border-image: var(--parchemin-large) 90 110 fill / 22px 28px stretch !important;
   padding: 20px 28px 18px; rotate: -0.6deg; filter: drop-shadow(0 6px 10px #0009);
 }
+/* Grande plaque d'ardoise peinte des fenêtres (Gemini, prompt Q, 16_plaque_fenetre.jpg) : 9-slice, tranches 95. */
+:root { --pl-fenetre: url('./assets/ui/plaque_fenetre.webp'); }
+.sheet, .modal-box, .ow-box, .ol-box, .hs-box { border-image: var(--pl-fenetre) 95 fill / 30px stretch !important; }
+.sheet, .modal-box { padding: 36px 42px 32px !important; }
