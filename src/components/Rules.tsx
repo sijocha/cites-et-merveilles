@@ -219,12 +219,12 @@ export function Rules({ onClose }: { onClose: () => void }) {
           })}
         </div>
         <button className="rb-close" onClick={onClose}>‹ Retour</button>
-        {zoom && (
+      </div>
+      {zoom && (
           <button className="rb-zoom" aria-label="Rétrécir" onClick={() => setZoom(null)}>
             <span className="rb-zoom-in">{zoom}</span>
           </button>
         )}
-      </div>
     </div>
   );
 }
