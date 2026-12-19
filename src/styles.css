@@ -1676,6 +1676,12 @@ html.calme .paper { animation: none; }
 /* --- Entre-deux étendu à tous les panneaux : bois sculpté au lieu de l'ardoise, parchemin peint, onglets de tissu --- */
 :root {
   --wood: url('./assets/ui/panneau_bois.webp');
+  --pl-longue: url('./assets/ui/plaque_longue.webp'); --pl-medaillon: url('./assets/ui/plaque_medaillon.webp'); --pl-moyenne: url('./assets/ui/plaque_moyenne.webp'); --pl-petite: url('./assets/ui/plaque_petite.webp'); --pl-petite2: url('./assets/ui/plaque_petite2.webp');
+  --parchemin: url('./assets/ui/parchemin.webp');
+  --alveole: url('./assets/ui/piece_alveole.webp'); --alveole-lueur: url('./assets/ui/piece_alveole_lueur.webp'); --pion: url('./assets/ui/piece_pion.webp');
+  --colonne: url('./assets/ui/colonne_science.webp');
+  --piste: url('./assets/ui/piste_militaire.webp');
+  --bas-tuile: url('./assets/ui/bas_tuile.webp'); --bas-carte: url('./assets/ui/bas_carte.webp'); --bas-carte-lueur: url('./assets/ui/bas_carte_lueur.webp'); --bas-pastille: url('./assets/ui/bas_pastille.webp'); --bas-onglet: url('./assets/ui/bas_onglet.webp');
   --tab-green: url('./assets/ui/onglet_vert.webp');
   --tab-rust: url('./assets/ui/onglet_rouille.webp');
   --paper-img: url('./assets/ui/feuille_essai.webp');
@@ -1977,3 +1983,68 @@ html.calme .paper { animation: none; }
 .fan-drawer .fan { padding-bottom: 2px; }
 .fan-drawer > .fan-tab { margin-bottom: calc(var(--bottom) + 2px); font-size: 0.78rem; }
 .market-layout { bottom: calc(var(--bottom) + 150px); }
+/* --- 18/12 : plus de bois en partie. Plaques d'ardoise peintes (scripts/plaques.py), tranches de 30 px sur 158 px de haut. --- */
+.medallion-btn, .rival-badge, .hud-sub, .site-hint, .scol, .dock .stock .res, .reserve-card, .fan-drawer > button, .rb-see {
+  border-image: var(--pl-moyenne) 30 fill / 8px stretch !important; filter: drop-shadow(0 3px 4px #0009);
+}
+.hud-sub, .site-hint, .fan-drawer > button { border-image: var(--pl-longue) 30 fill / 8px stretch !important; }
+.dock .stock .res, .reserve-card, .rb-see { border-image: var(--pl-petite) 30 fill / 7px stretch !important; }
+.mh-toggle { background: none !important; border: none !important; border-image: none !important; filter: none; }
+.medallion-btn { border-image: var(--pl-medaillon) 30 30 30 150 fill / 8px 8px 8px 42px stretch !important; padding-left: 2px; }
+.city-view .mtrack, .app.game .mtrack { border-image: var(--pl-moyenne) 30 fill / 6px stretch !important; }
+.site { background: none !important; border: 0 solid transparent !important; border-radius: 0 !important; border-image: var(--pl-petite2) 30 fill / 7px stretch !important; filter: drop-shadow(0 3px 4px #0009); box-shadow: none !important; }
+.site.focus { filter: drop-shadow(0 0 6px #ffb45acc) drop-shadow(0 3px 4px #0009); }
+.ai-toast, .wonder-view.stage .site, .market-pin, .market-reduce, .turn-banner { border-image: var(--pl-petite2) 30 fill / 7px stretch !important; filter: drop-shadow(0 3px 4px #0009); }
+.ai-toast, .turn-banner { border-image: var(--pl-longue) 30 fill / 8px stretch !important; }
+.wonder-view.stage .site.focus { filter: drop-shadow(0 0 6px #ffb45acc) drop-shadow(0 3px 4px #0009); }
+.cv-sci { border-image: var(--pl-moyenne) 30 fill / 8px stretch; }
+.market-panel .market-wrap { border-image: var(--pl-moyenne) 30 fill / 10px stretch; }
+/* Bas de l'écran (scripts/bas_ecran.py) : tuiles de matériaux, emplacement de la réserve, pastilles d'effet, onglet « Voir ». */
+.dock .stock .res { border-image: var(--bas-tuile) 28 fill / 7px stretch !important; }
+.reserve-card { border-image: var(--bas-carte) 36 fill / 9px stretch !important; }
+.reserve-card.full { border-image: var(--bas-carte-lueur) 36 fill / 9px stretch !important; }
+.rb-see { border-image: var(--bas-onglet) 22 fill / 6px stretch !important; }
+.effect { border: none; background: var(--bas-pastille) center / 100% 100% no-repeat; filter: drop-shadow(0 2px 3px #0009); }
+/* Piste militaire peinte (scripts/piste.py) : couronne et casque peints aux bouts, les cases dans la rainure. */
+.city-view .mtrack, .app.game .mtrack {
+  width: 40px; padding: 0 !important; gap: 0; align-items: stretch; background: none !important;
+  border-style: solid !important; border-color: transparent !important; border-width: 20px 14px 21px 14px !important;
+  border-image: var(--piste) 95 65 100 65 fill / 20px 14px 21px 14px stretch !important; filter: drop-shadow(0 3px 5px #000a);
+}
+.app.game .mtrack .mtrack-end, .city-view .mtrack .mtrack-end { display: none; }
+.app.game .mtrack-cells, .city-view .mtrack-cells { width: 100%; border: none; background: none; }
+.app.game .mcell, .city-view .mcell { border-bottom: 1px solid #c9a96e1a; }
+.app.game .mcell.center, .city-view .mcell.center { background: none; border-bottom-color: transparent; }
+.app.game .mcell.goal, .city-view .mcell.goal { background: #9c4a3066; }
+.app.game .mcell.loot-cell, .city-view .mcell.loot-cell { background: #c9a96e26; }
+.app.game .mtrack .loot, .city-view .mtrack .loot { margin-left: 16px; }
+.app.game .mtrack .force-detail, .city-view .mtrack .force-detail { position: absolute; top: 100%; left: 50%; translate: -50% 24px; text-shadow: 0 1px 2px #000; color: #f1e2bd; }
+/* Colonne de science peinte (scripts/colonne.py) : le compte dans la plaque du chapiteau, les symboles sur le fût. */
+.stage-mode .scol, .cv-sci {
+  background: none !important; border-style: solid !important; border-color: transparent !important; border-width: 44px 9px 26px 9px !important;
+  border-image: var(--colonne) 138 43 120 43 fill / 44px 9px 26px 9px stretch !important; border-radius: 0 !important; filter: drop-shadow(0 3px 5px #000a);
+  padding: 6px 0 !important; overflow: visible;
+}
+.stage-mode .scol { position: absolute; width: 60px; }
+.stage-mode .scol-head { position: absolute; left: 0; right: 0; top: -33px; height: 22px; justify-content: center; line-height: 1; gap: 0; }
+.stage-mode .scol-head b { font-size: 0.62rem; }
+.stage-mode .scol-head b::before { font-size: 0.5rem !important; }
+.cv-sci { width: 60px; }
+.cv-sci-head { position: absolute; left: 0; right: 0; top: -31px; font-size: 0.75rem; line-height: 1.05; }
+/* Pièces des colonnes (scripts/pieces_colonnes.py) : alvéoles sous les symboles de science, pion aux épées sur la piste. */
+.scol .symbol, .cv-sci .symbol { border: none !important; border-radius: 0; opacity: 1; filter: none; background: var(--alveole) center / 100% 100% no-repeat !important; color: #f1e2bd; }
+.scol .symbol .ico, .cv-sci .symbol .ico { opacity: 0.35; width: 1.15em; height: 1.15em; vertical-align: 0; }
+.scol .symbol.lit, .cv-sci .symbol.lit { background-image: var(--alveole-lueur) !important; color: #3a2414; }
+.scol .symbol.lit .ico, .cv-sci .symbol.lit .ico { opacity: 1; }
+.scol .symbol.rival.lit { color: #5a1e12; }
+.stage-mode .scol .symbol { width: 26px; height: 26px; font-size: 0.78rem; }
+.stage-mode .scol .symbol.small { width: 17px; height: 17px; font-size: 0.5rem; }
+.cv-sci .symbol { width: 36px; height: 36px; font-size: 1.05rem; display: grid; place-items: center; }
+.app.game .pawn, .city-view .pawn { font-size: 0; width: 22px; height: 22px; background: var(--pion) center / contain no-repeat; filter: drop-shadow(0 2px 3px #000c); }
+/* Fiche cité sur le parchemin peint (scripts/parchemin.py) : bords en 9-slice, centre étiré. */
+.cv-board {
+  background: none !important; -webkit-mask: none !important; mask: none !important; rotate: 0.3deg;
+  border: 0 solid transparent; border-image: var(--parchemin) 110 fill / 34px stretch; filter: drop-shadow(0 8px 14px #000a);
+  padding: 26px 28px 22px;
+}
+.cv-col h3 { font-size: 0.7rem; letter-spacing: 0; }
