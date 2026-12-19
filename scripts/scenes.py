@@ -126,6 +126,27 @@ def recolorer(img: Image.Image, luts) -> Image.Image:
 BOIS, SOMBRE, CORDE = (139, 94, 52, 255), (58, 36, 20, 255), (196, 160, 110, 255)
 
 
+_PIECES: dict = {}
+PIECES_SRC = Path('/mnt/project-files/cites-merveilles/ui/peint/12_echafaudages.jpg')
+PIECES_BOITES = {'tour': (1447, 81, 1918, 1118), 'etage2': (769, 111, 1313, 956), 'travee': (127, 227, 670, 839),
+                 'angle': (94, 871, 856, 1517), 'grue': (898, 966, 1463, 1566), 'pierres': (1544, 1186, 1950, 1557),
+                 'poutres': (341, 1590, 923, 1943), 'rampe': (1264, 1605, 1720, 1936)}
+
+
+def pieces_echafaudage() -> dict:
+    """Les pièces d'échafaudage peintes, détourées du vert #00B140 (chargées une fois)."""
+    if not _PIECES:
+        a = np.asarray(Image.open(PIECES_SRC).convert('RGB')).astype(float)
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        al = np.clip(1 - ((g - np.maximum(r, b)) - 35) / 50, 0, 1)
+        a[..., 1] -= np.clip(g - np.maximum(r, b), 0, None) * (al < 1) * 0.9
+        im = Image.fromarray(np.dstack([np.clip(a, 0, 255), al * 255]).astype('uint8'), 'RGBA')
+        for k, box in PIECES_BOITES.items():
+            c = im.crop(box)
+            _PIECES[k] = c.crop(c.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
+    return _PIECES
+
+
 def chantier(img: Image.Image, garde: float = 0.42, graine: int = 1) -> Image.Image:
     """Le bloc en construction : le bas de chaque colonne déjà monté (bord en assises irrégulières),
     une silhouette à peine marquée pour le reste, et un échafaudage de bois sur toute la hauteur.
@@ -162,36 +183,26 @@ def chantier(img: Image.Image, garde: float = 0.42, graine: int = 1) -> Image.Im
     res = Image.new('RGBA', img.size)
     res.alpha_composite(fantome)
     res.alpha_composite(Image.fromarray(out, 'RGBA'))
-    d = ImageDraw.Draw(res)
-    ep = max(2, round(min(w, h) / 45))
-    pas = max(ep * 7, round(w / 5))
-    poteaux = list(range(int(x0 + pas * 0.4), int(x1), pas)) or [int((x0 + x1) / 2)]
+    # Échafaudage peint (Gemini, ui/peint/12_echafaudages.jpg) choisi selon la forme du bloc, posé au pied du bloc.
+    pieces = pieces_echafaudage()
+    r = h / max(1, w)
+    nom = 'tour' if r > 1.4 else 'etage2' if r > 0.85 else 'angle' if w > h * 2.2 else 'travee'
+    gauche = graine % 2 == 0
 
-    def trait(p, q, e):
-        d.line([p, q], fill=SOMBRE, width=e + 2)
-        d.line([p, q], fill=BOIS, width=e)
+    def poser(p: Image.Image, largeur: float, a_gauche: bool):
+        lw = max(8, round(largeur)); lh = round(p.height * lw / p.width)
+        if lh > h * 1.02:
+            lh = round(h * 1.02); lw = round(p.width * lh / p.height)
+        q = p.resize((lw, lh), Image.LANCZOS)
+        x = int(x0 + w * 0.04) if a_gauche else int(x1 - w * 0.04 - lw)
+        y = int(y1 - lh + h * 0.01)
+        res.alpha_composite(q, (max(0, x), max(0, y)))
 
-    for x in poteaux:
-        c = x - x0
-        t, b = max(y0, haut[c] - 2), min(y1, int(coupe[c]) + ep * 3)
-        if t < b:
-            trait((x, t), (x, b), ep)
-    niv = max(ep * 6, round(h / 6))
-    for i, y in enumerate(range(int(y1 - (y1 - y0) * garde * 0.5), int(y0), -niv)):
-        seg = [x for x in poteaux if haut[x - x0] - 2 <= y <= coupe[x - x0] + ep * 3]
-        if not seg:
-            continue
-        trait((max(x0, seg[0] - ep * 2), y), (min(x1, seg[-1] + ep * 2), y), ep + 1)
-        for k in range(len(seg) - 1):
-            if (k + i) % 2 == 0 and y - niv >= y0:
-                trait((seg[k], y), (seg[k + 1], y - niv), max(1, ep - 1))
-    # chèvre de levage sur le poteau le plus haut, corde pendante
-    xm = poteaux[int(np.argmin([haut[x - x0] for x in poteaux]))]
-    t = max(y0, haut[xm - x0] - 2)
-    xb = min(x1, xm + pas * 0.6)
-    yb = max(y0, t - h * 0.05)
-    trait((xm, t), (xb, yb), ep)
-    d.line([(xb, yb), (xb, min(y1, yb + h * 0.2))], fill=CORDE, width=max(1, ep // 2))
+    poser(pieces[nom], w * (0.5 if nom == 'tour' else 0.62 if nom != 'angle' else 0.8), gauche)
+    if w > h * 1.6 and nom != 'angle':
+        poser(pieces['travee'], w * 0.4, not gauche)
+    elif w > 60:
+        poser(pieces['pierres'], w * 0.2, not gauche)
     return res
 
 
