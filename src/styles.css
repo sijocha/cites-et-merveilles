@@ -2575,3 +2575,6 @@ button:focus:not(:focus-visible) { outline: none; }
 .app.game .mtrack .loot, .city-view .mtrack .loot { width: 24px; height: 24px; font-size: 0.74rem; letter-spacing: -0.02em; }
 .app.game .mtrack .loot img, .city-view .mtrack .loot img { filter: brightness(0.42) saturate(0.8) drop-shadow(0 1px 2px #000c); }
 .app.game .mtrack .loot, .city-view .mtrack .loot { font-family: Georgia, 'Times New Roman', serif; font-size: 0.66rem; }
+/* 20/12 : paliers militaires sortis de la rainure, posés juste à droite de la piste. */
+.app.game .mtrack .loot, .city-view .mtrack .loot { left: 100%; margin-left: 20px; translate: 0 -50%; }
+.wonder-tag, .wonder-view.stage .sites, .wonder-view.stage .site-hint { left: calc(var(--side) + 82px) !important; }

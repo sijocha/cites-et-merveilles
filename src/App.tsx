@@ -432,7 +432,6 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
             <span className="rb-see" aria-hidden><UiIcon name="eye" /></span>
           </span>
           <span className="rb-wonder">{rivalWonder.name.replace(/^(Les|Le|La|L’|L') ?/, '')} · {ai.doneSteps.length}/{rivalWonder.steps.length}</span>
-          <span className="rb-bar"><i style={{ width: `${(100 * ai.doneSteps.length) / rivalWonder.steps.length}%` }} /></span>
         </button>
       </header>
 
