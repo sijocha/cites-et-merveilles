@@ -2267,3 +2267,18 @@ button:focus:not(:focus-visible) { outline: none; }
 :root { --pl-fenetre: url('./assets/ui/plaque_fenetre.webp'); }
 .sheet, .modal-box, .ow-box, .ol-box, .hs-box { border-image: var(--pl-fenetre) 95 fill / 30px stretch !important; }
 .sheet, .modal-box { padding: 36px 42px 32px !important; }
+/* Fiche cité (19/12 16h56) : toutes les lignes à l'encre (planche N) — filet sous les ressources, filets de couleur sous les familles
+   (trait d'encre teinté par masque), séparateurs de colonnes verticaux ; compte de science centré dans la plaque du chapiteau. */
+:root { --encre-3v: url('./assets/ui/encre_3_v.webp'); }
+.city-view .cv-stats { background: var(--encre-1) left bottom / 100% 6px no-repeat; padding-bottom: 7px; border: none; }
+.city-view .cv-col h3 { position: relative; border-bottom: none; padding-bottom: 6px; }
+.city-view .cv-col h3::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--fam-encre, #5a4128);
+  -webkit-mask: var(--encre-2) center / 100% 100% no-repeat; mask: var(--encre-2) center / 100% 100% no-repeat; }
+.city-view .cv-col.infra { --fam-encre: #7a4a22; } .city-view .cv-col.mil { --fam-encre: #9a2a18; } .city-view .cv-col.sci { --fam-encre: #23704a; } .city-view .cv-col.pre { --fam-encre: #a77a12; }
+.city-view .cv-col + .cv-col { background: var(--encre-3v) left center / 4px 96% no-repeat; }
+.city-view .cv-card { background: var(--encre-3) left bottom / 100% 5px no-repeat; }
+.cv-sci-head { top: -33px; height: 22px; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.city-view .cv-col { position: relative; }
+.city-view .cv-col + .cv-col { background: none; }
+.city-view .cv-col + .cv-col::before { content: ''; position: absolute; left: 0; top: 2%; bottom: 2%; width: 4px; background: #5a412870; pointer-events: none;
+  -webkit-mask: var(--encre-3v) center / 100% 100% no-repeat; mask: var(--encre-3v) center / 100% 100% no-repeat; }
