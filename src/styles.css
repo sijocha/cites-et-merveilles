@@ -1677,6 +1677,7 @@ html.calme .paper { animation: none; }
 :root {
   --wood: url('./assets/ui/panneau_bois.webp');
   --pl-longue: url('./assets/ui/plaque_longue.webp'); --pl-medaillon: url('./assets/ui/plaque_medaillon.webp'); --pl-moyenne: url('./assets/ui/plaque_moyenne.webp'); --pl-petite: url('./assets/ui/plaque_petite.webp'); --pl-petite2: url('./assets/ui/plaque_petite2.webp');
+  --piste: url('./assets/ui/piste_militaire.webp');
   --bas-tuile: url('./assets/ui/bas_tuile.webp'); --bas-carte: url('./assets/ui/bas_carte.webp'); --bas-carte-lueur: url('./assets/ui/bas_carte_lueur.webp'); --bas-pastille: url('./assets/ui/bas_pastille.webp'); --bas-onglet: url('./assets/ui/bas_onglet.webp');
   --tab-green: url('./assets/ui/onglet_vert.webp');
   --tab-rust: url('./assets/ui/onglet_rouille.webp');
@@ -2001,3 +2002,17 @@ html.calme .paper { animation: none; }
 .reserve-card.full { border-image: var(--bas-carte-lueur) 36 fill / 9px stretch !important; }
 .rb-see { border-image: var(--bas-onglet) 22 fill / 6px stretch !important; }
 .effect { border: none; background: var(--bas-pastille) center / 100% 100% no-repeat; filter: drop-shadow(0 2px 3px #0009); }
+/* Piste militaire peinte (scripts/piste.py) : couronne et casque peints aux bouts, les cases dans la rainure. */
+.city-view .mtrack, .app.game .mtrack {
+  width: 40px; padding: 0 !important; gap: 0; align-items: stretch; background: none !important;
+  border-style: solid !important; border-color: transparent !important; border-width: 20px 14px 21px 14px !important;
+  border-image: var(--piste) 95 65 100 65 fill / 20px 14px 21px 14px stretch !important; filter: drop-shadow(0 3px 5px #000a);
+}
+.app.game .mtrack .mtrack-end, .city-view .mtrack .mtrack-end { display: none; }
+.app.game .mtrack-cells, .city-view .mtrack-cells { width: 100%; border: none; background: none; }
+.app.game .mcell, .city-view .mcell { border-bottom: 1px solid #c9a96e1a; }
+.app.game .mcell.center, .city-view .mcell.center { background: none; border-bottom-color: transparent; }
+.app.game .mcell.goal, .city-view .mcell.goal { background: #9c4a3066; }
+.app.game .mcell.loot-cell, .city-view .mcell.loot-cell { background: #c9a96e26; }
+.app.game .mtrack .loot, .city-view .mtrack .loot { margin-left: 16px; }
+.app.game .mtrack .force-detail, .city-view .mtrack .force-detail { position: absolute; top: 100%; left: 50%; translate: -50% 24px; text-shadow: 0 1px 2px #000; color: #f1e2bd; }
