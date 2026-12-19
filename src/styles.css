@@ -1677,6 +1677,7 @@ html.calme .paper { animation: none; }
 :root {
   --wood: url('./assets/ui/panneau_bois.webp');
   --pl-longue: url('./assets/ui/plaque_longue.webp'); --pl-medaillon: url('./assets/ui/plaque_medaillon.webp'); --pl-moyenne: url('./assets/ui/plaque_moyenne.webp'); --pl-petite: url('./assets/ui/plaque_petite.webp'); --pl-petite2: url('./assets/ui/plaque_petite2.webp');
+  --bas-tuile: url('./assets/ui/bas_tuile.webp'); --bas-carte: url('./assets/ui/bas_carte.webp'); --bas-carte-lueur: url('./assets/ui/bas_carte_lueur.webp'); --bas-pastille: url('./assets/ui/bas_pastille.webp'); --bas-onglet: url('./assets/ui/bas_onglet.webp');
   --tab-green: url('./assets/ui/onglet_vert.webp');
   --tab-rust: url('./assets/ui/onglet_rouille.webp');
   --paper-img: url('./assets/ui/feuille_essai.webp');
@@ -1994,3 +1995,9 @@ html.calme .paper { animation: none; }
 .wonder-view.stage .site.focus { filter: drop-shadow(0 0 6px #ffb45acc) drop-shadow(0 3px 4px #0009); }
 .cv-sci { border-image: var(--pl-moyenne) 30 fill / 8px stretch; }
 .market-panel .market-wrap { border-image: var(--pl-moyenne) 30 fill / 10px stretch; }
+/* Bas de l'écran (scripts/bas_ecran.py) : tuiles de matériaux, emplacement de la réserve, pastilles d'effet, onglet « Voir ». */
+.dock .stock .res { border-image: var(--bas-tuile) 28 fill / 7px stretch !important; }
+.reserve-card { border-image: var(--bas-carte) 36 fill / 9px stretch !important; }
+.reserve-card.full { border-image: var(--bas-carte-lueur) 36 fill / 9px stretch !important; }
+.rb-see { border-image: var(--bas-onglet) 22 fill / 6px stretch !important; }
+.effect { border: none; background: var(--bas-pastille) center / 100% 100% no-repeat; filter: drop-shadow(0 2px 3px #0009); }
