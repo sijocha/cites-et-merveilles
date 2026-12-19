@@ -2593,3 +2593,11 @@ button:focus:not(:focus-visible) { outline: none; }
 .fan .mcard.fan-card.real:first-child { margin-left: 0; }
 .market-layout { bottom: calc(var(--bottom) + 168px) !important; }
 .wonder-view.stage .site-hint { max-width: none !important; }
+/* 20/12 relecture des cartes : titres toujours complets (taille ajustée à la longueur), symbole centré dans le médaillon, filet à l'encre. */
+.cf-name { width: 49%; text-overflow: clip; overflow: visible; }
+.cf-glyph { display: flex; align-items: center; justify-content: center; letter-spacing: 0; gap: 0.1em; }
+.card-face .cf-glyph .ico, .card-face .cf-glyph img { vertical-align: 0 !important; margin: 0; display: block; }
+.cf-family { border-top: none; padding-top: 3.2cqw; background: var(--encre-1) top center / 92% 2.4cqw no-repeat; opacity: 0.85; }
+.cf-glyph { top: 64.8%; }
+.cf-family { padding-top: 4.2cqw; background-size: 80% 2cqw; }
+.cf-glyph { font-size: 6.6cqw; }
