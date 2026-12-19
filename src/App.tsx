@@ -203,7 +203,6 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
       <Weather theme={weather} part="under" />
       <header className="home2-title">
         <h1><img src={LOGO} alt="Cités & Merveilles" draggable={false} /></h1>
-        <p>Bâtis ta merveille avant ton rival.</p>
       </header>
       <small className="home2-version">v0.5</small>
       <section className="modes" aria-label="Modes de jeu">

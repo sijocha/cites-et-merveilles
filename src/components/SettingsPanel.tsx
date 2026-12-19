@@ -31,9 +31,12 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
     saveSettings(next);
   };
   return (
-    <div className="menu-backdrop" onClick={onClose}>
+    <div className="menu-backdrop st-backdrop" onClick={onClose}>
       <div className="settings" role="dialog" aria-label="Réglages" onClick={(e) => e.stopPropagation()}>
-        <h1>Réglages</h1>
+        <header className="st-head">
+          <button className="st-back" onClick={onClose}>‹ Retour</button>
+          <h1>Réglages</h1>
+        </header>
         <Choice label="Rythme du rival (IA)" value={s.aiSpeed} options={[['lent', 'Posé'], ['normal', 'Normal'], ['rapide', 'Rapide']]} onChange={(aiSpeed) => set({ aiSpeed })} />
         <Choice label="Résumé du tour adverse" value={s.turnBanner} options={[['long', '6 s'], ['court', '3 s'], ['aucun', 'Aucun']]} onChange={(turnBanner) => set({ turnBanner })} />
         <Choice
@@ -61,11 +64,10 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         </div>
         <div className="st-row">
           <span className="st-label">Tutoriel</span>
-          <button className="st-btn" disabled={tuto} onClick={() => { localStorage.removeItem(TUTORIAL_KEY); setTuto(true); }}>
+          <button className={`st-ink ${tuto ? 'on' : ''}`} disabled={tuto} onClick={() => { localStorage.removeItem(TUTORIAL_KEY); setTuto(true); }}>
             {tuto ? 'Il s’affichera à la prochaine partie ✓' : 'Le revoir à la prochaine partie'}
           </button>
         </div>
-        <button className="primary st-close" onClick={onClose}>Fermer</button>
       </div>
     </div>
   );
