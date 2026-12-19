@@ -2507,3 +2507,5 @@ button:focus:not(:focus-visible) { outline: none; }
 .rules-pile > .rb-zoom .card-face { width: auto; height: min(88dvh, 44vw); aspect-ratio: 1664 / 2480; }
 .rules-pile > .rb-zoom .rl-zoom-plan { height: min(92dvh, 46vw); width: auto; }
 .rules-pile > .rb-zoom .rl-zoom-dos { height: min(88dvh, 44vw); width: auto; border-radius: 2.4vh; }
+/* Accueil (19/12 18h33) : d'anciennes ombres internes rectangulaires (box-shadow inset) dépassaient aux coins coupés de la plaque. */
+.home2 .mode, .home2 .mode.online, .home2 .mode.main, .home2-arch { box-shadow: none !important; }
