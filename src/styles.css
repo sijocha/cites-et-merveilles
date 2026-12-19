@@ -2254,3 +2254,16 @@ button:focus:not(:focus-visible) { outline: none; }
 .pregame .pg-merveille { grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); }
 .pg-merveille .pg-foot > button { white-space: nowrap; flex: none; }
 .pg-merveille .pg-foot > button:last-child { font-size: 0.98rem; }
+/* Filets des titres de fenêtre à l'encre (19/12 16h32). */
+.modal-box h2, .sheet h2 { border-bottom: none !important; padding-bottom: 9px; background: var(--encre-2c) left bottom / 100% 7px no-repeat !important; }
+/* Parchemin peint de l'événement d'Âge (Gemini 15_parchemin_evenement.jpg, 16:9) : 9-slice, bords déchirés gardés. */
+:root { --parchemin-large: url('./assets/ui/parchemin_large.webp'); --parchemin-haut: url('./assets/ui/parchemin_haut.webp'); }
+.modal-box .event, .modal-box.age .event {
+  background: none !important; -webkit-mask: none !important; mask: none !important;
+  border: 0 solid transparent !important; border-image: var(--parchemin-large) 90 110 fill / 22px 28px stretch !important;
+  padding: 20px 28px 18px; rotate: -0.6deg; filter: drop-shadow(0 6px 10px #0009);
+}
+/* Grande plaque d'ardoise peinte des fenêtres (Gemini, prompt Q, 16_plaque_fenetre.jpg) : 9-slice, tranches 95. */
+:root { --pl-fenetre: url('./assets/ui/plaque_fenetre.webp'); }
+.sheet, .modal-box, .ow-box, .ol-box, .hs-box { border-image: var(--pl-fenetre) 95 fill / 30px stretch !important; }
+.sheet, .modal-box { padding: 36px 42px 32px !important; }
