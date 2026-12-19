@@ -2502,3 +2502,8 @@ button:focus:not(:focus-visible) { outline: none; }
 /* Icônes dans le texte d'une carte : elles ne doivent pas hériter de la règle des calques pleine carte (.card-face img). */
 .card-face .cf-text img, .card-face .cf-glyph img { position: static; inset: auto; width: auto; height: 1.25em; display: inline-block; vertical-align: -0.28em; }
 .card-face .cf-glyph img { height: 1.1em; }
+/* Agrandi (19/12 18h31) : posé hors de la scène pour que l'assombrissement couvre tout l'écran, bords compris. */
+.rules-pile > .rb-zoom { position: fixed; inset: 0; z-index: 80; background: radial-gradient(closest-side, #0009, #000d); }
+.rules-pile > .rb-zoom .card-face { width: auto; height: min(88dvh, 44vw); aspect-ratio: 1664 / 2480; }
+.rules-pile > .rb-zoom .rl-zoom-plan { height: min(92dvh, 46vw); width: auto; }
+.rules-pile > .rb-zoom .rl-zoom-dos { height: min(88dvh, 44vw); width: auto; border-radius: 2.4vh; }
