@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 import { OnlineGame, OnlineList } from './online/OnlineGame';
 import { Hotseat } from './components/Hotseat';
 import { Rules } from './components/Rules';
-import { SettingsPanel } from './components/SettingsPanel';
+import { SettingsPanel, SettingsRows } from './components/SettingsPanel';
 import { AI_DELAYS, BANNER_MS, useSettings } from './ui/settings';
 import { savedGames } from './online/client';
 import { AI_STRATEGIES, AI_STRATEGY_LABEL, chooseAction, type AIStrategy } from './ai/simpleAI';
@@ -123,29 +123,34 @@ function InstallButtons() {
 }
 
 /** Menu ouvert en touchant son médaillon : reprendre, journal des actions, plein écran, tutoriel, quitter. */
+type MenuPage = 'journal' | 'reglages';
+
 function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[]; onClose: () => void; onQuit: () => void; onCity: () => void }) {
   const fs = useFullscreen();
   const [confirm, setConfirm] = useState(false);
   const [rules, setRules] = useState(false);
-  const [settings, setSettings] = useState(false);
+  // Feuilles du menu empilées (JONATHAN 19/12) : l'onglet choisi pose sa feuille par-dessus les autres, qui restent dessous.
+  const [pile, setPile] = useState<MenuPage[]>(['reglages', 'journal']);
+  const top = pile[pile.length - 1];
+  const show = (p: MenuPage) => setPile((s) => (s[s.length - 1] === p ? s : [...s.filter((x) => x !== p), p]));
   if (rules) return <Rules onClose={() => setRules(false)} />;
-  if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
   // Entre-deux voulu par JONATHAN (17/12) : la mise en page de la v2 (liste à gauche, journal sur parchemin à droite)
   // habillée des matières peintes du livre : bureau de bois sculpté, onglets de tissu qui sortent de sous la feuille,
   // parchemin taché avec marque-page rouille. Pas de livre ouvert.
   const mat = { '--wood': `url(${WOOD_PANEL})`, '--tab-green': `url(${TAB_GREEN})`, '--tab-rust': `url(${TAB_RUST})`, '--paper-img': `url(${PAPER_ART})`, '--m-journal': `url(${MASK_JOURNAL})`, '--m-under': `url(${MASK_UNDER})`, '--e-journal': `url(${EDGE_JOURNAL})` } as CSSProperties;
-  const items: [UiIconName, string, () => void][] = [
+  const items: [UiIconName, string, () => void, MenuPage?][] = [
+    ['journal', 'Journal des actions', () => show('journal'), 'journal'],
     ['city', 'Ma cité et mes cartes', onCity],
     ...(fs.supported && !(isInstalled() && !fs.active) ? [[fs.active ? 'windowed' : 'fullscreen', fs.active ? 'Quitter le plein écran' : 'Plein écran', fs.toggle] as [UiIconName, string, () => void]] : []),
     ['rules', 'Règles du jeu', () => setRules(true)],
-    ['settings', 'Réglages', () => setSettings(true)],
+    ['settings', 'Réglages', () => show('reglages'), 'reglages'],
   ];
   return (
     <div className="menu-backdrop desk-backdrop" onClick={onClose}>
       <div className="desk gm-desk" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()} style={mat}>
         <nav className="desk-tabs">
           <button className="ftab rust" onClick={onClose}><UiIcon name="resume" /><span>Reprendre la partie</span></button>
-          {items.map(([icon, label, go]) => <button key={label} className="ftab" onClick={go}><UiIcon name={icon} /><span>{label}</span></button>)}
+          {items.map(([icon, label, go, page]) => <button key={label} className={`ftab ${page && page === top ? 'on' : ''}`} aria-pressed={page ? page === top : undefined} onClick={go}><UiIcon name={icon} /><span>{label}</span></button>)}
           {confirm ? (
             <div className="desk-confirm">
               <span>Quitter ? La partie sera perdue.</span>
@@ -158,14 +163,29 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
         </nav>
         <div className="desk-sheets">
           <span className="psheet under" aria-hidden />
-          <section className="psheet" aria-label="Journal des actions">
-            <h2 className="ink-title">Journal des actions</h2>
-            {journal.length ? (
-              <ol className="ink-list">{journal.map((e) => <li key={e.id}><TurnSummary entry={e} compact /></li>)}</ol>
-            ) : (
-              <p className="ink-empty">Aucune action pour l’instant.</p>
-            )}
-          </section>
+          {pile.map((p, i) => {
+            const onTop = i === pile.length - 1;
+            return (
+              <section key={p} className={`psheet page-${p} ${onTop ? 'dessus' : 'dessous'}`} aria-hidden={!onTop} style={{ '--depth': pile.length - 1 - i } as CSSProperties}
+                aria-label={p === 'journal' ? 'Journal des actions' : 'Réglages'}>
+                {p === 'journal' ? (
+                  <>
+                    <h2 className="ink-title">Journal des actions</h2>
+                    {journal.length ? (
+                      <ol className="ink-list">{journal.map((e) => <li key={e.id}><TurnSummary entry={e} compact /></li>)}</ol>
+                    ) : (
+                      <p className="ink-empty">Aucune action pour l’instant.</p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <h2 className="ink-title">Réglages</h2>
+                    <div className="settings st-embed"><SettingsRows /></div>
+                  </>
+                )}
+              </section>
+            );
+          })}
           <i className="ribbon" aria-hidden />
         </div>
       </div>

@@ -73,6 +73,7 @@ const PATHS: Record<string, ReactNode> = {
     </>
   ),
   // Pointe de flèche : reprendre
+  journal: <path d="M6 4h10l2 2v14H6zM9 9h6M9 12.5h6M9 16h4" />,
   resume: <path d="M8 5l10 7-10 7V5z" />,
   // Coffre ouvert : installer
   install: (
