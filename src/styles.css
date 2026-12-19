@@ -2254,9 +2254,5 @@ button:focus:not(:focus-visible) { outline: none; }
 .pregame .pg-merveille { grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); }
 .pg-merveille .pg-foot > button { white-space: nowrap; flex: none; }
 .pg-merveille .pg-foot > button:last-child { font-size: 0.98rem; }
-/* Fenêtres sur ardoise (19/12 16h32) : le centre de la plaque étirée était pixelisé → cadre de la plaque seul, centre = ardoise peinte en pleine définition. Filets des titres à l'encre. */
-.sheet, .modal-box, .ow-box, .ol-box, .hs-box {
-  border: 10px solid transparent !important; border-image: var(--pl-moyenne) 30 / 12px / 2px stretch !important;
-  background: linear-gradient(#0000, #0003), var(--ardoise) center / cover no-repeat, #3e3b37 !important; background-clip: padding-box !important;
-}
+/* Filets des titres de fenêtre à l'encre (19/12 16h32). */
 .modal-box h2, .sheet h2 { border-bottom: none !important; padding-bottom: 9px; background: var(--encre-2c) left bottom / 100% 7px no-repeat !important; }
