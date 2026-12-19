@@ -34,10 +34,10 @@ function consequences(r: TurnReport, isMe: boolean): { icon: string; text: strin
   if (r.playedReservedId) out.push({ icon: '🂠', text: `${isMe ? 'Tu bâtis' : 'Bâtit'} « ${getCard(r.playedReservedId).name} » depuis ${sa} réserve : ${describeCard(r.playedReservedId)}` });
   if (r.soldReserved) out.push({ icon: COIN, text: `${isMe ? 'Tu vends ta' : 'Vend sa'} réserve` });
   if (r.bought) out.push({ icon: RES_ICON[r.bought], text: `${isMe ? 'Tu achètes' : 'Achète'} 1 ${RES_LABEL[r.bought]}` });
-  if (r.placed) out.push({ icon: '🏗️', text: `${r.placed} matériau(x) posé(s) sur ${sa} chantier` });
-  if (r.newSteps) out.push({ icon: '🏛️', text: `${r.newSteps} étape(s) de merveille achevée(s)`, good: isMe, hurt: !isMe });
+  if (r.placed) out.push({ icon: '🏗️', text: `${r.placed} ${r.placed > 1 ? 'matériaux posés' : 'matériau posé'} sur ${isMe ? 'ton' : 'son'} chantier` });
+  if (r.newSteps) out.push({ icon: '🏛️', text: `${r.newSteps} ${r.newSteps > 1 ? 'étapes de merveille achevées' : 'étape de merveille achevée'}`, good: isMe, hurt: !isMe });
   if (r.discovery) out.push({ icon: '💡', text: `Découverte : ${getDiscovery(r.discovery).name}`, good: isMe });
-  if (r.loot) out.push({ icon: '⚔️', text: isMe ? `Ton armée fait perdre ${r.loot} pièce(s) au rival` : `Son armée te fait perdre ${r.loot} pièce(s)`, hurt: !isMe, good: isMe });
+  if (r.loot) out.push({ icon: '⚔️', text: isMe ? `Ton armée fait perdre ${r.loot} pièce${r.loot > 1 ? 's' : ''} au rival` : `Son armée te fait perdre ${r.loot} pièce${r.loot > 1 ? 's' : ''}`, hurt: !isMe, good: isMe });
   if (r.raid) out.push({ icon: '🔥', text: isMe ? `Raid : ${r.raid.destroyed} ${RES_ICON[r.raid.target]} détruit(s) chez le rival` : `Raid : tu perds ${r.raid.destroyed} ${RES_ICON[r.raid.target]}`, hurt: !isMe, good: isMe });
   if (r.sabotage) out.push({ icon: '💥', text: isMe ? 'Tu sabotes le chantier adverse' : 'Sabote ton chantier', hurt: !isMe, good: isMe });
   return out;

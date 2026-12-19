@@ -2673,3 +2673,19 @@ button:focus:not(:focus-visible) { outline: none; }
 .disc-icon .ico { width: 28px; height: 28px; vertical-align: 0; }
 .disc-list.compact .disc-icon { width: 26px; height: 26px; }
 .disc-list.compact .disc-icon .res-img, .disc-list.compact .disc-icon .disc-coin, .disc-list.compact .disc-icon .ico { width: 22px; height: 22px; }
+/* 20/12 journal : plus d'air entre les lignes, traits d'encre plus légers, défilement en fondu sans barre. */
+.desk .ink-list li, .pile .ink-list li { padding: 0.75em 0 0.85em 1.4em !important; line-height: 1.3; background-size: 100% 4px !important; }
+.desk .ink-list li::before, .pile .ink-list li::before { top: 0.95em; }
+.ink-list .ts { display: flex; flex-direction: column; gap: 0.35em; }
+.ink-list .ts-line { line-height: 1.3; }
+.ink-list .ts-card { border-bottom-width: 1px !important; border-bottom-color: #33261a66 !important; padding-bottom: 1px; }
+.desk .ink-list li, .desk .ink-list li:nth-child(odd) { opacity: 1; }
+.desk .ink-list { scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent 0, #000 14px, #000 calc(100% - 20px), transparent 100%); mask-image: linear-gradient(transparent 0, #000 14px, #000 calc(100% - 20px), transparent 100%); }
+.desk .ink-list::-webkit-scrollbar { display: none; }
+
+/* Réglages : plus de cercle autour du choix ; les options écartées sont raturées à l'encre */
+.settings .st-seg button.on::after { content: none !important; }
+.settings .st-seg button.on { color: #2a1d12 !important; text-shadow: none !important; }
+.settings .st-seg button:not(.on) { position: relative; color: #2a1d1299 !important; }
+.settings .st-seg button:not(.on)::after { content: ''; position: absolute; left: 2px; right: 2px; top: 50%; height: 0.95em; transform: translateY(-46%) rotate(-3deg); background: url('./assets/ui/encre_rature.webp') center / 100% 100% no-repeat; opacity: 0.8; pointer-events: none; }
+.settings .st-seg button:not(.on):nth-child(even)::after { transform: translateY(-50%) rotate(2deg) scaleX(-1); }
