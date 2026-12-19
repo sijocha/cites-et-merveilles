@@ -44,6 +44,7 @@ import { isInstalled, isIOS, useFullscreen, useInstallPrompt } from './pwa';
 import { actionLabel, COIN, describeCard, fmtBag, RES_ICON, RES_LABEL, ROMAN } from './ui/labels';
 import { RESOURCES, type GameState, type PlayerState, type Resource, type TurnAction, type TurnReport } from './types/game';
 import { Ico, IconText, ResIcon } from './components/ResIcon';
+import { ICON_ART } from './data/iconArt';
 
 const TUTORIAL_KEY = 'cm-tutorial-v05';
 const MARKET_KEY = 'cm-marche';
@@ -125,6 +126,13 @@ function InstallButtons() {
 /** Menu ouvert en touchant son médaillon : reprendre, journal des actions, plein écran, tutoriel, quitter. */
 type MenuPage = 'journal' | 'reglages';
 
+// Icônes peintes du menu de partie (planche ui/peint/17_icones_menu.jpg) ; retombe sur l'icône au trait.
+const MENU_ICO: Partial<Record<UiIconName, string>> = { resume: 'menu_reprendre', journal: 'menu_journal', city: 'menu_cite', fullscreen: 'menu_plein_ecran', windowed: 'menu_fenetre', rules: 'menu_regles', settings: 'menu_reglages', leave: 'menu_quitter' };
+function MenuIco({ name }: { name: UiIconName }) {
+  const n = MENU_ICO[name];
+  return n && ICON_ART[n] ? <Ico name={n} className="menu-ico" /> : <UiIcon name={name} />;
+}
+
 function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[]; onClose: () => void; onQuit: () => void; onCity: () => void }) {
   const fs = useFullscreen();
   const [confirm, setConfirm] = useState(false);
@@ -149,8 +157,8 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
     <div className="menu-backdrop desk-backdrop" onClick={onClose}>
       <div className="desk gm-desk" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()} style={mat}>
         <nav className="desk-tabs">
-          <button className="ftab rust" onClick={onClose}><UiIcon name="resume" /><span>Reprendre la partie</span></button>
-          {items.map(([icon, label, go, page]) => <button key={label} className={`ftab ${page && page === top ? 'on' : ''}`} aria-pressed={page ? page === top : undefined} onClick={go}><UiIcon name={icon} /><span>{label}</span></button>)}
+          <button className="ftab rust" onClick={onClose}><MenuIco name="resume" /><span>Reprendre la partie</span></button>
+          {items.map(([icon, label, go, page]) => <button key={label} className={`ftab ${page && page === top ? 'on' : ''}`} aria-pressed={page ? page === top : undefined} onClick={go}><MenuIco name={icon} /><span>{label}</span></button>)}
           {confirm ? (
             <div className="desk-confirm">
               <span>Quitter ? La partie sera perdue.</span>
@@ -158,7 +166,7 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
               <button className="ftab small" onClick={() => setConfirm(false)}><span>Non</span></button>
             </div>
           ) : (
-            <button className="ftab" onClick={() => setConfirm(true)}><UiIcon name="leave" /><span>Quitter la partie</span></button>
+            <button className="ftab" onClick={() => setConfirm(true)}><MenuIco name="leave" /><span>Quitter la partie</span></button>
           )}
         </nav>
         <div className="desk-sheets">
