@@ -20,9 +20,9 @@ interface Props {
   onSelect: (slot: number) => void;
 }
 
-const CARD_W = 50; // px
-const CARD_H = 68;
-const ROW_STEP = 30; // décalage vertical entre deux rangées
+const CARD_W = 74; // px : mêmes cartes que l’éventail, le marché entier est ensuite mis à l’échelle
+const CARD_H = 104;
+const ROW_STEP = 44; // décalage vertical entre deux rangées
 
 export function Market({ game, me, myTurn, selected, aiPick = null, onSelect }: Props) {
   const maxX = Math.max(...game.market.map((s) => s.x));

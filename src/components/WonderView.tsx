@@ -12,7 +12,7 @@ import { sceneArt } from '../data/sceneArt';
 import { chantierUrl, wonderArt, type PlacedLayer } from '../data/wonderArt';
 import { getWonder } from '../data/wonders';
 import { availableSteps, remainingNeed } from '../engine/gameEngine';
-import { RES_ICON, RES_LABEL } from '../ui/labels';
+import { RES_LABEL } from '../ui/labels';
 import { RESOURCES, type PlayerState } from '../types/game';
 import { ResIcon } from './ResIcon';
 
@@ -57,11 +57,21 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
   const label = `${wonder.name} : ${player.doneSteps.length} étapes sur ${wonder.steps.length}`;
   const hint = !compact && !overview && onFocus && focus !== null && !player.wonderDone && (
     <div className="site-hint">
-      {waiting === focus
-        ? `✦ « ${wonder.steps[focus].name} » est remplie : sacrifie une carte du marché pour l'achever`
-        : `Chantier visé : « ${wonder.steps[focus].name} », il manque ${RESOURCES.filter((r) => remainingNeed(player, focus)[r])
-            .map((r) => `${remainingNeed(player, focus)[r]} ${RES_ICON[r]}`)
-            .join(' ')}${wonder.steps[focus].major ? ' puis un sacrifice ✦' : ''}.${art ? '' : ' Touche un autre bloc ouvert pour changer.'}`}
+      {waiting === focus ? (
+        <>« {wonder.steps[focus].name} » est remplie : sacrifie une carte du marché pour l'achever</>
+      ) : (
+        <>
+          <span className="sh-lead">Chantier visé : « {wonder.steps[focus].name} »</span>
+          <span className="sh-need">
+            il manque
+            {RESOURCES.filter((r) => remainingNeed(player, focus)[r]).map((r) => (
+              <span key={r} className="sh-res"><b>{remainingNeed(player, focus)[r]}</b><ResIcon r={r} /></span>
+            ))}
+            {wonder.steps[focus].major && <> puis un sacrifice</>}
+            {art ? '' : ' · touche un autre bloc ouvert pour changer'}
+          </span>
+        </>
+      )}
     </div>
   );
 

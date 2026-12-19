@@ -429,7 +429,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
           <span className="rb-head">
             <span className={`banner b-${ai.biome} ${me.biome === ai.biome ? 'edged' : ''}`} aria-hidden />
             <strong>{ai.name}</strong>
-            <span className="rb-see">Voir ›</span>
+            <span className="rb-see" aria-hidden><UiIcon name="eye" /></span>
           </span>
           <span className="rb-wonder">{rivalWonder.name.replace(/^(Les|Le|La|L’|L') ?/, '')} · {ai.doneSteps.length}/{rivalWonder.steps.length}</span>
           <span className="rb-bar"><i style={{ width: `${(100 * ai.doneSteps.length) / rivalWonder.steps.length}%` }} /></span>
@@ -490,7 +490,8 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
         </div>
       </footer>
       <button className="dock-journal" onClick={() => setMenu(true)} aria-label="Journal des actions">
-        {journal[0]?.text ?? 'Le journal des actions s’écrira ici.'}
+        <UiIcon name="journal" className="dj-ico" />
+        <span className="dj-text">{journal[0]?.text ?? 'Le journal des actions s’écrira ici.'}</span>
       </button>
 
       {selected !== null && myTurn && (
