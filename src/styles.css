@@ -2347,3 +2347,16 @@ button:focus:not(:focus-visible) { outline: none; }
 .rules-pile .rb-close { left: auto; right: max(1.2cqw, env(safe-area-inset-right)); top: 6cqw; z-index: 5; }
 @media (prefers-reduced-motion: reduce) { .rb-sheet.dessus { animation: none; } }
 .rb-sheet.dessous { translate: calc(var(--depth) * 1.6cqw) calc(var(--depth) * -0.7cqw); }
+/* Règles en feuilles (19/12 17h11) : la scène tient entièrement dans l'écran, quel que soit son format (plus de rognage en
+   haut et en bas sur les téléphones très allongés) ; onglets plus larges pour que les titres n'en sortent plus. */
+.rules-pile .rb-scene { width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; }
+.rules-pile .rb-tabs { left: max(1.2cqw, env(safe-area-inset-left)); right: 77cqw; top: 3cqw; bottom: 3cqw; }
+.rules-pile .rb-tab { font-size: min(0.86rem, 1.8cqw); padding-left: 2.6cqw; padding-right: 1.2cqw; overflow: hidden; }
+.rules-pile .rb-tab span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.rules-pile .rb-tab.on { margin-left: -0.8cqw; margin-right: -1.6cqw; }
+.rb-pile { left: 23.6cqw; width: 59cqw; top: 3cqw; height: 50cqw; }
+.rules-pile .rb-close { top: 3cqw; }
+.rules-pile .rb-scene { width: min(100vw, calc(100dvh * 2)); aspect-ratio: 2 / 1; }
+.rules-pile .rb-tabs { top: 2.6cqw; bottom: 2.6cqw; }
+.rb-pile { top: 2.4cqw; height: 45cqw; left: 23.6cqw; width: 61cqw; }
+.rules-pile .rb-close { top: 2.6cqw; }
