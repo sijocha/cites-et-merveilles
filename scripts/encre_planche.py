@@ -48,3 +48,5 @@ if __name__ == '__main__':
     al = cut(*PIECES[0][1:]) * 0.75
     save(al, '3', INK)
     save(al, '3_clair', CREAM)
+    # filet vertical (séparateurs de colonnes) : le filet simple pâle, tourné d'un quart de tour
+    save(np.rot90(al), '3_v', INK)
