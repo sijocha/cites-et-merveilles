@@ -2575,3 +2575,29 @@ button:focus:not(:focus-visible) { outline: none; }
 .app.game .mtrack .loot, .city-view .mtrack .loot { width: 24px; height: 24px; font-size: 0.74rem; letter-spacing: -0.02em; }
 .app.game .mtrack .loot img, .city-view .mtrack .loot img { filter: brightness(0.42) saturate(0.8) drop-shadow(0 1px 2px #000c); }
 .app.game .mtrack .loot, .city-view .mtrack .loot { font-family: Georgia, 'Times New Roman', serif; font-size: 0.66rem; }
+/* 20/12 : paliers militaires sortis de la rainure, posés juste à droite de la piste. */
+.app.game .mtrack .loot, .city-view .mtrack .loot { left: 100%; margin-left: 20px; translate: 0 -50%; }
+.wonder-tag, .wonder-view.stage .sites, .wonder-view.stage .site-hint { left: calc(var(--side) + 82px) !important; }
+/* 20/12 : les matériaux restent dans leurs cases de chantier (ils débordaient en gros blocs gris derrière les plaques). */
+.slot { overflow: hidden; }
+.slot .res-img { width: 100% !important; height: 100% !important; max-width: none; object-fit: contain; }
+/* 20/12 : toujours les vraies cartes (face peinte complète), dans l'éventail comme dans la disposition. */
+.mcard.real { padding: 0; border: none !important; border-radius: 0; background: none !important; box-shadow: none !important; overflow: visible; }
+.mcard.real .card-face { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; filter: drop-shadow(0 3px 6px #000b); }
+.mcard.real.takable .card-face { filter: drop-shadow(0 0 2px #e6c98f) drop-shadow(0 3px 6px #000b); }
+.mcard.real.selected .card-face { filter: drop-shadow(0 0 4px #ffcf7a) drop-shadow(0 0 2px #ffcf7a) drop-shadow(0 4px 8px #000); }
+.market .mcard { height: 110px; }
+.fan .mcard.fan-card.real { width: 84px; height: 125px; margin-left: -26px; }
+.fan .mcard.fan-card.real:first-child { margin-left: 0; }
+.fan .mcard.fan-card.real { margin-left: -38px; }
+.fan .mcard.fan-card.real:first-child { margin-left: 0; }
+.market-layout { bottom: calc(var(--bottom) + 168px) !important; }
+.wonder-view.stage .site-hint { max-width: none !important; }
+/* 20/12 relecture des cartes : titres toujours complets (taille ajustée à la longueur), symbole centré dans le médaillon, filet à l'encre. */
+.cf-name { width: 49%; text-overflow: clip; overflow: visible; }
+.cf-glyph { display: flex; align-items: center; justify-content: center; letter-spacing: 0; gap: 0.1em; }
+.card-face .cf-glyph .ico, .card-face .cf-glyph img { vertical-align: 0 !important; margin: 0; display: block; }
+.cf-family { border-top: none; padding-top: 3.2cqw; background: var(--encre-1) top center / 92% 2.4cqw no-repeat; opacity: 0.85; }
+.cf-glyph { top: 64.8%; }
+.cf-family { padding-top: 4.2cqw; background-size: 80% 2cqw; }
+.cf-glyph { font-size: 6.6cqw; }

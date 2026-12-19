@@ -8,6 +8,7 @@ import { getCard } from '../data/cards';
 import { canAfford, cardCost, isTakable } from '../engine/gameEngine';
 import { COIN, cardGlyph, FAMILY_CLASS } from '../ui/labels';
 import { IconText } from './ResIcon';
+import { CardFace } from './CardFace';
 import type { GameState, PlayerState } from '../types/game';
 
 interface Props {
@@ -21,7 +22,7 @@ interface Props {
 }
 
 const CARD_W = 74; // px : mêmes cartes que l’éventail, le marché entier est ensuite mis à l’échelle
-const CARD_H = 104;
+const CARD_H = 110;
 const ROW_STEP = 44; // décalage vertical entre deux rangées
 
 export function Market({ game, me, myTurn, selected, aiPick = null, onSelect }: Props) {
@@ -60,19 +61,21 @@ export function Market({ game, me, myTurn, selected, aiPick = null, onSelect }: 
           return (
             <button
               key={slot.id}
-              className={`mcard ${FAMILY_CLASS[card.family]} ${art ? 'painted' : ''} ${takable ? 'takable' : 'covered'} ${selected === slot.id ? 'selected' : ''} ${aiPick === slot.id ? 'ai-pick' : ''}`}
+              className={`mcard ${FAMILY_CLASS[card.family]} ${art ? 'painted real' : ''} ${takable ? 'takable' : 'covered'} ${selected === slot.id ? 'selected' : ''} ${aiPick === slot.id ? 'ai-pick' : ''}`}
               style={style}
               disabled={!takable || !myTurn}
               onClick={() => onSelect(slot.id)}
               aria-label={card.name}
             >
-              {art && <img className="mc-art" src={art.mini} alt="" draggable={false} />}
-              {art?.medallion && <img className="mc-med" src={art.medallion} alt="" draggable={false} />}
-              <span className="mc-glyph"><IconText text={cardGlyph(card.id)} /></span>
-              <span className="mc-name">{card.name}</span>
-              <span className={`mc-cost ${affordable ? 'ok' : 'ko'}`}>
-                {cardCost(game, me, card)}{art ? '' : COIN}
-              </span>
+              {art ? (
+                <CardFace cardId={card.id} cost={cardCost(game, me, card)} affordable={affordable} />
+              ) : (
+                <>
+                  <span className="mc-glyph"><IconText text={cardGlyph(card.id)} /></span>
+                  <span className="mc-name">{card.name}</span>
+                  <span className={`mc-cost ${affordable ? 'ok' : 'ko'}`}>{cardCost(game, me, card)}{COIN}</span>
+                </>
+              )}
             </button>
           );
         })}
@@ -96,17 +99,21 @@ export function MarketFan({ game, me, myTurn, selected, aiPick = null, onSelect 
         return (
           <button
             key={slot.id}
-            className={`mcard fan-card ${FAMILY_CLASS[card.family]} ${art ? 'painted' : ''} takable ${selected === slot.id ? 'selected' : ''} ${aiPick === slot.id ? 'ai-pick' : ''}`}
+            className={`mcard fan-card ${FAMILY_CLASS[card.family]} ${art ? 'painted real' : ''} takable ${selected === slot.id ? 'selected' : ''} ${aiPick === slot.id ? 'ai-pick' : ''}`}
             style={{ '--i': i - (cards.length - 1) / 2 } as React.CSSProperties}
             disabled={!myTurn}
             onClick={() => onSelect(slot.id)}
             aria-label={card.name}
           >
-            {art && <img className="mc-art" src={art.mini} alt="" draggable={false} />}
-              {art?.medallion && <img className="mc-med" src={art.medallion} alt="" draggable={false} />}
-            <span className="mc-glyph"><IconText text={cardGlyph(card.id)} /></span>
-            <span className="mc-name">{card.name}</span>
-            <span className={`mc-cost ${affordable ? 'ok' : 'ko'}`}>{cardCost(game, me, card)}{art ? '' : COIN}</span>
+              {art ? (
+                <CardFace cardId={card.id} cost={cardCost(game, me, card)} affordable={affordable} />
+              ) : (
+                <>
+                  <span className="mc-glyph"><IconText text={cardGlyph(card.id)} /></span>
+                  <span className="mc-name">{card.name}</span>
+                  <span className={`mc-cost ${affordable ? 'ok' : 'ko'}`}>{cardCost(game, me, card)}{COIN}</span>
+                </>
+              )}
           </button>
         );
       })}

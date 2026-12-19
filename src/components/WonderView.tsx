@@ -154,7 +154,8 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
                     style={{ left: `${scene.finale.left}%`, top: `${scene.finale.top}%`, width: `${scene.finale.width}%`, height: `${scene.finale.height}%`,
                       ...(inaugurate ? { animationDelay: `${0.8 + sorted.length * 0.38}s` } : {}) }} />
                 )}
-                {art.ghost.map((l) => inBiome(l, true))}
+                {/* 20/12 : plus de chantier ni de fantôme du bloc visé sur l'écran de jeu, seulement ce qui est bâti. */}
+                {!stage && art.ghost.map((l) => inBiome(l, true))}
                 {freshLayers.map(dust)}
                 {inaugurate && union && (
                   <div className="inaug-glow" style={{ left: `${union.x0}%`, top: `${union.y0}%`, width: `${union.x1 - union.x0}%`, height: `${union.y1 - union.y0}%`, animationDelay: `${0.8 + sorted.length * 0.38}s` }} />
@@ -168,7 +169,7 @@ export function WonderView({ player, focus = null, waiting = null, onFocus, comp
           <div className="scene-box">
             <div className="scene" style={{ '--ar': art.ratio } as CSSProperties}>
               {art.layers.map((l) => layer(l))}
-              {art.ghost.map((l) => layer(l, true))}
+              {!stage && art.ghost.map((l) => layer(l, true))}
               {freshLayers.map(dust)}
             </div>
           </div>

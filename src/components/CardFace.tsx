@@ -17,15 +17,17 @@ export function CardFace({ cardId, cost, affordable = true }: Props) {
   const art = cardArtFor(card.id);
   if (!art) return null;
   const effect = describeCard(card.id);
+  // Dans le médaillon, le symbole seul (les nombres sont écrits sur le parchemin).
+  const glyph = cardGlyph(card.id).replace(/[+\d]|\s?PV/g, '').trim();
   return (
     <div className={`card-face ${FAMILY_CLASS[card.family]}`} aria-label={`${card.name} : ${effect}`}>
       <img className="cf-illu" src={art.illu} alt="" draggable={false} />
       <img className="cf-overlay" src={art.overlay} alt="" draggable={false} />
       <span className={`cf-cost ${affordable ? '' : 'ko'}`}>{cost ?? card.coinCost}</span>
-      <span className="cf-name">{card.name}</span>
-      <span className="cf-glyph"><IconText text={cardGlyph(card.id)} /></span>
+      <span className="cf-name" style={{ fontSize: `${Math.min(5.2, (5.2 * 16.5) / card.name.length).toFixed(2)}cqw` }}>{card.name}</span>
+      {glyph && <span className="cf-glyph"><IconText text={glyph} /></span>}
       <span className="cf-text">
-        <span className="cf-effect"><IconText text={effect} /></span>
+        <span className="cf-effect" style={effect.length > 34 ? { fontSize: `${Math.max(4.4, 6.2 - (effect.length - 34) * 0.06).toFixed(2)}cqw` } : undefined}><IconText text={effect} /></span>
         <span className="cf-family">{FAMILY_LABEL[card.family]} · Âge {ROMAN[card.age]}</span>
       </span>
     </div>
