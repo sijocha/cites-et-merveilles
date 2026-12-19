@@ -1677,6 +1677,7 @@ html.calme .paper { animation: none; }
 :root {
   --wood: url('./assets/ui/panneau_bois.webp');
   --pl-longue: url('./assets/ui/plaque_longue.webp'); --pl-medaillon: url('./assets/ui/plaque_medaillon.webp'); --pl-moyenne: url('./assets/ui/plaque_moyenne.webp'); --pl-petite: url('./assets/ui/plaque_petite.webp'); --pl-petite2: url('./assets/ui/plaque_petite2.webp');
+  --parchemin: url('./assets/ui/parchemin.webp');
   --alveole: url('./assets/ui/piece_alveole.webp'); --alveole-lueur: url('./assets/ui/piece_alveole_lueur.webp'); --pion: url('./assets/ui/piece_pion.webp');
   --colonne: url('./assets/ui/colonne_science.webp');
   --piste: url('./assets/ui/piste_militaire.webp');
@@ -2040,3 +2041,10 @@ html.calme .paper { animation: none; }
 .stage-mode .scol .symbol.small { width: 17px; height: 17px; font-size: 0.5rem; }
 .cv-sci .symbol { width: 36px; height: 36px; font-size: 1.05rem; display: grid; place-items: center; }
 .app.game .pawn, .city-view .pawn { font-size: 0; width: 22px; height: 22px; background: var(--pion) center / contain no-repeat; filter: drop-shadow(0 2px 3px #000c); }
+/* Fiche cité sur le parchemin peint (scripts/parchemin.py) : bords en 9-slice, centre étiré. */
+.cv-board {
+  background: none !important; -webkit-mask: none !important; mask: none !important; rotate: 0.3deg;
+  border: 0 solid transparent; border-image: var(--parchemin) 110 fill / 34px stretch; filter: drop-shadow(0 8px 14px #000a);
+  padding: 26px 28px 22px;
+}
+.cv-col h3 { font-size: 0.7rem; letter-spacing: 0; }
