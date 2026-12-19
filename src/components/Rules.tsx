@@ -1,7 +1,7 @@
 // Règles du jeu, consultables à tout moment (menu de partie et accueil) : huit chapitres courts en onglets,
 // chacun tient dans l'écran sans défilement. Les nombres viennent de RULES : la page suit les réglages.
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { CARD_BACK_MINI } from '../data/cardArt';
+import { CARD_BACK } from '../data/cardArt';
 import { CARDS } from '../data/cards';
 import { COIN_ART } from '../data/coinArt';
 import { RULES } from '../engine/rules';
@@ -12,7 +12,14 @@ import { CardFace } from './CardFace';
 import { Ico, IconText, ResIcon } from './ResIcon';
 
 const plans = import.meta.glob<string>('../assets/plans/*.webp', { eager: true, query: '?url', import: 'default' });
-const PLAN = plans['../assets/plans/phare_peint.webp'] ?? plans['../assets/plans/phare.webp'];
+const planOf = (m: string) => plans[`../assets/plans/${m}_peint.webp`] ?? plans[`../assets/plans/${m}.webp`];
+const PLAN = planOf('phare');
+/** Un plan de merveille glissé sous la feuille, comme sur un bureau encombré ; il s'agrandit d'un toucher. */
+const planDeco = (m: string, cls: string, nom: string): Deco[] => {
+  const src = planOf(m);
+  return src ? [{ kind: 'sous', className: `rl-sous-plan ${cls}`, label: `Agrandir le plan : ${nom}`, node: <img src={src} alt="" />, zoom: <img className="rl-zoom-plan" src={src} alt={`Plan : ${nom}`} /> }] : [];
+};
+const PIECES: Deco[] = COIN_ART.bigPile ? [{ kind: 'epingle', className: 'rl-pin-pieces', label: 'Pièces', node: <img src={COIN_ART.bigPile} alt="" /> }] : [];
 
 /** Une carte d'exemple par famille (la première de l'Âge I), montrée glissée sous le parchemin. */
 const sample = (family: Family) => (CARDS.find((c) => c.family === family && c.age === 1) ?? CARDS.find((c) => c.family === family))!.id;
@@ -31,7 +38,7 @@ const CHAPTERS: { icon: string; title: string; layout?: string; decos?: Deco[]; 
     icon: '🏛️',
     title: 'Le but',
     layout: 'l-marge',
-    decos: PLAN ? [{ kind: 'epingle', className: 'rl-pin-plan', label: 'Agrandir le plan', node: <img src={PLAN} alt="" />, zoom: <img className="rl-zoom-plan" src={PLAN} alt="Plan du Phare" /> }] : [],
+    decos: [...planDeco('colosse', 'rl-plan-a', 'le Colosse'), ...planDeco('jardins', 'rl-plan-b', 'les Jardins')],
     body: (
       <>
         <p>Deux architectes rivaux bâtissent chacun leur merveille. Trois chemins mènent à la victoire :</p>
@@ -47,7 +54,7 @@ const CHAPTERS: { icon: string; title: string; layout?: string; decos?: Deco[]; 
   {
     icon: '⏳',
     title: 'Ton tour',
-    decos: COIN_ART.bigPile ? [{ kind: 'epingle', className: 'rl-pin-pieces', label: 'Pièces', node: <img src={COIN_ART.bigPile} alt="" /> }] : [],
+    decos: PIECES,
     body: (
       <ol>
         <li><b>Revenus</b> : le souverain te verse {RULES.salary} pièces, et tes bâtiments produisent.</li>
@@ -68,8 +75,9 @@ const CHAPTERS: { icon: string; title: string; layout?: string; decos?: Deco[]; 
     icon: '🂠',
     title: 'Le marché',
     decos: [
-      ...(CARD_BACK_MINI ? [{ kind: 'sous' as const, className: 'rl-sous rl-dos', label: 'Dos de carte', node: <img src={CARD_BACK_MINI} alt="" />, zoom: <img className="rl-zoom-dos" src={CARD_BACK_MINI} alt="Dos de carte" /> }] : []),
+      ...(CARD_BACK ? [{ kind: 'sous' as const, className: 'rl-sous rl-dos', label: 'Agrandir le dos de carte', node: <img src={CARD_BACK} alt="" />, zoom: <img className="rl-zoom-dos" src={CARD_BACK} alt="Dos de carte" /> }] : []),
       cardDeco('INFRASTRUCTURE', 'Agrandir la carte de Production', 'rl-sous-2'),
+      ...PIECES.map((d) => ({ ...d, className: 'rl-pin-pieces rl-pieces-bas' })),
     ],
     body: (
       <>
@@ -108,7 +116,7 @@ const CHAPTERS: { icon: string; title: string; layout?: string; decos?: Deco[]; 
     // Planche d'anatomie : les matériaux posés à même le parchemin, légendés à l'encre, mêlés au texte.
     decos: RESOURCES.map((r, k) => ({
       kind: 'epingle' as const, className: `rl-mat rl-mat-${k}`, label: RES_LABEL[r],
-      node: (<><ResIcon r={r} big /><span className="rl-mat-nom">{RES_LABEL[r]}<small>Âge {ROMAN[RULES.unlockAge[r]]}</small></span></>),
+      node: <ResIcon r={r} big />,
     })),
     body: (
       <>
@@ -151,7 +159,7 @@ const CHAPTERS: { icon: string; title: string; layout?: string; decos?: Deco[]; 
   {
     icon: '🏆',
     title: 'Le décompte',
-    decos: [cardDeco('PRESTIGE', 'Agrandir la carte Monument')],
+    decos: [cardDeco('PRESTIGE', 'Agrandir la carte Monument'), ...PIECES.map((d) => ({ ...d, className: 'rl-pin-pieces rl-pieces-bas' }))],
     body: (
       <ul>
         <li><b>Merveille</b> : les PV de chaque étape achevée, et +{RULES.firstWonderPv} pour la première achevée.</li>

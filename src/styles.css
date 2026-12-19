@@ -2443,7 +2443,7 @@ button:focus:not(:focus-visible) { outline: none; }
 /* Règles (19/12 17h35) : plus rien ne flotte. Les images sont posées sur la feuille (à cheval sur son bord, ou glissées
    dessous comme des cartes coincées), bougent avec elle, et s'agrandissent au premier plan quand on les touche. */
 .rules-pile .rl-deco { position: absolute; z-index: 3; margin: 0; padding: 0; border: none; background: none; box-shadow: none; line-height: 0; cursor: pointer; }
-.rules-pile .rl-deco img { display: block; width: 100%; height: auto; pointer-events: none; }
+.rules-pile .rl-deco > img { display: block; width: 100%; height: auto; pointer-events: none; }
 .rules-pile .rl-deco.rl-k-sous { z-index: -1; transition: translate 0.25s; }
 .rules-pile .rl-deco.rl-k-sous:active { translate: 1cqw 0; }
 .rules-pile .rl-deco .card-face { width: 100%; }
@@ -2482,3 +2482,23 @@ button:focus:not(:focus-visible) { outline: none; }
 
 .rules-pile .l-marge .rb-text { width: 84%; }
 .rules-pile .rl-grand-plan img { height: 100%; width: auto; }
+
+/* Règles (19/12 18h01) : un bureau encombré. Cartes et plans glissés sous la feuille, grands (au moins 2/3 de sa hauteur),
+   à peu près centrés sur sa hauteur ; matériaux sans légende ; pièces sur plusieurs pages. */
+.rl-sous { right: -21%; top: 15%; width: 31%; rotate: 6deg; }
+.rl-sous-2 { right: -22%; top: 24%; rotate: -3deg; }
+.rl-dos { right: -15%; top: 4%; width: 30%; rotate: 11deg; }
+.rl-dos img { border-radius: 1.2cqw; }
+.rules-pile .rl-pieces-bas { right: -9%; top: auto; bottom: -9%; width: 17%; rotate: 3deg; z-index: 4; }
+.rl-sous-plan { top: 3%; width: 46%; filter: drop-shadow(0 6px 8px #000a); }
+.rl-plan-a { right: -23%; rotate: 7deg; }
+.rl-plan-b { right: -14%; top: 14%; rotate: -4deg; }
+.rl-mat .res-icon, .rl-mat img { width: 8.6cqw !important; height: 8.6cqw !important; }
+.rl-mat-0 { left: 57%; top: 14%; } .rl-mat-1 { left: 78%; top: 10%; } .rl-mat-2 { left: 65%; top: 41%; } .rl-mat-3 { left: 83%; top: 46%; } .rl-mat-4 { left: 57%; top: 68%; }
+.rules-pile .rb-close { z-index: 40; }
+.rules-pile .rl-pieces-bas { bottom: -3%; right: -11%; }
+.rl-plan-a { top: 9%; }
+.rl-plan-b { top: 17%; }
+/* Icônes dans le texte d'une carte : elles ne doivent pas hériter de la règle des calques pleine carte (.card-face img). */
+.card-face .cf-text img, .card-face .cf-glyph img { position: static; inset: auto; width: auto; height: 1.25em; display: inline-block; vertical-align: -0.28em; }
+.card-face .cf-glyph img { height: 1.1em; }
