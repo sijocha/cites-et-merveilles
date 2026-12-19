@@ -199,6 +199,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
   const [settings, setSettings] = useState(false);
   const [rules, setRules] = useState(false);
   const weather = useHomeWeather();
+  const { calm } = useSettings();
   if (settings) return <SettingsPanel onClose={() => setSettings(false)} />;
   if (rules) return <Rules onClose={() => setRules(false)} />;
   const n = savedGames().filter((g) => g.status !== 'finished').length;
@@ -221,6 +222,8 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
       <WeatherBackdrop theme={weather} />
       <div className="home2-shade" aria-hidden />
       <Weather theme={weather} part="under" />
+      {/* Rayons de lumière derrière le logo : quelques bandes floues qui respirent lentement (opacité + transform seulement). */}
+      <div className={`home2-rays${calm ? ' calme' : ''}`} aria-hidden><i /><i /><i /><i /><i /></div>
       <header className="home2-title">
         <h1><img src={LOGO} alt="Cités & Merveilles" draggable={false} /></h1>
       </header>
