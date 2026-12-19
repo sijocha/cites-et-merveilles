@@ -2578,3 +2578,18 @@ button:focus:not(:focus-visible) { outline: none; }
 /* 20/12 : paliers militaires sortis de la rainure, posés juste à droite de la piste. */
 .app.game .mtrack .loot, .city-view .mtrack .loot { left: 100%; margin-left: 20px; translate: 0 -50%; }
 .wonder-tag, .wonder-view.stage .sites, .wonder-view.stage .site-hint { left: calc(var(--side) + 82px) !important; }
+/* 20/12 : les matériaux restent dans leurs cases de chantier (ils débordaient en gros blocs gris derrière les plaques). */
+.slot { overflow: hidden; }
+.slot .res-img { width: 100% !important; height: 100% !important; max-width: none; object-fit: contain; }
+/* 20/12 : toujours les vraies cartes (face peinte complète), dans l'éventail comme dans la disposition. */
+.mcard.real { padding: 0; border: none !important; border-radius: 0; background: none !important; box-shadow: none !important; overflow: visible; }
+.mcard.real .card-face { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; filter: drop-shadow(0 3px 6px #000b); }
+.mcard.real.takable .card-face { filter: drop-shadow(0 0 2px #e6c98f) drop-shadow(0 3px 6px #000b); }
+.mcard.real.selected .card-face { filter: drop-shadow(0 0 4px #ffcf7a) drop-shadow(0 0 2px #ffcf7a) drop-shadow(0 4px 8px #000); }
+.market .mcard { height: 110px; }
+.fan .mcard.fan-card.real { width: 84px; height: 125px; margin-left: -26px; }
+.fan .mcard.fan-card.real:first-child { margin-left: 0; }
+.fan .mcard.fan-card.real { margin-left: -38px; }
+.fan .mcard.fan-card.real:first-child { margin-left: 0; }
+.market-layout { bottom: calc(var(--bottom) + 168px) !important; }
+.wonder-view.stage .site-hint { max-width: none !important; }
