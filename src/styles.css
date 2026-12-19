@@ -2360,3 +2360,37 @@ button:focus:not(:focus-visible) { outline: none; }
 .rules-pile .rb-tabs { top: 2.6cqw; bottom: 2.6cqw; }
 .rb-pile { top: 2.4cqw; height: 45cqw; left: 23.6cqw; width: 61cqw; }
 .rules-pile .rb-close { top: 2.6cqw; }
+/* Règles v3 (19/12 17h17) : chaque onglet est cousu au bord gauche de SA feuille et sort de dessous le papier ;
+   la feuille choisie remonte sur la pile, les autres ne montrent que leur onglet ; l'illustration suit le texte. */
+.rules-pile .rb-tabs { display: none; }
+.rules-pile .rb-pile { left: 21.5cqw; width: 63cqw; top: 2.4cqw; height: 45cqw; }
+.rules-pile .rb-sheet {
+  border: none; border-image: none; padding: 0; filter: none; z-index: var(--z);
+  rotate: var(--tilt); translate: calc((7 - var(--z)) * -0.12cqw) calc((7 - var(--z)) * 0.1cqw);
+}
+.rules-pile .rb-sheet.dessus { z-index: 20; animation: feuille-posee 0.55s cubic-bezier(.2,.8,.25,1); }
+.rules-pile .rb-sheet.dessous { filter: none; }
+.rules-pile .rb-sheet.dessous > * { opacity: 1; }
+.rb-paper {
+  position: absolute; inset: 0; box-sizing: border-box; padding: 3.4cqw 3.6cqw 3.2cqw 3.8cqw; color: #2e2419;
+  border: 0 solid transparent; border-image: var(--parchemin-large) 90 110 fill / 2.6cqw 3.2cqw stretch;
+  filter: drop-shadow(0 4px 6px #0007);
+}
+.rules-pile .rb-sheet.dessous .rb-paper { filter: brightness(0.72) saturate(0.75) drop-shadow(0 3px 5px #0006); }
+.rules-pile .rb-tab {
+  position: absolute; left: -16.5cqw; width: 19cqw; top: calc(2.6cqw + var(--k) * 5.2cqw); height: 4.4cqw; max-height: none; margin: 0;
+  padding: 0 3.2cqw 0.2cqw 2.2cqw; font-size: min(0.86rem, 1.75cqw); overflow: hidden; z-index: 0;
+}
+.rules-pile .rb-tab span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.rules-pile .rb-tab.on { left: -17.6cqw; width: 20cqw; margin: 0; }
+.rules-pile .rb-sheet.dessous .rb-tab { filter: drop-shadow(0 2px 2px #000a) brightness(0.88); }
+.rules-pile .rb-sheet .rb-title { width: 27cqw; }
+.rules-pile .rb-sheet .rb-text { height: calc(100% - 7.6cqw); }
+.rules-pile .rb-text .rb-art { position: static; width: auto; height: auto; break-inside: avoid; display: flex; justify-content: center; padding: 0.8em 0 0; pointer-events: none; }
+.rules-pile .rb-text .rb-art .rl-plan { max-height: 13cqw; width: auto; }
+.rules-pile .rb-text .rb-art .rl-coin { max-height: 9cqw; }
+.rules-pile .rb-text .rb-art .rl-card img { width: 7cqw; }
+.rules-pile .rb-paper .rb-turn { bottom: 1.5cqw; }
+.rules-pile .rb-paper .rb-turn.prev { left: 3.8cqw; }
+.rules-pile .rb-paper .rb-turn.next { right: 3.6cqw; }
+.rules-pile .rb-sheet .rb-tab { pointer-events: auto; }

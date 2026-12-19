@@ -161,37 +161,43 @@ const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode 
   },
 ];
 
-// Règles en parchemins superposés (JONATHAN 19/12 17h05, à la place du livre) : sur l'ardoise, les chapitres en onglets de
-// tissu ; l'onglet choisi pose sa feuille par-dessus les précédentes, légèrement inclinée avec son texte.
+// Règles en parchemins superposés (JONATHAN 19/12) : une feuille de parchemin par chapitre, chacune avec son onglet de tissu
+// cousu sur son bord gauche. Toucher un onglet remonte sa feuille sur la pile (animation) ; les autres restent dessous,
+// seul leur onglet dépasse. Une feuille ne montre que son propre chapitre.
 const TAB_TONES = ['vert', 'bleu', 'ocre'];
-const TILTS = ['-0.8deg', '0.7deg', '-0.4deg', '1deg', '-1.1deg', '0.4deg'];
+const TILTS = [-0.6, 0.5, -0.3, 0.7, -0.8, 0.3, -0.5, 0.6];
 
 export function Rules({ onClose }: { onClose: () => void }) {
-  const [pile, setPile] = useState<number[]>([2, 1, 0]);
-  const i = pile[pile.length - 1];
-  const go = (k: number) => setPile((p) => (p[p.length - 1] === k ? p : [...p.filter((x) => x !== k), k].slice(-3)));
+  // ordre de la pile, du dessous au dessus ; le premier chapitre est posé sur les autres
+  const [order, setOrder] = useState<number[]>(() => CHAPTERS.map((_, k) => CHAPTERS.length - 1 - k));
+  const i = order[order.length - 1];
+  const go = (k: number) => setOrder((o) => (o[o.length - 1] === k ? o : [...o.filter((x) => x !== k), k]));
   return (
     <div className="rules-book rules-pile" role="dialog" aria-label="Règles du jeu">
       <div className="rb-scene">
-        <nav className="rb-tabs" role="tablist" aria-label="Chapitres">
-          {CHAPTERS.map((c, k) => (
-            <button key={c.title} role="tab" aria-selected={k === i} className={`rb-tab ${k === i ? 'on' : TAB_TONES[k % 3]}`} onClick={() => go(k)}>
-              <span aria-hidden><IconText text={c.icon} /></span>
-              <span>{c.title}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="rb-pile">
-          {pile.map((k, n) => {
-            const top = n === pile.length - 1;
-            const c = CHAPTERS[k];
+        <div className="rb-pile" role="tablist" aria-label="Chapitres">
+          {CHAPTERS.map((c, k) => {
+            const top = k === i;
             return (
-              <article key={k} className={`rb-sheet ${top ? 'dessus' : 'dessous'}`} aria-hidden={!top} style={{ '--depth': pile.length - 1 - n, '--tilt': TILTS[k % TILTS.length] } as CSSProperties}>
-                <h2 className="rb-title"><IconText text={c.icon} /> {c.title}</h2>
-                <div className="rb-text">{c.body}</div>
-                {c.art && <div className="rb-art">{c.art}</div>}
-                {top && k > 0 && <button className="rb-turn prev" onClick={() => go(k - 1)}>‹ {CHAPTERS[k - 1].title}</button>}
-                {top && k < CHAPTERS.length - 1 && <button className="rb-turn next" onClick={() => go(k + 1)}>{CHAPTERS[k + 1].title} ›</button>}
+              <article key={c.title} className={`rb-sheet ${top ? 'dessus' : 'dessous'}`}
+                style={{ '--k': k, '--z': order.indexOf(k), '--tilt': `${top ? TILTS[k] : TILTS[k] * 0.6}deg` } as CSSProperties}>
+                <button role="tab" aria-selected={top} className={`rb-tab ${top ? 'on' : TAB_TONES[k % 3]}`} onClick={() => go(k)}>
+                  <span aria-hidden><IconText text={c.icon} /></span>
+                  <span>{c.title}</span>
+                </button>
+                <div className="rb-paper" aria-hidden={!top}>
+                  {top && (
+                    <>
+                      <h2 className="rb-title"><IconText text={c.icon} /> {c.title}</h2>
+                      <div className="rb-text">
+                        {c.body}
+                        {c.art && <div className="rb-art">{c.art}</div>}
+                      </div>
+                      {k > 0 && <button className="rb-turn prev" onClick={() => go(k - 1)}>‹ {CHAPTERS[k - 1].title}</button>}
+                      {k < CHAPTERS.length - 1 && <button className="rb-turn next" onClick={() => go(k + 1)}>{CHAPTERS[k + 1].title} ›</button>}
+                    </>
+                  )}
+                </div>
               </article>
             );
           })}
