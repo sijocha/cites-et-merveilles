@@ -20,7 +20,8 @@ function Choice<T extends string>({ label, value, options, onChange }: { label: 
   );
 }
 
-export function SettingsPanel({ onClose }: { onClose: () => void }) {
+/** Les lignes de réglages seules : posées dans la fenêtre des réglages, ou comme une feuille du menu de partie. */
+export function SettingsRows() {
   const [s, setS] = useState<Settings>(loadSettings);
   const [market, setMarket] = useState(localStorage.getItem(MARKET_KEY) === 'tiroir' ? 'tiroir' : 'fixe');
   const [name, setName] = useState(loadArchitect().name);
@@ -31,43 +32,51 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
     saveSettings(next);
   };
   return (
+    <>
+    <Choice label="Rythme du rival (IA)" value={s.aiSpeed} options={[['lent', 'Posé'], ['normal', 'Normal'], ['rapide', 'Rapide']]} onChange={(aiSpeed) => set({ aiSpeed })} />
+    <Choice label="Résumé du tour adverse" value={s.turnBanner} options={[['long', '6 s'], ['court', '3 s'], ['aucun', 'Aucun']]} onChange={(turnBanner) => set({ turnBanner })} />
+    <Choice
+      label="Disposition du marché"
+      value={market}
+      options={[['fixe', 'Affichée'], ['tiroir', 'Masquée']]}
+      onChange={(v) => {
+        localStorage.setItem(MARKET_KEY, v);
+        setMarket(v);
+      }}
+    />
+    <Choice label="Animations" value={s.calm ? 'calme' : 'pleines'} options={[['pleines', 'Toutes'], ['calme', 'Réduites']]} onChange={(v) => set({ calm: v === 'calme' })} />
+    <div className="st-row">
+      <span className="st-label">Nom de l'architecte</span>
+      <input
+        className="st-input"
+        value={name === 'Toi' ? '' : name}
+        placeholder="Ton nom"
+        maxLength={18}
+        onChange={(e) => {
+          setName(e.target.value);
+          localStorage.setItem(ARCHITECT_KEY, JSON.stringify({ ...loadArchitect(), name: e.target.value.trim() || 'Toi' }));
+        }}
+      />
+    </div>
+    <div className="st-row">
+      <span className="st-label">Tutoriel</span>
+      <button className={`st-ink ${tuto ? 'on' : ''}`} disabled={tuto} onClick={() => { localStorage.removeItem(TUTORIAL_KEY); setTuto(true); }}>
+        {tuto ? 'Il s’affichera à la prochaine partie ✓' : 'Le revoir à la prochaine partie'}
+      </button>
+    </div>
+    </>
+  );
+}
+
+export function SettingsPanel({ onClose }: { onClose: () => void }) {
+  return (
     <div className="menu-backdrop st-backdrop" onClick={onClose}>
       <div className="settings" role="dialog" aria-label="Réglages" onClick={(e) => e.stopPropagation()}>
         <header className="st-head">
           <button className="st-back" onClick={onClose}>‹ Retour</button>
           <h1>Réglages</h1>
         </header>
-        <Choice label="Rythme du rival (IA)" value={s.aiSpeed} options={[['lent', 'Posé'], ['normal', 'Normal'], ['rapide', 'Rapide']]} onChange={(aiSpeed) => set({ aiSpeed })} />
-        <Choice label="Résumé du tour adverse" value={s.turnBanner} options={[['long', '6 s'], ['court', '3 s'], ['aucun', 'Aucun']]} onChange={(turnBanner) => set({ turnBanner })} />
-        <Choice
-          label="Disposition du marché"
-          value={market}
-          options={[['fixe', 'Affichée'], ['tiroir', 'Masquée']]}
-          onChange={(v) => {
-            localStorage.setItem(MARKET_KEY, v);
-            setMarket(v);
-          }}
-        />
-        <Choice label="Animations" value={s.calm ? 'calme' : 'pleines'} options={[['pleines', 'Toutes'], ['calme', 'Réduites']]} onChange={(v) => set({ calm: v === 'calme' })} />
-        <div className="st-row">
-          <span className="st-label">Nom de l'architecte</span>
-          <input
-            className="st-input"
-            value={name === 'Toi' ? '' : name}
-            placeholder="Ton nom"
-            maxLength={18}
-            onChange={(e) => {
-              setName(e.target.value);
-              localStorage.setItem(ARCHITECT_KEY, JSON.stringify({ ...loadArchitect(), name: e.target.value.trim() || 'Toi' }));
-            }}
-          />
-        </div>
-        <div className="st-row">
-          <span className="st-label">Tutoriel</span>
-          <button className={`st-ink ${tuto ? 'on' : ''}`} disabled={tuto} onClick={() => { localStorage.removeItem(TUTORIAL_KEY); setTuto(true); }}>
-            {tuto ? 'Il s’affichera à la prochaine partie ✓' : 'Le revoir à la prochaine partie'}
-          </button>
-        </div>
+        <SettingsRows />
       </div>
     </div>
   );

@@ -50,3 +50,8 @@ if __name__ == '__main__':
     save(al, '3_clair', CREAM)
     # filet vertical (séparateurs de colonnes) : le filet simple pâle, tourné d'un quart de tour
     save(np.rot90(al), '3_v', INK)
+    # ovale fermé (sélection des réglages) : l'ovale de la planche superposé à lui-même tourné d'un demi-tour, pour boucher l'ouverture
+    ov = np.asarray(Image.open('src/assets/ui/encre_ovale.webp').convert('RGBA'))
+    rot = np.rot90(ov, 2)
+    ferme = ov.copy(); m = rot[..., 3] > ov[..., 3]; ferme[m] = rot[m]
+    Image.fromarray(ferme, 'RGBA').save('src/assets/ui/encre_ovale_ferme.webp', quality=90)

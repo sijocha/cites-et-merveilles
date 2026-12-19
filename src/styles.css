@@ -2282,3 +2282,68 @@ button:focus:not(:focus-visible) { outline: none; }
 .city-view .cv-col + .cv-col { background: none; }
 .city-view .cv-col + .cv-col::before { content: ''; position: absolute; left: 0; top: 2%; bottom: 2%; width: 4px; background: #5a412870; pointer-events: none;
   -webkit-mask: var(--encre-3v) center / 100% 100% no-repeat; mask: var(--encre-3v) center / 100% 100% no-repeat; }
+/* Réglages (19/12 17h02) : ovales fermés et entiers, encre adoucie, en-tête sans filet, « Retour » et « Réglages » alignés. */
+.st-head { background: none; padding-bottom: 4px; margin-bottom: 4px; align-items: center; }
+.st-head .st-back, .settings .st-head h1 { height: 36px; min-height: 36px; display: inline-flex; align-items: center; line-height: 1; }
+.st-head .st-back { padding: 0 16px; }
+.settings .st-head h1 { padding-top: 3px; }
+.settings .st-row { position: relative; background: none !important; }
+.settings .st-row:not(:last-child)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--encre-3) center / 100% 100% no-repeat; opacity: 0.45; pointer-events: none; }
+.settings .st-seg { padding: 0 8px 0 4px; }
+.settings .st-seg button.on::after { inset: -3px -9px -1px; background-image: url('./assets/ui/encre_ovale_ferme.webp'); opacity: 0.55; }
+.st-ink { position: relative; background: none; }
+.st-ink:not(:disabled)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--encre-1) center / 100% 100% no-repeat; opacity: 0.5; }
+.settings .st-input { background-image: none !important; position: relative; }
+.settings .st-row:has(.st-input) .st-input { box-shadow: inset 0 -1px 0 #5a412844 !important; }
+.settings .st-seg { gap: 14px; }
+.settings .st-seg button + button::before { left: -10px; }
+/* Feuilles empilées du menu de partie (19/12 17h04) : l'onglet choisi pose sa feuille par-dessus, inclinée, avec le texte ;
+   les autres restent dessous, plus sombres et décalées. */
+.desk-sheets .psheet { transition: rotate 0.35s ease, translate 0.35s ease, filter 0.35s ease; transform-origin: 30% 80%; }
+.desk-sheets .psheet.page-journal { --tilt: 0.7deg; }
+.desk-sheets .psheet.page-reglages { --tilt: -1.1deg; }
+.desk-sheets .psheet.dessus { z-index: 2; rotate: var(--tilt); animation: feuille-posee 0.5s cubic-bezier(.2,.8,.25,1); }
+.desk-sheets .psheet.dessous { z-index: 1; pointer-events: none; rotate: calc(var(--tilt) * -2.4 + 1.6deg); translate: calc(var(--depth) * 10px) calc(var(--depth) * 8px); filter: brightness(0.72) saturate(0.7); }
+.desk-sheets .psheet.dessous > * { opacity: 0.55; }
+.desk-sheets .psheet.under { z-index: 0; }
+.desk-sheets .ribbon { z-index: 4; }
+@keyframes feuille-posee {
+  0% { translate: 70px -34px; rotate: 7deg; scale: 1.05; opacity: 0.2; filter: brightness(1.15) drop-shadow(0 26px 22px #0008); }
+  60% { opacity: 1; }
+  100% { translate: 0 0; rotate: var(--tilt); scale: 1; filter: none; }
+}
+.desk-tabs > .ftab.on { translate: 12px 0 !important; filter: brightness(1.15) drop-shadow(0 3px 4px #000c); }
+/* Réglages posés comme une feuille du menu */
+.settings.st-embed { position: static; width: auto; max-height: none; margin: 4px 0 0; padding: 0 !important; rotate: 0deg; border: none !important; border-image: none !important; filter: none; overflow: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; font-size: 0.92em; }
+.settings.st-embed .st-row { grid-template-columns: minmax(0, 1fr) auto; min-height: 34px; }
+.settings.st-embed .st-input { width: 220px; }
+@media (prefers-reduced-motion: reduce) { .desk-sheets .psheet.dessus { animation: none; } }
+.desk-sheets .psheet.page-journal.dessous { rotate: 2.6deg; }
+.desk-sheets .psheet.page-reglages.dessous { rotate: -2.2deg; }
+.desk-sheets .psheet.dessous { translate: calc(var(--depth) * 16px) calc(var(--depth) * 10px); }
+/* Règles en parchemins superposés (19/12 17h05) : ardoise, onglets à gauche, feuilles de parchemin peint empilées ;
+   la feuille du chapitre choisi se pose par-dessus avec son texte incliné, les deux précédentes restent dessous. */
+.rules-pile { background: var(--ardoise) center / cover no-repeat, #3a3733; }
+.rules-pile::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 80px #000b; }
+.rules-pile .rb-scene { background: none; }
+.rules-pile .rb-tabs { top: 6cqw; bottom: 6cqw; right: 79.5cqw; }
+.rb-pile { position: absolute; left: 20.6cqw; width: 61.5cqw; top: 5.4cqw; height: 45cqw; }
+.rb-sheet {
+  position: absolute; inset: 0; box-sizing: border-box; padding: 3.6cqw 3.6cqw 3.4cqw 3.8cqw; color: #2e2419;
+  border: 0 solid transparent; border-image: var(--parchemin-large) 90 110 fill / 2.6cqw 3.2cqw stretch;
+  rotate: var(--tilt); transform-origin: 35% 85%; filter: drop-shadow(0 8px 12px #000a);
+  transition: rotate 0.4s ease, translate 0.4s ease, filter 0.4s ease;
+}
+.rb-sheet.dessus { z-index: 3; animation: feuille-posee 0.55s cubic-bezier(.2,.8,.25,1); }
+.rb-sheet.dessous { z-index: calc(2 - var(--depth)); pointer-events: none; rotate: calc(var(--tilt) * -2.6); translate: calc(var(--depth) * 1.3cqw) calc(var(--depth) * 0.9cqw);
+  filter: brightness(0.66) saturate(0.7) drop-shadow(0 6px 10px #0009); }
+.rb-sheet.dessous > * { opacity: 0.45; }
+.rb-sheet .rb-title { width: 26cqw; }
+.rb-sheet .rb-text { height: calc(100% - 8cqw); }
+.rb-sheet .rb-art { right: 3.6cqw; bottom: 5.4cqw; }
+.rb-sheet .rb-turn { bottom: 1.6cqw; }
+.rb-sheet .rb-turn.prev { left: 3.8cqw; }
+.rb-sheet .rb-turn.next { right: 3.6cqw; }
+.rules-pile .rb-close { left: auto; right: max(1.2cqw, env(safe-area-inset-right)); top: 6cqw; z-index: 5; }
+@media (prefers-reduced-motion: reduce) { .rb-sheet.dessus { animation: none; } }
+.rb-sheet.dessous { translate: calc(var(--depth) * 1.6cqw) calc(var(--depth) * -0.7cqw); }
