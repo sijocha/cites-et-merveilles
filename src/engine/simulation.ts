@@ -19,7 +19,7 @@ export const playAIGame = ({ biomes, strategies, seed }: SimGame): GameState => 
   );
   for (const p of [0, 1] as PlayerIndex[]) {
     const c = state.prologue[p];
-    state = choosePrologue(state, p, c.wonders[seed % 2], c.origins[(seed >> 1) % 2]);
+    state = choosePrologue(state, p, c.wonders[seed % 2], c.origins[(seed >>> 1) % 2]);
   }
   let guard = 0;
   while (state.phase !== 'finished') {

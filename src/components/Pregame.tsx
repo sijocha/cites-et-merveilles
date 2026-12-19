@@ -181,7 +181,7 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
     const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
     let g = createGame([{ name: arch.name, biome }, { name: aiName(seed), isAI: true }], seed);
     const ai = g.prologue[1];
-    g = choosePrologue(g, 1, ai.wonders[seed % 2], ai.origins[(seed >> 1) % 2]);
+    g = choosePrologue(g, 1, ai.wonders[seed % 2], ai.origins[(seed >>> 1) % 2]);
     enterPrologue(g);
   };
 
@@ -256,8 +256,8 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
                 onClick={() => setBiome(id)}
                 disabled={dieMode === 'rapide'}
               >
-                <span className="pg-banner pg-land-banner" style={bannerStyle(arch.banner, LAND_TINT[id])} aria-hidden><i /></span>
                 <span className="pg-land-text">
+                  <span className="pg-banner pg-land-banner" style={bannerStyle(arch.banner, LAND_TINT[id])} aria-hidden><i /></span>
                   <strong>{BIOMES[id].name}</strong>
                   <span>{BIOMES[id].description}</span>
                 </span>
@@ -305,14 +305,21 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
 
       {stage === 3 && game && wonder && (
         <section className="pg-body pg-merveille">
-          <div className="pg-wonder-tabs">
-            <span className="pg-hint">Deux plans t'attendent :</span>
-            {game.prologue[0].wonders.map((id) => (
-              <button key={id} className={wonder === id ? 'on' : ''} onClick={() => setWonder(id)}>{getWonder(id).name}</button>
-            ))}
-            <p className="pg-hint">La merveille achevée ne se révèle qu'une fois bâtie.</p>
+          {/* Les plans peints empilés : chaque drapeau dépasse de sous la pile, le plan choisi vient se poser dessus. */}
+          <div className="pg-plans">
+            <div className="pg-plan-flags" role="radiogroup" aria-label="Deux plans t'attendent">
+              {game.prologue[0].wonders.map((id, k) => (
+                <button key={id} role="radio" aria-checked={wonder === id} className={`pg-plan-flag ${wonder === id ? 'on' : k ? 'bleu' : 'vert'}`} onClick={() => setWonder(id)}>
+                  {getWonder(id).name}
+                </button>
+              ))}
+            </div>
+            <div className="pg-plan-stack">
+              {game.prologue[0].wonders.map((id, k) => (
+                <Papyrus key={id} wonderId={id} on={wonder === id} tilt={k ? 1 : -1} />
+              ))}
+            </div>
           </div>
-          <Papyrus wonderId={wonder} />
           <WonderLegend wonderId={wonder} />
           <footer className="pg-foot">
             <button className="pg-back" onClick={() => setStage(2)}>‹ Retour</button>
@@ -375,11 +382,9 @@ function Die({ face, rolling }: { face: number; rolling: boolean }) {
           <stop offset="0" stopColor="#4a1d10" />
           <stop offset="1" stopColor="#8a3e26" />
         </radialGradient>
-        <filter id="die-grain"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="4" /><feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0.35 0" /><feComposite in2="SourceGraphic" operator="in" /></filter>
       </defs>
       <rect x="10" y="12" width="82" height="82" rx="18" fill="#6b5536" />
       <rect x="8" y="8" width="82" height="82" rx="18" fill="url(#die-face)" stroke="#5a4128" strokeWidth="1.5" />
-      <rect x="8" y="8" width="82" height="82" rx="18" fill="#000" filter="url(#die-grain)" />
       <path d="M22 13 Q49 9 76 13" stroke="#fffaf0" strokeOpacity="0.7" strokeWidth="2" fill="none" strokeLinecap="round" />
       {pips[face].map(([x, y], i) => (
         <g key={i}>
@@ -391,16 +396,13 @@ function Die({ face, rolling }: { face: number; rolling: boolean }) {
   );
 }
 
-/** Plan de l'architecte sur papyrus : l'élévation de face tirée du gabarit 3D. */
-function Papyrus({ wonderId }: { wonderId: string }) {
+/** Plan de l'architecte peint sur parchemin (Gemini, pastilles d'étapes incluses) ; à défaut, l'élévation du gabarit 3D. */
+function Papyrus({ wonderId, on, tilt }: { wonderId: string; on: boolean; tilt: number }) {
   const w = getWonder(wonderId);
-  const src = planOf(wonderId);
+  const painted = plans[`../assets/plans/${wonderId}_peint.webp`];
+  const src = painted ?? planOf(wonderId);
   return (
-    <figure className="papyrus" key={wonderId}>
-      <figcaption>
-        <span>Plan de l'architecte · élévation</span>
-        <strong>{w.name}</strong>
-      </figcaption>
+    <figure className={`papyrus ${painted ? 'peint' : ''} ${on ? 'on' : ''}`} style={{ '--tilt': tilt } as CSSProperties} aria-hidden={!on}>
       {src ? <img src={src} alt={`Plan de ${w.name} vu de face`} draggable={false} /> : <div className="papyrus-empty">Plan à venir</div>}
     </figure>
   );
@@ -412,11 +414,12 @@ function WonderLegend({ wonderId }: { wonderId: string }) {
   const totals = RESOURCES.map((r) => [r, w.steps.reduce((s, st) => s + (st.recipe[r] ?? 0), 0)] as const).filter(([, n]) => n);
   return (
     <section className="pg-legend" aria-label="Étapes de la merveille">
-      <h2>{w.steps.length} étapes · {pv} PV <small>+{RULES.firstWonderPv} si tu es le premier</small></h2>
+      <h2 className="pg-legend-name">{w.name}</h2>
+      <h3>{w.steps.length} étapes · {pv} PV <small>+{RULES.firstWonderPv} si tu es le premier</small></h3>
       <ol>
         {w.steps.map((st, i) => (
           <li key={i}>
-            <span>{st.major && '✦ '}{st.name}</span>
+            <span><em>{i + 1}.</em> {st.major && '✦ '}{st.name}</span>
             <b>{st.pv} PV</b>
           </li>
         ))}

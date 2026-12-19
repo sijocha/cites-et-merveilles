@@ -1335,7 +1335,6 @@ html.calme .turn-card { animation: none; }
   border: 1px solid transparent; border-image: var(--frame-btn) 8 / 8px stretch; border-radius: 0; clip-path: var(--notch-s);
   background: linear-gradient(#34302b, #24211e 60%, #1c1a17); box-shadow: none;
 }
-.gm-items button:not(.primary):active, .sheet-actions button:not(.link):not(.primary):not(:disabled):active, .home2-tools .install:active, .mode-alt:active, .pg-back:active, .rv-back:active, .ol-open:active { border-image-source: var(--frame-btn-hi); }
 /* Icône dans un petit carré sombre, comme la case « LV » de la réf. */
 .gm-items button .ui-icon { box-sizing: content-box; padding: 5px; width: 18px; height: 18px; background: #15130f; border: 1px solid #c9a96e55; }
 .gm-items button.primary .ui-icon { background: #00000022; border-color: #2a1f1366; }
@@ -2048,3 +2047,193 @@ html.calme .paper { animation: none; }
   padding: 26px 28px 22px;
 }
 .cv-col h3 { font-size: 0.7rem; letter-spacing: 0; }
+
+/* ===================== Retours de JONATHAN, 19/12 ===================== */
+/* Traits d'encre (scripts/traits_encre.py, provisoires en attendant la planche Gemini « N ») : toutes les lignes horizontales. */
+:root {
+  --encre-1: url('./assets/ui/encre_1.webp'); --encre-2: url('./assets/ui/encre_2.webp'); --encre-3: url('./assets/ui/encre_3.webp');
+  --encre-1c: url('./assets/ui/encre_1_clair.webp'); --encre-2c: url('./assets/ui/encre_2_clair.webp'); --encre-3c: url('./assets/ui/encre_3_clair.webp');
+  --encre-ovale: url('./assets/ui/encre_ovale.webp');
+}
+.pile, .desk, .pregame { --ink-line1: var(--encre-1); --ink-line2: var(--encre-3); }
+/* Drapeaux de tissu : au toucher, ils s'éclairent seulement ; plus d'enfoncement ni de cadre de bouton qui apparaît. */
+* { -webkit-tap-highlight-color: transparent; }
+button:focus:not(:focus-visible) { outline: none; }
+.primary:active, .st-btn:active, .home2-tools .install:active, .mode-alt:active, .pg-back:active, .rv-back:active, .ol-open:active,
+.sheet-actions button:active, .gm-items button:active, .desk-tabs > .ftab:active, .pg-steps span:active, .rb-tab:active, .pg-plan-flag:active, .st-back:active {
+  transform: none !important; translate: none !important; box-shadow: none !important; border-color: transparent !important;
+  filter: brightness(1.18) drop-shadow(0 2px 2px #0009) !important;
+}
+.desk-tabs > .ftab:nth-child(odd):active { translate: -4px 0 !important; }
+.desk-tabs > .ftab:nth-child(even):active { translate: 3px 0 !important; }
+
+/* Accueil : logo centré en hauteur dans sa colonne, plus de sous-titre ; numéro de version en bas au centre. */
+.home2 .home2-title { top: 0; bottom: 64px; justify-content: center; }
+.home2-version { top: auto; right: auto; left: 50%; translate: -50% 0; bottom: max(1px, env(safe-area-inset-bottom)); font-size: 0.68rem; line-height: 1; opacity: 0.8; letter-spacing: 0.08em; }
+.home2 .home2-foot { bottom: max(15px, env(safe-area-inset-bottom)); }
+/* « Partie complète » : texte centré dans son onglet ocre. */
+.home2 .mode.main .mode-alt { display: flex; align-items: center; justify-content: center; min-height: 34px; height: 34px; padding: 0 16px 2px 26px; line-height: 1; }
+.home2 .mode.main .primary { display: flex; align-items: center; justify-content: center; line-height: 1; padding-bottom: 2px; }
+
+/* Fond neutre (ardoise peinte) : écran « Tourne ton téléphone », réglages, menu de partie. Plus de bois nulle part. */
+.rotate-hint { background: var(--ardoise) center / cover no-repeat, #3a3733 !important; box-shadow: inset 0 0 80px #000a; }
+.rotate-hint h2, .rotate-hint p { text-shadow: 0 1px 3px #000c; }
+.st-backdrop, .desk-backdrop { background: var(--ardoise) center / cover no-repeat, #3a3733 !important; }
+.st-backdrop::after, .desk-backdrop::after { content: ''; position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 70px #000b; }
+
+/* Réglages : parchemin peint, filets d'encre, choix écrits à l'encre (le choix retenu entouré), bouton retour. */
+.settings {
+  width: min(92vw, 600px); max-height: calc(100dvh - 16px); margin: auto; gap: 0; rotate: -0.3deg; color: #2e2419;
+  background: none !important; -webkit-mask: none !important; mask: none !important; clip-path: none !important;
+  border: 0 solid transparent !important; border-image: var(--parchemin) 110 fill / 30px stretch !important;
+  padding: 16px 30px 18px !important; filter: drop-shadow(0 10px 16px #000b);
+}
+.settings::before, .settings::after { content: none !important; }
+.st-head { display: flex; align-items: center; gap: 14px; padding-bottom: 6px; margin-bottom: 2px; background: var(--encre-2) bottom / 100% 7px no-repeat; }
+.settings h1 { margin: 0; padding: 0; border: none; color: #2e2419; font-size: 1.35rem; }
+.settings h1::before { content: none !important; }
+.st-back {
+  min-height: 34px; padding: 0 16px 2px 16px; color: #f4ecd8; font-family: 'IM Fell English SC', 'IM Fell English', serif; font-size: 0.95rem;
+  background: none; border: 0 solid transparent; border-image: var(--tab-blue-sq) 0 40 0 40 fill / 0 12px 0 12px stretch;
+  text-shadow: 0 1px 2px #000d; filter: drop-shadow(0 2px 2px #0008);
+}
+.settings .st-row { min-height: 38px; padding: 3px 0 5px; border: none; background: var(--encre-3) bottom / 100% 5px no-repeat !important; display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+.settings .st-row:last-child { background: none !important; }
+.settings .st-label { font-size: 0.95rem; color: #2e2419; }
+.settings .st-seg { justify-self: end; display: flex; gap: 2px; background: none !important; border: none !important; box-shadow: none !important; padding: 0; border-radius: 0; }
+.settings .st-seg button {
+  position: relative; min-height: 32px; padding: 0 12px; background: none !important; border: none !important; border-image: none !important;
+  color: #7a6448; text-shadow: none !important; font-family: 'IM Fell English', Georgia, serif; font-size: 0.98rem; letter-spacing: 0; box-shadow: none !important;
+}
+.settings .st-seg button + button::before { content: '·'; position: absolute; left: -3px; color: #9a8466; }
+.settings .st-seg button.on { color: #7a2c1a; font-weight: 400; }
+.settings .st-seg button.on::after { content: ''; position: absolute; inset: -1px -4px 0; background: var(--encre-ovale) center / 100% 100% no-repeat; pointer-events: none; }
+.settings .st-input { justify-self: end; width: 300px; height: 32px; background: #fff3d655 !important; border: none !important; box-shadow: none !important; border-radius: 0;
+  color: #2e2419; font-family: 'IM Fell English', Georgia, serif; font-size: 1rem; padding: 0 8px; background-image: var(--encre-3) !important; background-position: bottom !important; background-size: 100% 5px !important; background-repeat: no-repeat !important; }
+.settings .st-input::placeholder { color: #8a7458; font-style: italic; }
+.st-ink { justify-self: end; min-height: 32px; padding: 0 2px 2px; background: var(--encre-1) bottom / 100% 5px no-repeat; border: none; color: #7a2c1a; font-family: 'IM Fell English', Georgia, serif; font-size: 0.98rem; font-style: italic; }
+.st-ink:disabled { background: none; color: #5d6b3a; }
+
+/* Menu de partie : ardoise en fond, la feuille de journal en parchemin peint, filets d'encre. */
+.desk { border-image: none !important; background: none; padding: 18px 20px; max-height: 380px; }
+.desk-sheets { filter: drop-shadow(0 10px 14px #000b); }
+.psheet { background: none !important; -webkit-mask: none !important; mask: none !important; border: 0 solid transparent; border-image: var(--parchemin) 110 fill / 30px stretch; padding: 26px 34px 24px 36px; }
+.psheet::after { content: none; }
+.psheet.under { border-image: var(--parchemin) 110 fill / 30px stretch; filter: brightness(0.62) saturate(0.6); }
+.desk .ink-title { background-image: var(--encre-2); background-size: 100% 7px; }
+
+/* Règles : le livre ouvert, les chapitres en onglets glissés sous les pages, le texte court d'une page à l'autre. */
+.rules-book { position: fixed; inset: 0; z-index: 35; overflow: hidden; background: #241a12; font-family: 'IM Fell English', Georgia, serif; }
+.rb-scene {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(100vw, calc(100dvh * 1344 / 756)); aspect-ratio: 1344 / 756;
+  background: var(--livre) center / 100% 100% no-repeat; container-type: inline-size;
+}
+.rb-tabs { position: absolute; left: max(1cqw, env(safe-area-inset-left)); right: 80.1cqw; top: 13.5cqw; bottom: 9.5cqw; display: flex; flex-direction: column; justify-content: space-between; }
+.rb-tab {
+  display: flex; align-items: center; gap: 7px; height: 4.6cqw; max-height: 40px; padding: 0 1.4cqw 2px 3cqw; text-align: left; white-space: nowrap;
+  background: none; border: 0 solid transparent; border-image: var(--tab-green) 0 40 0 60 fill / 0 10px 0 16px stretch;
+  color: #f4ecd8; font-family: 'IM Fell English SC', 'IM Fell English', serif; font-size: min(0.9rem, 1.95cqw); text-shadow: 0 1px 2px #000d;
+  filter: drop-shadow(0 2px 2px #000a) brightness(0.92); margin-right: 0.6cqw;
+}
+.rb-tab.bleu { border-image-source: var(--tab-blue); }
+.rb-tab.ocre { border-image-source: var(--tab-ocre); }
+.rb-tab.on { border-image-source: var(--tab-rust); margin-left: -1.2cqw; margin-right: -0.6cqw; color: #fff4dc; filter: drop-shadow(0 3px 3px #000b); }
+.rb-tab .ico, .rb-tab img { width: 1.15em; height: 1.15em; }
+.rb-spread { position: absolute; left: 21.4cqw; width: 57.4cqw; top: 15cqw; height: 29.4cqw; color: #2e2419; animation: fade 0.3s ease-out; }
+.rb-title { width: 26.3cqw; margin: 0 0 0.8cqw; padding-bottom: 0.5cqw; font-family: 'IM Fell English SC', 'IM Fell English', serif; font-weight: 400; font-size: min(1.45rem, 3cqw); color: #6b2e1a; line-height: 1.1; background: var(--encre-2) bottom / 100% 6px no-repeat; }
+.rb-title .ico, .rb-title img { width: 1em; height: 1em; vertical-align: -0.12em; }
+.rb-text { height: calc(100% - 5.5cqw); column-count: 2; column-gap: 4.8cqw; column-fill: auto; font-size: min(0.86rem, 1.85cqw); line-height: 1.33; }
+.rb-text p { margin: 0 0 0.5em; }
+.rb-text ul, .rb-text ol { margin: 0 0 0.4em; padding-left: 1.2em; }
+.rb-text li { margin-bottom: 0.2em; }
+.rb-text b { color: #6b2e1a; }
+.rb-art { break-inside: avoid; display: flex; justify-content: center; padding: 0.6em 0 0; }
+.rb-art .rl-plan { max-height: 21cqw; max-width: 100%; mix-blend-mode: multiply; filter: none; }
+.rb-art .rl-coin { max-height: 12cqw; }
+.rb-art .rl-card img { width: 9cqw; }
+.rb-text .rl-res span { background: #d9c59c88; }
+.rb-turn { position: absolute; bottom: -3.6cqw; min-height: 30px; padding: 0 2px; background: none; border: none; color: #6b2e1a; font-family: 'IM Fell English SC', 'IM Fell English', serif; font-size: min(0.9rem, 1.9cqw); }
+.rb-turn.prev { left: 0; }
+.rb-turn.next { right: 0; }
+.rb-close {
+  position: absolute; left: 84.6cqw; top: 15cqw; min-height: 38px; padding: 0 20px 2px 16px; color: #f4ecd8; font-family: 'IM Fell English SC', 'IM Fell English', serif; font-size: 1rem;
+  background: none; border: 0 solid transparent; border-image: var(--tab-blue-sq) 0 40 0 40 fill / 0 12px 0 12px stretch; text-shadow: 0 1px 2px #000d; filter: drop-shadow(0 3px 3px #000b);
+}
+
+/* Étape Terre : texte du dé calé à gauche, bannière au-dessus du nom (plus dessus), terre choisie lumineuse et l'autre assombrie,
+   aucun cadre de sélection. */
+.pregame .pg-terre .pg-lead { left: var(--side); right: auto; top: 54px; text-align: left; max-width: 70%; font-size: 1.02rem; text-shadow: 0 1px 4px #000; }
+.pregame .pg-terre .pg-land, .pregame .pg-terre .pg-land.on { outline: none !important; box-shadow: none !important; border: none !important; }
+.pregame .pg-terre .pg-land.on::after, .pregame .pg-terre .pg-land::after { content: none !important; }
+.pregame .pg-terre .pg-land { filter: brightness(0.78) saturate(0.85); transition: filter 0.35s; animation: none; }
+.pregame .pg-terre .pg-lands:has(.on) .pg-land:not(.on) { filter: brightness(0.4) saturate(0.5); }
+.pregame .pg-terre .pg-land.on, .pregame .pg-terre .pg-lands.n1 .pg-land { filter: none; }
+.pregame .pg-terre .pg-land-text { padding: 0 28px 74px var(--side); gap: 4px; background: linear-gradient(transparent, #15130fe6 62%); }
+.pregame .pg-terre .pg-lands.n2 .pg-land:last-of-type .pg-land-text { padding-left: 28px; }
+.pregame .pg-terre .pg-land-text strong { font-size: 1.6rem; line-height: 1; margin-top: 4px; }
+.pregame .pg-terre .pg-land-text > span:not(.pg-banner) { max-width: 520px; font-size: 0.95rem; line-height: 1.3; }
+.pg-banner.pg-land-banner { position: static; width: 52px; height: 68px; margin-bottom: 4px; }
+.pregame .pg-terre .pg-die-box { top: 46%; }
+.pregame .pg-terre .pg-lands.n2 .pg-die-box small { margin-top: 2px; }
+.pregame .pg-terre .pg-foot { gap: 18px; }
+
+/* Étape Origine : chaque origine sur le parchemin peint, au-dessus des boutons (plus de chevauchement). */
+.pregame .pg-origine { padding-bottom: 64px; }
+.pregame .pg-origine .pg-lead { margin: 2px 0 6px; }
+.pg-origins { padding: 0 30px; gap: 26px; }
+.pg-origin, .pg-origin.on {
+  background: none !important; -webkit-mask: none !important; mask: none !important; clip-path: none !important; box-shadow: none !important;
+  border: 0 solid transparent !important; border-image: var(--parchemin) 110 fill / 28px stretch !important;
+  padding: 22px 24px 20px !important; grid-template-columns: 96px 1fr; filter: brightness(0.62) saturate(0.6) drop-shadow(0 8px 10px #000a); transition: filter 0.3s;
+}
+.pg-origin.on { filter: drop-shadow(0 8px 12px #000b) drop-shadow(0 0 10px #ffb45a55); }
+.pg-origin-text span { background: var(--encre-3) top / 100% 5px no-repeat !important; padding-top: 8px; }
+
+/* Étape Merveille : la pile de plans peints, les drapeaux qui dépassent de dessous, le plan choisi qui vient se poser. */
+.pregame .pg-merveille { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: 22px; padding-bottom: 60px; }
+.pg-plans { position: relative; min-height: 0; display: flex; align-items: stretch; }
+.pg-plan-flags { position: relative; z-index: 1; flex: none; width: 170px; margin-right: -34px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.pg-plan-flag {
+  min-height: 52px; padding: 4px 40px 6px 24px; text-align: left; line-height: 1.05; white-space: normal;
+  background: none; border: 0 solid transparent; border-image: var(--tab-green) 0 40 0 60 fill / 0 12px 0 18px stretch;
+  color: #f4ecd8; font-family: 'IM Fell English SC', 'IM Fell English', serif; font-size: 1rem; text-shadow: 0 1px 2px #000d;
+  filter: drop-shadow(0 3px 3px #000a) brightness(0.9); transition: translate 0.2s, filter 0.2s;
+}
+.pg-plan-flag.bleu { border-image-source: var(--tab-blue); }
+.pg-plan-flag.on { border-image-source: var(--tab-rust); translate: -10px 0; color: #fff4dc; filter: drop-shadow(0 3px 3px #000b); }
+.pg-plan-stack { position: relative; z-index: 2; flex: 1; min-width: 0; }
+.pregame .papyrus { position: absolute; inset: 0; padding: 0; margin: 0; background: none !important; border: none !important; border-image: none !important; box-shadow: none !important;
+  -webkit-mask: none !important; mask: none !important; display: flex; align-items: center; justify-content: center; animation: none;
+  rotate: calc(var(--tilt) * 2.2deg); translate: calc(var(--tilt) * 6px) 4px; filter: brightness(0.55) saturate(0.6) drop-shadow(0 6px 8px #000a); }
+.pregame .papyrus img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; mix-blend-mode: normal; filter: none; }
+.pregame .papyrus:not(.peint) img { background: #e8d9b8; padding: 6px; }
+.pregame .papyrus.on { z-index: 2; rotate: calc(var(--tilt) * -0.6deg); translate: 0 0; filter: drop-shadow(0 12px 14px #000c); animation: pose-plan 0.45s cubic-bezier(.2,.8,.3,1); }
+@keyframes pose-plan { from { translate: 40px -26px; rotate: 7deg; scale: 1.06; opacity: 0.4; } to { translate: 0 0; scale: 1; opacity: 1; } }
+.pg-legend { padding-top: 2px; gap: 2px; }
+.pg-legend-name { margin: 0; font-family: 'IM Fell English SC', 'IM Fell English', serif; font-weight: 400; font-size: 1.3rem; color: #f1e2bd; line-height: 1.05; }
+.pg-legend h3 { margin: 0 0 2px; padding-bottom: 5px; font-weight: 400; font-size: 0.95rem; color: var(--gold); background: var(--encre-2c) bottom / 100% 6px no-repeat; }
+.pg-legend h3 small { font-style: italic; font-size: 0.78rem; color: #c9bba0; }
+.pg-legend ol { list-style: none; padding-left: 0; gap: 0; font-size: 0.9rem; }
+.pg-legend li { display: flex; justify-content: space-between; border: none; padding: 2px 2px 4px; background: var(--encre-3c) bottom / 100% 4px no-repeat; }
+.pg-legend li span { width: auto; }
+.pg-legend li em { font-style: normal; color: #c9bba0; margin-right: 2px; }
+.pg-legend .pg-hint { font-size: 0.76rem; line-height: 1.25; }
+
+/* Dernières fenêtres en bois (fiche d'action, événement d'Âge, fin de partie, parties en ligne, à deux) : plaque d'ardoise peinte. */
+.sheet, .modal-box, .ow-box, .ol-box, .hs-box { border-image: var(--pl-moyenne) 30 fill / 12px stretch !important; }
+.pg-legend ol { font-size: 0.86rem; }
+.pg-legend li { padding: 1px 2px 3px; }
+.pg-legend .pg-res { margin: 2px 0 0; }
+/* Règles : plus de hauteur de page, l'illustration posée en bas de la page de droite. */
+.rb-spread { top: 10.6cqw; height: 33cqw; }
+.rb-art { position: absolute; right: 0; bottom: 2.4cqw; width: 13cqw; height: 13cqw; display: flex; align-items: flex-end; justify-content: center; padding: 0; pointer-events: none; }
+.rb-art .rl-plan { max-height: 100%; max-width: 100%; }
+.rb-art .rl-coin { max-height: 9cqw; max-width: 100%; }
+.rb-art .rl-card img { width: 8cqw; }
+.rb-art .rl-card figcaption { font-size: 0.7rem; }
+.rb-art .rl-market .back { width: 7cqw; margin-right: -3.5cqw; }
+.rb-turn { bottom: -2.6cqw; }
+.rb-text .rl-res { gap: 3px; }
+.rb-text .rl-res span { flex: 1 1 0; min-width: 0; padding: 3px 1px; font-size: 0.68rem; }
+.rb-text .rl-res b img, .rb-text .rl-res b .res-icon { max-width: 100%; height: auto; }
+.rb-text .rl-res b { font-size: 1rem; }

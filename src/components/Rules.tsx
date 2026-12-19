@@ -1,6 +1,6 @@
 // Règles du jeu, consultables à tout moment (menu de partie et accueil) : huit chapitres courts en onglets,
 // chacun tient dans l'écran sans défilement. Les nombres viennent de RULES : la page suit les réglages.
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { cardArt, CARD_BACK_MINI } from '../data/cardArt';
 import { COIN_ART } from '../data/coinArt';
 import { RULES } from '../engine/rules';
@@ -8,9 +8,10 @@ import { RES_LABEL, ROMAN, SYMBOL_ICON } from '../ui/labels';
 import { RESOURCES, SCIENCE_SYMBOLS, type Family } from '../types/game';
 
 import { Ico, IconText, ResIcon } from './ResIcon';
+import LIVRE from '../assets/ui/livre.webp';
 
 const plans = import.meta.glob<string>('../assets/plans/*.webp', { eager: true, query: '?url', import: 'default' });
-const PLAN = plans['../assets/plans/phare.webp'];
+const PLAN = plans['../assets/plans/phare_peint.webp'] ?? plans['../assets/plans/phare.webp'];
 
 const Mini = ({ family, label }: { family: Family; label: string }) => {
   const art = cardArt(family);
@@ -161,31 +162,33 @@ const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode 
   },
 ];
 
+// Livre des règles (JONATHAN 19/12) : le livre peint ouvert sur le bureau (scripts/livre.py), les chapitres en onglets
+// de tissu glissés sous les pages, le texte qui court d'une page à l'autre comme dans un vrai livre.
+const TAB_TONES = ['vert', 'bleu', 'ocre'];
+
 export function Rules({ onClose }: { onClose: () => void }) {
   const [i, setI] = useState(0);
   const ch = CHAPTERS[i];
   return (
-    <div className="rules" role="dialog" aria-label="Règles du jeu">
-      <nav className="rl-tabs" role="tablist">
-        <h1>Règles</h1>
-        {CHAPTERS.map((c, k) => (
-          <button key={c.title} role="tab" aria-selected={k === i} className={k === i ? 'on' : ''} onClick={() => setI(k)}>
-            <span aria-hidden><IconText text={c.icon} /></span> {c.title}
-          </button>
-        ))}
-      </nav>
-      <article className="rl-page" key={i}>
-        <h2><IconText text={ch.icon} /> {ch.title}</h2>
-        <div className={`rl-body ${ch.art ? 'with-art' : ''}`}>
-          <div className="rl-text">{ch.body}</div>
-          {ch.art && <div className="rl-art">{ch.art}</div>}
-        </div>
-        <footer className="rl-foot">
-          <button className="pg-back" disabled={i === 0} onClick={() => setI(i - 1)}>‹ Précédent</button>
-          <button className="primary" onClick={onClose}>Retour au jeu</button>
-          <button className="pg-back" disabled={i === CHAPTERS.length - 1} onClick={() => setI(i + 1)}>Suivant ›</button>
-        </footer>
-      </article>
+    <div className="rules-book" role="dialog" aria-label="Règles du jeu">
+      <div className="rb-scene" style={{ '--livre': `url(${LIVRE})` } as CSSProperties}>
+        <nav className="rb-tabs" role="tablist" aria-label="Chapitres">
+          {CHAPTERS.map((c, k) => (
+            <button key={c.title} role="tab" aria-selected={k === i} className={`rb-tab ${k === i ? 'on' : TAB_TONES[k % 3]}`} onClick={() => setI(k)}>
+              <span aria-hidden><IconText text={c.icon} /></span>
+              <span>{c.title}</span>
+            </button>
+          ))}
+        </nav>
+        <article className="rb-spread" key={i}>
+          <h2 className="rb-title"><IconText text={ch.icon} /> {ch.title}</h2>
+          <div className="rb-text">{ch.body}</div>
+          {ch.art && <div className="rb-art">{ch.art}</div>}
+          {i > 0 && <button className="rb-turn prev" onClick={() => setI(i - 1)}>‹ {CHAPTERS[i - 1].title}</button>}
+          {i < CHAPTERS.length - 1 && <button className="rb-turn next" onClick={() => setI(i + 1)}>{CHAPTERS[i + 1].title} ›</button>}
+        </article>
+        <button className="rb-close" onClick={onClose}>‹ Retour</button>
+      </div>
     </div>
   );
 }
