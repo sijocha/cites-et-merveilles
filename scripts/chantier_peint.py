@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scenes as S
 
 PF = Path('/mnt/project-files/cites-merveilles/merveilles')
-SANS_CHANTIER = {'06_eaux', '07_vegetation'}
+SANS_CHANTIER = {'06_eaux', '07_vegetation', '08_lueur'}
 
 
 def recaler(ref: Image.Image, img: Image.Image) -> Image.Image:
