@@ -2601,3 +2601,57 @@ button:focus:not(:focus-visible) { outline: none; }
 .cf-glyph { top: 64.8%; }
 .cf-family { padding-top: 4.2cqw; background-size: 80% 2cqw; }
 .cf-glyph { font-size: 6.6cqw; }
+/* 20/12 scintillement sur téléphone : plus de filtres d'ombre sur les 20 cartes de la disposition (trop lourds à recalculer), une ombre simple à la place. */
+.market-layout .market { filter: none !important; }
+.market .mcard.real .card-face, .market .mcard.real.takable .card-face { filter: none !important; }
+.market .mcard.real { box-shadow: 0 3px 6px #000a !important; border-radius: 3px; }
+.market .mcard.real.takable { box-shadow: 0 0 0 1px #e6c98fcc, 0 3px 6px #000a !important; }
+.market .mcard.real.selected { box-shadow: 0 0 0 2px #ffcf7a, 0 4px 10px #000 !important; }
+.market .mcard.real.covered { filter: brightness(0.82) !important; }
+
+/* ===================== Fiche d'action et achat, 20/12 ===================== */
+/* Achat d'1 matériau depuis la barre du bas : toucher une tuile (une fois par tour). */
+.dock .stock button.res { position: relative; font: inherit; color: inherit; cursor: pointer; padding-top: 0; padding-bottom: 0; }
+.dock .stock button.res[aria-disabled='true'] { cursor: default; }
+.dock .stock .res.buying { filter: drop-shadow(0 0 5px #ffcf7a) drop-shadow(0 3px 4px #0009) !important; }
+.dock .stock .res b em { font-style: normal; color: #ffcf7a; margin-left: 2px; font-size: 0.85em; }
+.dock .stock .res-price { position: absolute; top: -9px; right: -7px; min-width: 18px; height: 18px; padding: 0 3px; display: grid; place-items: center; border-radius: 9px;
+  background: var(--coin-face, #b8863b) center / cover no-repeat; background-color: #8a5a22; border: 1px solid #f1d28f; color: #fff4dc; font-size: 0.62rem; line-height: 1; text-shadow: 0 1px 1px #000; box-shadow: 0 1px 2px #000a; }
+.dock .stock .res[aria-disabled='true'] .res-price { filter: grayscale(1) brightness(0.7); }
+.dock .stock .res.buying .res-price { background-color: #3f6b3a; }
+/* Fiche : lignes à l'encre, les trois choix écrits pareil, « Choisir une autre carte » sur une bannière de tissu. */
+.sheet .sheet-section { border-top: none !important; padding-top: 10px; background: var(--encre-1) top center / 100% 5px no-repeat; }
+.sheet .sheet-section:first-child { background: none; padding-top: 0; }
+.sheet .sheet-pose { margin: 0; font-size: 0.95rem; line-height: 1.35; color: #f1e2bd; }
+.sheet .sheet-pose .res-img { height: 1.2em; vertical-align: -0.25em; }
+.sheet-actions button.sheet-opt { position: relative; display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-height: 0; margin: 0;
+  border: none !important; border-image: none !important; clip-path: none !important; filter: none !important; box-shadow: none !important; translate: none !important;
+  padding: 7px 4px 8px 22px !important; color: #2e2419 !important; text-shadow: none !important; font-family: 'IM Fell English', serif;
+  background: var(--encre-1) bottom / 100% 5px no-repeat !important; }
+.sheet-actions button.sheet-opt * { color: inherit !important; }
+.sheet-actions button.sheet-opt::before { content: ''; position: absolute; left: 3px; top: 12px; width: 13px; height: 13px; background: #4a3522; -webkit-mask: var(--star4) center / contain no-repeat; mask: var(--star4) center / contain no-repeat; }
+.sheet-actions button.sheet-opt > span { font-size: 1.05rem; font-weight: 600; line-height: 1.15; }
+.sheet-actions button.sheet-opt.main > span { font-size: 1.2rem; }
+.sheet-actions button.sheet-opt small { font-size: 0.78rem; opacity: 0.85; }
+.sheet-actions button.sheet-opt[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+.sheet-actions button.sheet-opt[aria-disabled='true'] small { color: #8a2f1c !important; opacity: 1; font-style: italic; }
+.sheet-actions button.sheet-opt:not([aria-disabled='true']):active { filter: brightness(1.1) !important; background-color: #8a6f4c22 !important; }
+.sheet-actions .sheet-other { align-self: center; margin: 10px -26px -4px 0 !important; padding: 7px 22px 9px 30px !important; min-height: 0;
+  background: none !important; border: 0 solid transparent !important; border-image: var(--tab-rust) 0 40 0 60 fill / 0 12px 0 18px stretch !important;
+  color: #fff4dc !important; text-shadow: 0 1px 2px #000c; font-family: 'IM Fell English SC', 'IM Fell English', serif; font-size: 0.9rem; letter-spacing: 0.03em;
+  filter: drop-shadow(0 2px 2px #0009); rotate: -1deg; }
+.sheet .sheet-section { background: none !important; position: relative; padding-top: 12px !important; }
+.sheet .sheet-section::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--encre-1c) center / 100% 100% no-repeat; opacity: 0.55; }
+.sheet .sheet-section:first-child::before { content: none; }
+.sheet .sheet-pose .sp-buy { display: block; margin-top: 4px; font-size: 0.85rem; color: #e6c98f; }
+.sheet .sheet-pose b { white-space: nowrap; }
+.purse { position: relative; }
+.purse-buy { position: absolute; right: -4px; top: -6px; padding: 1px 5px; border-radius: 9px; background: #8a2f1c; border: 1px solid #f1d28f; color: #fff4dc; font-size: 0.72rem; line-height: 1.2; box-shadow: 0 1px 2px #000a; }
+/* 20/12 « Les lignes ! » : plus aucun trait droit provisoire, partout les traits d'encre de la planche N. */
+:root, .app, .city-view, .modal, .modal-box, .sheet, .sheet-backdrop { --ink-line1: var(--encre-1) !important; --ink-line2: var(--encre-3) !important; }
+.link { background: var(--encre-1) bottom / 100% 4px no-repeat; }
+.ink-list li { background: var(--encre-3) bottom / 100% 5px no-repeat; }
+.ink-list li:nth-child(odd) { background-image: var(--encre-1); }
+.st-row { background: var(--encre-3c) bottom / 100% 4px no-repeat; }
+.settings .st-row { background: var(--encre-3) bottom / 100% 5px no-repeat; }
+.ink-title { background: var(--encre-1) bottom / 100% 6px no-repeat; }

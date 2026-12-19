@@ -10,19 +10,16 @@ import {
   awaitingSacrifice,
   bagTotal,
   canAfford,
-  buyPrice,
   canSabotage,
   cardCost,
   getSlot,
   grantsDiscovery,
-  isUnlocked,
   other,
   sellCoins,
-  stockCap,
   validateAction,
 } from '../engine/gameEngine';
 import { RULES } from '../engine/rules';
-import { COIN, costLabel, describeCard, FAMILY_LABEL, fmtBag, RES_LABEL, ROMAN } from '../ui/labels';
+import { COIN, costLabel, describeCard, FAMILY_LABEL, fmtBag, ROMAN } from '../ui/labels';
 import { RESOURCES, type CardAction, type CardDef, type GameState, type PlayerIndex, type Resource, type ResourceBag, type TurnAction } from '../types/game';
 import { IconText, ResIcon } from './ResIcon';
 
@@ -32,6 +29,8 @@ interface Props {
   slot: number;
   /** Étape de la merveille visée par la pose. */
   focus: number | null;
+  /** Matériau acheté depuis la barre du bas pour ce tour (20/12 : l'achat n'est plus dans la fiche). */
+  buy?: Resource;
   onPlay: (a: TurnAction) => void;
   onClose: () => void;
 }
@@ -48,13 +47,13 @@ const stockAfter = (stock: ResourceBag, buy: Resource | undefined, card: CardDef
   return s;
 };
 
-export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
+export function ActionSheet({ game, p, slot, focus, buy, onPlay, onClose }: Props) {
   const me = game.players[p];
   const opp = game.players[other(p)];
   const card = getCard(getSlot(game, slot)!.cardId);
   const reserved = me.reserved ? getCard(me.reserved) : null;
-  const [buy, setBuy] = useState<Resource | undefined>(undefined);
-  const [place, setPlace] = useState(true);
+  // La pose sur le bloc visé est automatique (20/12).
+  const place = true;
   const [sabotage, setSabotage] = useState(false);
   const [sellReserved, setSellReserved] = useState(false);
   const [discovery, setDiscovery] = useState<string | undefined>(undefined);
@@ -101,7 +100,6 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
   }, [game, p, slot, focus, buy, place, sabotage, sellReserved, raidTarget, discovery]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const placeBag = options.find((o) => o.action === 'sell')?.a.place ?? {};
-  const full = bagTotal(me.stock) >= stockCap(game, me);
 
   const placeStep = focus !== null ? getWonder(me.wonderId).steps[focus].name : null;
   const primary = options.find((o) => o.action === 'sacrifice' || o.action === 'build');
@@ -125,33 +123,14 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
         </div>
 
         <div className="sheet-body">
-          <div className="sheet-section">
-            <span className="sheet-title">Acheter 1 matériau <small>(facultatif)</small></span>
-            <div className="chips">
-              {RESOURCES.map((r) => {
-                const locked = !isUnlocked(game, r);
-                const price = buyPrice(game, me, r);
-                return (
-                  <button
-                    key={r}
-                    className={`chip ${buy === r ? 'on' : ''}`}
-                    disabled={locked || full || me.coins < price}
-                    onClick={() => setBuy(buy === r ? undefined : r)}
-                    title={locked ? `${RES_LABEL[r]} : Âge ${ROMAN[RULES.unlockAge[r]]}` : RES_LABEL[r]}
-                  >
-                    <ResIcon r={r} /> {locked ? '🔒' : `${price}${COIN}`}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <label className="sheet-section check" title="Posés, les matériaux ne craignent plus les raids ni le pillage. Seul un sabotage peut les détruire.">
-            <input type="checkbox" checked={place} onChange={(e) => setPlace(e.target.checked)} />
-            <span>
-              Poser sur « {placeStep ?? '—'} » : <b>{bagTotal(placeBag) ? <IconText text={fmtBag(placeBag).replaceAll('+', '')} /> : 'rien pour l’instant'}</b>
-            </span>
-          </label>
+          <p className="sheet-section sheet-pose">
+            {bagTotal(placeBag) ? (
+              <>Tes matériaux iront sur « {placeStep} » : <b><IconText text={fmtBag(placeBag).replaceAll('+', '')} /></b></>
+            ) : (
+              <>Rien à poser sur « {placeStep ?? '—'} » ce tour-ci.</>
+            )}
+            {buy && <span className="sp-buy">Acheté ce tour : 1 <ResIcon r={buy} /> (déjà compté)</span>}
+          </p>
 
           {discoveryNeeded && (
             <div className="sheet-section">
@@ -192,12 +171,12 @@ export function ActionSheet({ game, p, slot, focus, onPlay, onClose }: Props) {
 
         <div className="sheet-actions">
           {options.map((o) => (
-            <button key={o.action} className={o === primary ? 'primary' : ''} disabled={!!o.error} onClick={() => onPlay(o.a)}>
+            <button key={o.action} className={`sheet-opt ${o === primary ? 'main' : ''}`} aria-disabled={!!o.error} onClick={() => !o.error && onPlay(o.a)}>
               <span>{o.label}</span>
               <small><IconText text={o.error ?? o.detail} /></small>
             </button>
           ))}
-          <button className="link" onClick={onClose}>Choisir une autre carte</button>
+          <button className="link sheet-other" onClick={onClose}>Choisir une autre carte</button>
         </div>
       </div>
     </div>

@@ -12,7 +12,7 @@ import { BIOMES } from './data/biomes';
 import { getCard } from './data/cards';
 import { getEvent } from './data/events';
 import { getWonder } from './data/wonders';
-import { autoPlace, availableSteps, awaitingSacrifice, bagTotal, beginAge, isUnlocked, stockCap, submitAction, suggestedStep } from './engine/gameEngine';
+import { autoPlace, availableSteps, awaitingSacrifice, bagTotal, beginAge, buyPrice, isUnlocked, stockCap, submitAction, suggestedStep } from './engine/gameEngine';
 import { getDiscovery } from './data/discoveries';
 import { getOrigin } from './data/origins';
 import { DiscoveriesModal } from './components/Discoveries';
@@ -42,7 +42,7 @@ import { WonderReveal } from './components/WonderReveal';
 import { COIN_ART } from './data/coinArt';
 import { isInstalled, isIOS, useFullscreen, useInstallPrompt } from './pwa';
 import { actionLabel, COIN, describeCard, fmtBag, RES_ICON, RES_LABEL, ROMAN } from './ui/labels';
-import { RESOURCES, type GameState, type PlayerState, type TurnAction, type TurnReport } from './types/game';
+import { RESOURCES, type GameState, type PlayerState, type Resource, type TurnAction, type TurnReport } from './types/game';
 import { Ico, IconText, ResIcon } from './components/ResIcon';
 
 const TUTORIAL_KEY = 'cm-tutorial-v05';
@@ -280,6 +280,8 @@ export interface OnlinePlay {
 
 export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = null, initialVisit = false, online }: { game: GameState; strategy: AIStrategy; onChange: (g: GameState) => void; onQuit: () => void; initialSelect?: number | null; initialVisit?: 0 | 1 | false; online?: OnlinePlay }) {
   const [selected, setSelected] = useState<number | null>(initialSelect);
+  // Achat d'1 matériau pour ce tour, choisi en touchant la barre du bas ; il part avec l'action de la carte.
+  const [buyPick, setBuyPick] = useState<{ turn: number; r: Resource } | null>(null);
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const [rivalTurn, setRivalTurn] = useState<JournalEntry | null>(null);
   const [visit, setVisit] = useState<0 | 1 | null>(initialVisit === false ? null : initialVisit);
@@ -373,11 +375,13 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   const play = (action: TurnAction) => {
     if (online) {
       setSelected(null);
+      setBuyPick(null);
       online.send(action).catch((e: Error) => setToast(`⚠️ ${e.message}`));
       return;
     }
     const next = submitAction(game, 0, action);
     setSelected(null);
+    setBuyPick(null);
     record(next);
     onChange(next);
   };
@@ -390,6 +394,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   const focus = focusPick !== null && open.includes(focusPick) ? focusPick : suggestedStep(game, me);
   const canPlace = focus === null ? 0 : bagTotal(autoPlace(me, focus));
   const cap = stockCap(game, me);
+  const buy = buyPick && buyPick.turn === game.turn && myTurn ? buyPick.r : undefined;
 
   const rivalWonder = getWonder(ai.wonderId);
   const rivalPulse = ai.doneSteps.length;
@@ -457,15 +462,29 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
         <div className={`purse ${COIN_ART.face ? 'painted' : ''}`} title="Ta bourse">
           {COIN_ART.face && <img className="purse-coin" src={COIN_ART.face} alt="" draggable={false} />}
           <span className="purse-n">{me.coins}</span>
+          {buy && <span className="purse-buy">−{buyPrice(game, me, buy)}</span>}
           {!COIN_ART.face && <span>{COIN}</span>}
         </div>
         <div className="stock" title="Ton stock de matériaux">
-          {RESOURCES.filter((r) => isUnlocked(game, r)).map((r) => (
-            <span key={r} className={`res ${r}`} title={RES_LABEL[r]}>
-              <span className="res-icon"><ResIcon r={r} /></span>
-              <b>{me.stock[r]}</b>
-            </span>
-          ))}
+          {RESOURCES.filter((r) => isUnlocked(game, r)).map((r) => {
+            const price = buyPrice(game, me, r);
+            const on = buy === r;
+            const can = myTurn && game.phase !== 'finished' && (on || (me.coins >= price && bagTotal(me.stock) < cap));
+            return (
+              <button
+                key={r}
+                className={`res ${r} ${on ? 'buying' : ''} ${can ? 'buyable' : ''}`}
+                aria-disabled={!can}
+                aria-pressed={on}
+                title={`${RES_LABEL[r]} · acheter 1 pour ${price} pièces (une fois par tour)`}
+                onClick={() => can && setBuyPick(on ? null : { turn: game.turn, r })}
+              >
+                <span className="res-icon"><ResIcon r={r} /></span>
+                <b>{me.stock[r]}{on && <em>+1</em>}</b>
+                {myTurn && <small className="res-price">{on ? '✓' : price}</small>}
+              </button>
+            );
+          })}
           <small className="cap">{bagTotal(me.stock)}/{cap}</small>
         </div>
         <button
@@ -494,7 +513,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
       </button>
 
       {selected !== null && myTurn && (
-        <ActionSheet key={`${game.turn}-${selected}`} game={game} p={0} slot={selected} focus={focus} onPlay={play} onClose={() => setSelected(null)} />
+        <ActionSheet key={`${game.turn}-${selected}`} game={game} p={0} slot={selected} focus={focus} buy={buy} onPlay={play} onClose={() => setSelected(null)} />
       )}
       {rivalTurn && !toast && prefs.turnBanner !== 'aucun' && (
         <button key={rivalTurn.id} className="turn-card" style={{ '--tc-ms': `${BANNER_MS[prefs.turnBanner]}ms` } as CSSProperties} onClick={() => setRivalTurn(null)} aria-label="Résumé du tour du rival (toucher pour fermer)">
