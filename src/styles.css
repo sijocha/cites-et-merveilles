@@ -2427,3 +2427,58 @@ button:focus:not(:focus-visible) { outline: none; }
 /* Réglages (19/12 17h23) : le bouton Retour est à cheval sur le bord gauche du parchemin, comme un onglet épinglé. */
 .settings:not(.st-embed) { overflow: visible !important; }
 .settings:not(.st-embed) .st-head .st-back { margin-left: -64px; rotate: -2deg; filter: drop-shadow(0 3px 3px #000a); }
+
+/* Choix de la merveille (19/12 17h35) : chaque drapeau est cousu au bord gauche de son plan et bouge avec lui (comme les règles). */
+.pg-merveille .pg-plans { display: block; }
+.pg-merveille .pg-plan-stack { position: absolute; inset: 0 0 0 128px; }
+.pregame .papyrus { inset: 0; }
+.papyrus-feuille { position: relative; height: 100%; max-width: 100%; }
+.papyrus-feuille > img { position: relative; z-index: 1; display: block; width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; object-fit: fill; }
+.papyrus-feuille .pg-plan-flag { position: absolute; z-index: 0; right: calc(100% - 26px); top: calc(18% + var(--k) * 64px); width: 150px; pointer-events: auto; translate: 0 0; }
+.papyrus-feuille .pg-plan-flag.on { translate: -8px 0; }
+.pregame .papyrus:not(.on) { pointer-events: none; }
+.pregame .papyrus:not(.on) .pg-plan-flag { pointer-events: auto; }
+.pregame .pg-merveille .papyrus-feuille .pg-plan-flag { width: 172px; right: calc(100% - 24px); font-size: 0.9rem; }
+
+/* Règles (19/12 17h35) : plus rien ne flotte. Les images sont posées sur la feuille (à cheval sur son bord, ou glissées
+   dessous comme des cartes coincées), bougent avec elle, et s'agrandissent au premier plan quand on les touche. */
+.rules-pile .rl-deco { position: absolute; z-index: 3; margin: 0; padding: 0; border: none; background: none; box-shadow: none; line-height: 0; cursor: pointer; }
+.rules-pile .rl-deco img { display: block; width: 100%; height: auto; pointer-events: none; }
+.rules-pile .rl-deco.rl-k-sous { z-index: -1; transition: translate 0.25s; }
+.rules-pile .rl-deco.rl-k-sous:active { translate: 1cqw 0; }
+.rules-pile .rl-deco .card-face { width: 100%; }
+.rl-pin-plan { right: -6.5%; top: 26%; width: 15%; rotate: 5deg; filter: drop-shadow(0 4px 5px #0009); }
+.rl-pin-plan::after { content: ''; position: absolute; left: 50%; top: 3%; width: 1.1cqw; height: 1.1cqw; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e9c98a, #7a5418 70%); box-shadow: 0 1px 2px #000a; }
+.rl-pin-pieces { right: -11%; top: 38%; width: 19%; rotate: -4deg; filter: drop-shadow(0 6px 6px #000a); pointer-events: none; }
+.rl-sous { right: -11.5%; top: 14%; width: 15%; rotate: 7deg; filter: drop-shadow(0 4px 6px #000a); }
+.rl-sous-2 { top: 40%; rotate: -4deg; right: -12.5%; }
+.rl-dos img { border-radius: 0.6cqw; }
+.rl-dos { top: 10%; right: -9%; rotate: 12deg; width: 13%; }
+/* Ta merveille : texte à gauche, grand plan dans le parchemin à droite. */
+.rules-pile .l-gauche .rb-text { column-count: 1; width: 52%; font-size: min(0.78rem, 1.62cqw); line-height: 1.26; }
+.rl-grand-plan { right: 3.5%; top: 8%; height: 80%; rotate: 1.6deg; filter: drop-shadow(0 3px 4px #0007); }
+.rl-grand-plan img { height: 100%; width: auto; }
+/* Matériaux : planche d'anatomie, les matériaux posés à même le parchemin et légendés à l'encre. */
+.rules-pile .l-planche .rb-text { column-count: 1; width: 48%; padding-top: 1cqw; }
+.rl-mat { display: flex; flex-direction: column; align-items: center; gap: 0.3cqw; pointer-events: none; line-height: 1; rotate: var(--r); }
+.rl-mat .res-icon, .rl-mat img { width: 7.4cqw !important; height: 7.4cqw !important; object-fit: contain; filter: drop-shadow(0 2px 2px #0005); }
+.rl-mat-nom { display: flex; flex-direction: column; align-items: center; font-family: 'IM Fell English', Georgia, serif; font-size: min(0.92rem, 1.95cqw); color: #3a2a1c; padding: 0.2cqw 0.6cqw 0.7cqw; background: var(--encre-1) bottom / 100% 0.45cqw no-repeat; }
+.rl-mat-nom small { font-style: normal; font-family: 'IM Fell English SC', 'IM Fell English', serif; font-size: 0.8em; color: #7a2c1a; }
+.rl-mat-0 { left: 57%; top: 15%; --r: -7deg; }
+.rl-mat-1 { left: 78%; top: 11%; --r: 6deg; }
+.rl-mat-2 { left: 66%; top: 41%; --r: 3deg; }
+.rl-mat-3 { left: 84%; top: 47%; --r: -5deg; }
+.rl-mat-4 { left: 58%; top: 68%; --r: 4deg; }
+/* Agrandi au premier plan : on touche pour rétrécir. */
+.rules-pile .rb-zoom { position: fixed; inset: 0; z-index: 60; margin: 0; padding: 0; border: none; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(closest-side, #0008, #000c); cursor: zoom-out; animation: zoom-fond 0.25s ease-out; }
+.rb-zoom-in { display: block; line-height: 0; animation: zoom-pose 0.35s cubic-bezier(.2,.8,.3,1); filter: drop-shadow(0 14px 20px #000c); }
+.rb-zoom-in .card-face { width: 30cqw; }
+.rb-zoom-in .rl-zoom-plan { height: 47cqw; width: auto; }
+.rb-zoom-in .rl-zoom-dos { height: 44cqw; width: auto; border-radius: 1.4cqw; }
+@keyframes zoom-pose { from { scale: 0.45; rotate: 6deg; opacity: 0.3; } to { scale: 1; rotate: 0deg; opacity: 1; } }
+@keyframes zoom-fond { from { opacity: 0; } }
+
+.rules-pile .l-marge .rb-text { width: 84%; }
+.rules-pile .rl-grand-plan img { height: 100%; width: auto; }

@@ -306,17 +306,11 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
       {stage === 3 && game && wonder && (
         <section className="pg-body pg-merveille">
           {/* Les plans peints empilés : chaque drapeau dépasse de sous la pile, le plan choisi vient se poser dessus. */}
-          <div className="pg-plans">
-            <div className="pg-plan-flags" role="radiogroup" aria-label="Deux plans t'attendent">
-              {game.prologue[0].wonders.map((id, k) => (
-                <button key={id} role="radio" aria-checked={wonder === id} className={`pg-plan-flag ${wonder === id ? 'on' : k ? 'bleu' : 'vert'}`} onClick={() => setWonder(id)}>
-                  {getWonder(id).name}
-                </button>
-              ))}
-            </div>
+          <div className="pg-plans" role="radiogroup" aria-label="Deux plans t'attendent">
+            {/* Chaque plan porte son drapeau cousu sur son bord gauche (comme les règles) : toucher un drapeau pose son plan dessus. */}
             <div className="pg-plan-stack">
               {game.prologue[0].wonders.map((id, k) => (
-                <Papyrus key={id} wonderId={id} on={wonder === id} tilt={k ? 1 : -1} />
+                <Papyrus key={id} wonderId={id} on={wonder === id} tilt={k ? 1 : -1} k={k} onPick={() => setWonder(id)} />
               ))}
             </div>
           </div>
@@ -397,13 +391,22 @@ function Die({ face, rolling }: { face: number; rolling: boolean }) {
 }
 
 /** Plan de l'architecte peint sur parchemin (Gemini, pastilles d'étapes incluses) ; à défaut, l'élévation du gabarit 3D. */
-function Papyrus({ wonderId, on, tilt }: { wonderId: string; on: boolean; tilt: number }) {
+function Papyrus({ wonderId, on, tilt, k, onPick }: { wonderId: string; on: boolean; tilt: number; k: number; onPick: () => void }) {
   const w = getWonder(wonderId);
   const painted = plans[`../assets/plans/${wonderId}_peint.webp`];
   const src = painted ?? planOf(wonderId);
+  const [ratio, setRatio] = useState(0.75);
   return (
-    <figure className={`papyrus ${painted ? 'peint' : ''} ${on ? 'on' : ''}`} style={{ '--tilt': tilt } as CSSProperties} aria-hidden={!on}>
-      {src ? <img src={src} alt={`Plan de ${w.name} vu de face`} draggable={false} /> : <div className="papyrus-empty">Plan à venir</div>}
+    <figure className={`papyrus ${painted ? 'peint' : ''} ${on ? 'on' : ''}`} style={{ '--tilt': tilt } as CSSProperties}>
+      <div className="papyrus-feuille" style={{ aspectRatio: ratio }}>
+        <button role="radio" aria-checked={on} className={`pg-plan-flag ${on ? 'on' : k ? 'bleu' : 'vert'}`} style={{ '--k': k } as CSSProperties} onClick={onPick}>
+          {w.name}
+        </button>
+        {src ? (
+          <img src={src} alt={`Plan de ${w.name} vu de face`} draggable={false}
+            onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth) setRatio(i.naturalWidth / i.naturalHeight); }} />
+        ) : <div className="papyrus-empty">Plan à venir</div>}
+      </div>
     </figure>
   );
 }
