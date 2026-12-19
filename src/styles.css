@@ -2049,7 +2049,7 @@ html.calme .paper { animation: none; }
 .cv-col h3 { font-size: 0.7rem; letter-spacing: 0; }
 
 /* ===================== Retours de JONATHAN, 19/12 ===================== */
-/* Traits d'encre (scripts/traits_encre.py, provisoires en attendant la planche Gemini « N ») : toutes les lignes horizontales. */
+/* Traits d'encre de la planche Gemini « N » (scripts/encre_planche.py) : toutes les lignes horizontales, l'ovale du choix retenu. */
 :root {
   --encre-1: url('./assets/ui/encre_1.webp'); --encre-2: url('./assets/ui/encre_2.webp'); --encre-3: url('./assets/ui/encre_3.webp');
   --encre-1c: url('./assets/ui/encre_1_clair.webp'); --encre-2c: url('./assets/ui/encre_2_clair.webp'); --encre-3c: url('./assets/ui/encre_3_clair.webp');
