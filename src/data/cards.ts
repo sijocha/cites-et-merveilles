@@ -31,7 +31,8 @@ const prestige = (name: string, age: Age, coinCost: number, scoring: Scoring[]):
 });
 
 export const CARDS: CardDef[] = [
-  // ===== Âge I (24) : 11 production, 5 militaires, 4 sciences
+  // ===== Âge I (24) : 11 production, 6 militaires, 3 sciences (20/12 : chaque symbole sur 2 cartes d'Âges différents :
+  // rouage et parchemin en I et II, alambic et astrolabe en II et III, balance en I et III)
   prod('Scierie', 1, 3, { bois: 1 }),
   prod('Coupe forestière', 1, 3, { bois: 1 }),
   prod('Bûcheronnerie', 1, 3, { bois: 1 }),
@@ -49,10 +50,10 @@ export const CARDS: CardDef[] = [
   military('Pillards', 1, 3, 1, 2),
   military('Caserne', 1, 3, 2),
   science("Atelier d'horlogerie", 1, 5, 'rouage'),
-  science('Observatoire', 1, 5, 'astrolabe'),
-  science('Fonderie savante', 1, 5, 'rouage'),
   science('Scriptorium', 1, 5, 'parchemin'),
-  science('Herboristerie', 1, 5, 'alambic'),
+  science('Tribunal', 1, 5, 'balance'),
+  infra('Grenier', 1, 3, [{ kind: 'stockCap', amount: 3 }]),
+  prestige('Autel des bâtisseurs', 1, 3, [{ kind: 'flat', pv: 2 }]),
   military('Éclaireurs', 1, 2, 1),
   infra('Comptoir', 1, 3, [{ kind: 'income', coins: 1 }]),
   prestige('Stèle des ancêtres', 1, 3, [{ kind: 'flat', pv: 2 }]),
@@ -75,7 +76,7 @@ export const CARDS: CardDef[] = [
   science('Mécanistes', 2, 5, 'rouage'),
   science('Distillerie savante', 2, 5, 'alambic'),
   science('Bibliothèque', 2, 5, 'parchemin'),
-  science('École des scribes', 2, 5, 'parchemin'),
+  infra('Halle aux grains', 2, 4, [{ kind: 'income', coins: 1 }]),
   military('Tour de siège', 2, 4, 2),
   prod('Atelier de vitrail', 2, 4, { verre: 1 }),
   prestige('Aqueduc', 2, 4, [{ kind: 'flat', pv: 3 }]),
@@ -96,7 +97,7 @@ export const CARDS: CardDef[] = [
   science('Cour de justice', 3, 7, 'balance'),
   science('Grand observatoire', 3, 5, 'astrolabe'),
   science('Laboratoire royal', 3, 5, 'alambic'),
-  science('Sénat', 3, 7, 'balance'),
+  prestige('Basilique', 3, 6, [{ kind: 'flat', pv: 6 }]),
   prestige('Panthéon', 3, 6, [{ kind: 'flat', pv: 8 }]),
   prestige('Guilde des marchands', 3, 5, [{ kind: 'coinsRate', coinsPerPv: 2 }]),
   prestige('Guilde des stratèges', 3, 5, [{ kind: 'perFamily', family: 'MILITARY', pv: 2 }]),
@@ -105,7 +106,7 @@ export const CARDS: CardDef[] = [
   prestige('Arc de triomphe', 3, 5, [{ kind: 'flat', pv: 3 }, { kind: 'perAssaultWon', pv: 2 }]),
   prestige('Palais', 3, 6, [{ kind: 'flat', pv: 7 }]),
   prestige('Jardins royaux', 3, 5, [{ kind: 'flat', pv: 5 }]),
-  science('Université', 3, 6, 'astrolabe'),
+  military('Garde prétorienne', 3, 5, 2),
   military('Légion', 3, 5, 2),
   prod('Carrière impériale', 3, 5, { marbre: 1 }),
 ];

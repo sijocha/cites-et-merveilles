@@ -2655,3 +2655,21 @@ button:focus:not(:focus-visible) { outline: none; }
 .st-row { background: var(--encre-3c) bottom / 100% 4px no-repeat; }
 .settings .st-row { background: var(--encre-3) bottom / 100% 5px no-repeat; }
 .ink-title { background: var(--encre-1) bottom / 100% 6px no-repeat; }
+/* 20/12 fenêtre de science : défilement dans un fondu, sans barre, jamais sur le cadre ; plus de bulles, des traits d'encre. */
+.modal-box.discoveries { overflow: hidden !important; display: flex; flex-direction: column; max-height: calc(100dvh - 16px); }
+.modal-box.discoveries > h2, .modal-box.discoveries > .primary { flex: none; }
+.disc-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; padding: 14px 4px 18px;
+  -webkit-mask-image: linear-gradient(transparent 0, #000 22px, #000 calc(100% - 26px), transparent 100%); mask-image: linear-gradient(transparent 0, #000 22px, #000 calc(100% - 26px), transparent 100%);
+  display: flex; flex-direction: column; gap: 8px; }
+.disc-scroll::-webkit-scrollbar { display: none; }
+.disc-scroll .intro { margin: 0; }
+.disc-list { gap: 0 !important; }
+.disc, .disc-list.compact .disc { background: var(--encre-1c) bottom center / 100% 4px no-repeat !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; padding: 9px 6px 11px !important; gap: 12px !important; }
+.disc:last-child { background: none !important; }
+.disc.on { background: radial-gradient(closest-side, #e6c98f22, transparent), var(--encre-1c) bottom center / 100% 4px no-repeat !important; }
+.disc.on strong { color: #ffcf7a; }
+.disc-icon { flex: none; width: 34px; height: 34px; display: grid; place-items: center; font-size: 1.5rem; color: #e6c98f; }
+.disc-icon .res-img, .disc-icon .disc-coin { width: 30px; height: 30px; object-fit: contain; vertical-align: 0; }
+.disc-icon .ico { width: 28px; height: 28px; vertical-align: 0; }
+.disc-list.compact .disc-icon { width: 26px; height: 26px; }
+.disc-list.compact .disc-icon .res-img, .disc-list.compact .disc-icon .disc-coin, .disc-list.compact .disc-icon .ico { width: 22px; height: 22px; }
