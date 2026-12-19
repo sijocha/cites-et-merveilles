@@ -67,4 +67,3 @@ export const CARD_BACK = url('dos');
 export const CARD_BACK_MINI = url('dos_mini') ?? CARD_BACK;
 
 /** Cadre commun des faces peintes (1664 × 2480). */
-export const CARD_RATIO = 1664 / 2480;

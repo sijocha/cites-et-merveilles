@@ -54,7 +54,8 @@ var prestige = (name, age, coinCost, scoring) => ({
   scoring
 });
 var CARDS = [
-  // ===== Âge I (24) : 11 production, 5 militaires, 4 sciences
+  // ===== Âge I (24) : 11 production, 6 militaires, 3 sciences (20/12 : chaque symbole sur 2 cartes d'Âges différents :
+  // rouage et parchemin en I et II, alambic et astrolabe en II et III, balance en I et III)
   prod("Scierie", 1, 3, { bois: 1 }),
   prod("Coupe foresti\xE8re", 1, 3, { bois: 1 }),
   prod("B\xFBcheronnerie", 1, 3, { bois: 1 }),
@@ -72,10 +73,10 @@ var CARDS = [
   military("Pillards", 1, 3, 1, 2),
   military("Caserne", 1, 3, 2),
   science("Atelier d'horlogerie", 1, 5, "rouage"),
-  science("Observatoire", 1, 5, "astrolabe"),
-  science("Fonderie savante", 1, 5, "rouage"),
   science("Scriptorium", 1, 5, "parchemin"),
-  science("Herboristerie", 1, 5, "alambic"),
+  science("Tribunal", 1, 5, "balance"),
+  infra("Grenier", 1, 3, [{ kind: "stockCap", amount: 3 }]),
+  prestige("Autel des b\xE2tisseurs", 1, 3, [{ kind: "flat", pv: 2 }]),
   military("\xC9claireurs", 1, 2, 1),
   infra("Comptoir", 1, 3, [{ kind: "income", coins: 1 }]),
   prestige("St\xE8le des anc\xEAtres", 1, 3, [{ kind: "flat", pv: 2 }]),
@@ -97,7 +98,7 @@ var CARDS = [
   science("M\xE9canistes", 2, 5, "rouage"),
   science("Distillerie savante", 2, 5, "alambic"),
   science("Biblioth\xE8que", 2, 5, "parchemin"),
-  science("\xC9cole des scribes", 2, 5, "parchemin"),
+  infra("Halle aux grains", 2, 4, [{ kind: "income", coins: 1 }]),
   military("Tour de si\xE8ge", 2, 4, 2),
   prod("Atelier de vitrail", 2, 4, { verre: 1 }),
   prestige("Aqueduc", 2, 4, [{ kind: "flat", pv: 3 }]),
@@ -117,7 +118,7 @@ var CARDS = [
   science("Cour de justice", 3, 7, "balance"),
   science("Grand observatoire", 3, 5, "astrolabe"),
   science("Laboratoire royal", 3, 5, "alambic"),
-  science("S\xE9nat", 3, 7, "balance"),
+  prestige("Basilique", 3, 6, [{ kind: "flat", pv: 6 }]),
   prestige("Panth\xE9on", 3, 6, [{ kind: "flat", pv: 8 }]),
   prestige("Guilde des marchands", 3, 5, [{ kind: "coinsRate", coinsPerPv: 2 }]),
   prestige("Guilde des strat\xE8ges", 3, 5, [{ kind: "perFamily", family: "MILITARY", pv: 2 }]),
@@ -126,7 +127,7 @@ var CARDS = [
   prestige("Arc de triomphe", 3, 5, [{ kind: "flat", pv: 3 }, { kind: "perAssaultWon", pv: 2 }]),
   prestige("Palais", 3, 6, [{ kind: "flat", pv: 7 }]),
   prestige("Jardins royaux", 3, 5, [{ kind: "flat", pv: 5 }]),
-  science("Universit\xE9", 3, 6, "astrolabe"),
+  military("Garde pr\xE9torienne", 3, 5, 2),
   military("L\xE9gion", 3, 5, 2),
   prod("Carri\xE8re imp\xE9riale", 3, 5, { marbre: 1 })
 ];
@@ -178,7 +179,7 @@ var BIOMES = {
   desertique: {
     id: "desertique",
     name: "D\xE9sertique",
-    description: "+1 Verre par tour d\xE8s l'\xC2ge II, cartes Scientifiques \u22121 pi\xE8ce. Acheter de l'Argile co\xFBte 1 pi\xE8ce de plus.",
+    description: "+1 Verre par tour d\xE8s l'\xC2ge II, les cartes Scientifiques co\xFBtent 1 pi\xE8ce de moins. Acheter de l'Argile co\xFBte 1 pi\xE8ce de plus.",
     effects: [
       { kind: "income", bag: { verre: 1 }, fromAge: 2 },
       { kind: "familyDiscount", family: "SCIENTIFIC", amount: 1 },
@@ -203,14 +204,14 @@ var EVENTS = [
     id: "age_d_or",
     name: "\xC2ge d'or",
     story: "Les r\xE9coltes d\xE9bordent des greniers, les marchands affluent.",
-    description: "Revenu +1 pi\xE8ce par tour.",
+    description: "Le revenu rapporte 1 pi\xE8ce de plus par tour.",
     effects: [{ kind: "income", coins: 1 }]
   },
   {
     id: "disette",
     name: "Disette",
     story: "Une saison s\xE8che vide les coffres des cit\xE9s.",
-    description: "Revenu \u22121 pi\xE8ce par tour.",
+    description: "Le revenu rapporte 1 pi\xE8ce de moins par tour.",
     effects: [{ kind: "income", coins: -1 }]
   },
   {
@@ -224,7 +225,7 @@ var EVENTS = [
     id: "tambours",
     name: "Tambours de guerre",
     story: "Aux fronti\xE8res, les arm\xE9es se massent.",
-    description: "Cartes Militaires \u22121 pi\xE8ce. L'Assaut de fin d'\xC2ge rapporte deux fois plus de PV.",
+    description: "Les cartes Militaires co\xFBtent 1 pi\xE8ce de moins. L'Assaut de fin d'\xC2ge rapporte deux fois plus de PV.",
     effects: [
       { kind: "familyDiscount", family: "MILITARY", amount: 1 },
       { kind: "assaultPvMultiplier", factor: 2 }
@@ -234,14 +235,14 @@ var EVENTS = [
     id: "renaissance",
     name: "Renaissance",
     story: "Les acad\xE9mies rivalisent de d\xE9couvertes.",
-    description: "Cartes Scientifiques \u22121 pi\xE8ce.",
+    description: "Les cartes Scientifiques co\xFBtent 1 pi\xE8ce de moins.",
     effects: [{ kind: "familyDiscount", family: "SCIENTIFIC", amount: 1 }]
   },
   {
     id: "peste",
     name: "\xC9pid\xE9mie",
     story: "La maladie vide les entrep\xF4ts et ralentit les chantiers.",
-    description: "Plafond du stock de mat\xE9riaux \u22123.",
+    description: "Le stock de mat\xE9riaux contient 3 places de moins.",
     effects: [{ kind: "stockCap", amount: -3 }]
   },
   {

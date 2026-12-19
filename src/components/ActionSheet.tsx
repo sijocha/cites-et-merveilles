@@ -52,8 +52,6 @@ export function ActionSheet({ game, p, slot, focus, buy, onPlay, onClose }: Prop
   const opp = game.players[other(p)];
   const card = getCard(getSlot(game, slot)!.cardId);
   const reserved = me.reserved ? getCard(me.reserved) : null;
-  // La pose sur le bloc visé est automatique (20/12).
-  const place = true;
   const [sabotage, setSabotage] = useState(false);
   const [sellReserved, setSellReserved] = useState(false);
   const [discovery, setDiscovery] = useState<string | undefined>(undefined);
@@ -70,7 +68,8 @@ export function ActionSheet({ game, p, slot, focus, buy, onPlay, onClose }: Prop
       if (hasRaid(built)) a.raidTarget = raidTarget;
       if (needsDiscovery(built)) a.discovery = discovery;
       const step = action === 'sacrifice' && waiting !== null ? waiting : focus;
-      if (step !== null && (place || action === 'sacrifice')) {
+      // La pose sur le bloc visé est automatique (20/12).
+      if (step !== null) {
         a.placeStep = step;
         const bag = autoPlace(me, step, stockAfter(me.stock, buy, built));
         if (bagTotal(bag) > 0) a.place = bag;
@@ -97,7 +96,7 @@ export function ActionSheet({ game, p, slot, focus, buy, onPlay, onClose }: Prop
       out.unshift({ action: 'sacrifice', label: '✦ Sacrifier sous la merveille', detail: 'Achève la grande étape. La carte est perdue.', a: sac, error: null });
     }
     return out;
-  }, [game, p, slot, focus, buy, place, sabotage, sellReserved, raidTarget, discovery]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [game, p, slot, focus, buy, sabotage, sellReserved, raidTarget, discovery]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const placeBag = options.find((o) => o.action === 'sell')?.a.place ?? {};
 

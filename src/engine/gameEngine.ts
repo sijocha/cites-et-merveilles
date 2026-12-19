@@ -84,8 +84,6 @@ export const canAfford = (state: GameState, player: PlayerState, card: CardDef) 
 
 // ---------- Merveille et chantier
 
-export const stepsDone = (player: PlayerState) => player.doneSteps.length;
-
 /** Étapes ouvertes : pas encore achevées, et toutes celles qui les portent le sont. */
 export const availableSteps = (player: PlayerState): number[] => {
   if (!player.wonderId) return [];
@@ -567,24 +565,6 @@ export const validateAction = (state: GameState, p: PlayerIndex, action: TurnAct
   } catch (e) {
     return (e as Error).message;
   }
-};
-
-/** Actions de carte légales (sans achat, pose, ni sabotage ; le sacrifice inclut la pose automatique). */
-export const legalActions = (state: GameState, p: PlayerIndex): TurnAction[] => {
-  const actions: TurnAction[] = [];
-  const player = state.players[p];
-  for (const slot of takableSlots(state)) {
-    for (const action of ['build', 'sell', 'reserve', 'playReserved'] as const) {
-      const a: TurnAction = { slot: slot.id, action };
-      if (validateAction(state, p, a) === null) actions.push(a);
-    }
-    const step = suggestedStep(state, player);
-    if (step !== null) {
-      const sac: TurnAction = { slot: slot.id, action: 'sacrifice', placeStep: step, place: autoPlace(player, step) };
-      if (validateAction(state, p, sac) === null) actions.push(sac);
-    }
-  }
-  return actions;
 };
 
 // ---------- Score et fin

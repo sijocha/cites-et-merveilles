@@ -1,4 +1,4 @@
-// Interface mobile en paysage (DOM) : ta cité à gauche, la cité rivale à droite, le marché au centre. La scène PixiJS remplacera la merveille dessinée en blocs à l'étape suivante.
+// Interface mobile en paysage (DOM) : accueil, menu de partie et écran de jeu (ta merveille dans son paysage, l'interface posée par-dessus).
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { OnlineGame, OnlineList } from './online/OnlineGame';
@@ -253,7 +253,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
       {isIOS() && !isInstalled() && (
         <small className="ios-hint home2-ios">Pour jouer sans les barres de Safari : Partager, puis « Sur l'écran d'accueil ».</small>
       )}
-          </main>
+    </main>
   );
 }
 
@@ -412,7 +412,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
 
       <header className="hud-top">
         <button className="medallion-btn" onClick={() => setMenu(true)} aria-label="Ouvrir le menu" aria-haspopup="dialog">
-          <Medallion player={me} label={me.name} sameBiome={me.biome === ai.biome} />
+          <Medallion player={me} />
           <span className="menu-mark" aria-hidden>☰</span>
         </button>
         <div className="hud-center">
@@ -542,13 +542,13 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
 }
 
 /** Médaillon (portrait à venir) et bannière du joueur, aux couleurs de son biome. */
-function Medallion({ player, label, sameBiome, rival = false }: { player: PlayerState; label: string; sameBiome: boolean; rival?: boolean }) {
+function Medallion({ player }: { player: PlayerState }) {
   return (
-    <div className={`medallion ${rival ? 'rival' : ''}`}>
+    <div className="medallion">
       <span className="portrait" aria-hidden>{player.name.slice(0, 1)}</span>
-      <span className={`banner b-${player.biome} ${sameBiome && rival ? 'edged' : ''}`} aria-hidden />
+      <span className={`banner b-${player.biome}`} aria-hidden />
       <span className="who">
-        <strong>{label}</strong>
+        <strong>{player.name}</strong>
         <small>{BIOMES[player.biome].name}</small>
       </span>
     </div>
