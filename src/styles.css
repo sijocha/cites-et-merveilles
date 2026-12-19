@@ -2282,3 +2282,18 @@ button:focus:not(:focus-visible) { outline: none; }
 .city-view .cv-col + .cv-col { background: none; }
 .city-view .cv-col + .cv-col::before { content: ''; position: absolute; left: 0; top: 2%; bottom: 2%; width: 4px; background: #5a412870; pointer-events: none;
   -webkit-mask: var(--encre-3v) center / 100% 100% no-repeat; mask: var(--encre-3v) center / 100% 100% no-repeat; }
+/* Réglages (19/12 17h02) : ovales fermés et entiers, encre adoucie, en-tête sans filet, « Retour » et « Réglages » alignés. */
+.st-head { background: none; padding-bottom: 4px; margin-bottom: 4px; align-items: center; }
+.st-head .st-back, .settings .st-head h1 { height: 36px; min-height: 36px; display: inline-flex; align-items: center; line-height: 1; }
+.st-head .st-back { padding: 0 16px; }
+.settings .st-head h1 { padding-top: 3px; }
+.settings .st-row { position: relative; background: none !important; }
+.settings .st-row:not(:last-child)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--encre-3) center / 100% 100% no-repeat; opacity: 0.45; pointer-events: none; }
+.settings .st-seg { padding: 0 8px 0 4px; }
+.settings .st-seg button.on::after { inset: -3px -9px -1px; background-image: url('./assets/ui/encre_ovale_ferme.webp'); opacity: 0.55; }
+.st-ink { position: relative; background: none; }
+.st-ink:not(:disabled)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--encre-1) center / 100% 100% no-repeat; opacity: 0.5; }
+.settings .st-input { background-image: none !important; position: relative; }
+.settings .st-row:has(.st-input) .st-input { box-shadow: inset 0 -1px 0 #5a412844 !important; }
+.settings .st-seg { gap: 14px; }
+.settings .st-seg button + button::before { left: -10px; }
