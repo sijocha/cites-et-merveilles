@@ -23,7 +23,7 @@ export const BIOMES: Record<BiomeId, BiomeDef> = {
   desertique: {
     id: 'desertique',
     name: 'Désertique',
-    description: "+1 Verre par tour dès l'Âge II, cartes Scientifiques −1 pièce. Acheter de l'Argile coûte 1 pièce de plus.",
+    description: "+1 Verre par tour dès l'Âge II, les cartes Scientifiques coûtent 1 pièce de moins. Acheter de l'Argile coûte 1 pièce de plus.",
     effects: [
       { kind: 'income', bag: { verre: 1 }, fromAge: 2 },
       { kind: 'familyDiscount', family: 'SCIENTIFIC', amount: 1 },

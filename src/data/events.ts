@@ -6,14 +6,14 @@ export const EVENTS: EventDef[] = [
     id: 'age_d_or',
     name: "Âge d'or",
     story: 'Les récoltes débordent des greniers, les marchands affluent.',
-    description: 'Revenu +1 pièce par tour.',
+    description: 'Le revenu rapporte 1 pièce de plus par tour.',
     effects: [{ kind: 'income', coins: 1 }],
   },
   {
     id: 'disette',
     name: 'Disette',
     story: 'Une saison sèche vide les coffres des cités.',
-    description: 'Revenu −1 pièce par tour.',
+    description: 'Le revenu rapporte 1 pièce de moins par tour.',
     effects: [{ kind: 'income', coins: -1 }],
   },
   {
@@ -27,7 +27,7 @@ export const EVENTS: EventDef[] = [
     id: 'tambours',
     name: 'Tambours de guerre',
     story: 'Aux frontières, les armées se massent.',
-    description: "Cartes Militaires −1 pièce. L'Assaut de fin d'Âge rapporte deux fois plus de PV.",
+    description: "Les cartes Militaires coûtent 1 pièce de moins. L'Assaut de fin d'Âge rapporte deux fois plus de PV.",
     effects: [
       { kind: 'familyDiscount', family: 'MILITARY', amount: 1 },
       { kind: 'assaultPvMultiplier', factor: 2 },
@@ -37,14 +37,14 @@ export const EVENTS: EventDef[] = [
     id: 'renaissance',
     name: 'Renaissance',
     story: 'Les académies rivalisent de découvertes.',
-    description: 'Cartes Scientifiques −1 pièce.',
+    description: 'Les cartes Scientifiques coûtent 1 pièce de moins.',
     effects: [{ kind: 'familyDiscount', family: 'SCIENTIFIC', amount: 1 }],
   },
   {
     id: 'peste',
     name: 'Épidémie',
     story: "La maladie vide les entrepôts et ralentit les chantiers.",
-    description: 'Plafond du stock de matériaux −3.',
+    description: 'Le stock de matériaux contient 3 places de moins.',
     effects: [{ kind: 'stockCap', amount: -3 }],
   },
   {
