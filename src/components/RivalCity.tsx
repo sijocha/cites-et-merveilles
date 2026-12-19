@@ -23,7 +23,7 @@ function CityScience({ player }: { player: PlayerState }) {
   const distinct = new Set(player.symbols).size;
   return (
     <aside className="cv-sci" aria-label={`Science : ${distinct}/${RULES.scienceVictory}`}>
-      <b className="cv-sci-head">🔬<br />{distinct}/{RULES.scienceVictory}</b>
+      <b className="cv-sci-head">{distinct}/{RULES.scienceVictory}</b>
       {SCIENCE_SYMBOLS.map((s) => (
         <span key={s} className={`symbol ${count(s) ? 'lit' : ''}`} title={SYMBOL_LABEL[s]}>
           <Ico name={s} fallback={SYMBOL_ICON[s]} />
