@@ -2237,3 +2237,20 @@ button:focus:not(:focus-visible) { outline: none; }
 .rb-text .rl-res span { flex: 1 1 0; min-width: 0; padding: 3px 1px; font-size: 0.68rem; }
 .rb-text .rl-res b img, .rb-text .rl-res b .res-icon { max-width: 100%; height: auto; }
 .rb-text .rl-res b { font-size: 1rem; }
+/* Écran « Ta merveille » (19/12 16h23) : plan plus grand, sans fond blanc (détouré), colonne de droite qui ne passe plus sous les boutons. */
+.pregame .pg-merveille { grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); grid-template-rows: minmax(0, 1fr) auto; gap: 6px 18px; padding-bottom: 0; top: 50px; }
+.pg-merveille .pg-plans { grid-row: 1 / span 2; margin-bottom: -4px; }
+.pg-plan-flags { width: 150px; margin-right: -40px; }
+.pg-plan-flag { font-size: 0.92rem; }
+.pregame .papyrus img { filter: drop-shadow(0 0 1px #0006); }
+.pg-merveille .pg-legend { grid-column: 2; grid-row: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 0; }
+.pg-merveille .pg-legend ol { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; font-size: clamp(0.72rem, 2.3vh, 0.88rem); margin: 0; }
+.pg-merveille .pg-legend li { padding: 0 2px 2px; line-height: 1.15; }
+.pg-merveille .pg-legend-name { font-size: clamp(1rem, 3.4vh, 1.3rem); }
+.pg-merveille .pg-legend h3 { font-size: clamp(0.8rem, 2.4vh, 0.95rem); }
+.pg-merveille .pg-legend .pg-res { flex: none; margin: 3px 0 0; }
+.pg-merveille .pg-legend .pg-hint { flex: none; font-size: clamp(0.66rem, 2vh, 0.76rem); }
+.pg-merveille .pg-foot { position: static; grid-column: 2; grid-row: 2; justify-content: flex-end; }
+.pregame .pg-merveille { grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); }
+.pg-merveille .pg-foot > button { white-space: nowrap; flex: none; }
+.pg-merveille .pg-foot > button:last-child { font-size: 0.98rem; }
