@@ -1,34 +1,37 @@
 // Règles du jeu, consultables à tout moment (menu de partie et accueil) : huit chapitres courts en onglets,
 // chacun tient dans l'écran sans défilement. Les nombres viennent de RULES : la page suit les réglages.
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { cardArt, CARD_BACK_MINI } from '../data/cardArt';
+import { CARD_BACK_MINI } from '../data/cardArt';
+import { CARDS } from '../data/cards';
 import { COIN_ART } from '../data/coinArt';
 import { RULES } from '../engine/rules';
 import { RES_LABEL, ROMAN, SYMBOL_ICON } from '../ui/labels';
 import { RESOURCES, SCIENCE_SYMBOLS, type Family } from '../types/game';
 
+import { CardFace } from './CardFace';
 import { Ico, IconText, ResIcon } from './ResIcon';
 
 const plans = import.meta.glob<string>('../assets/plans/*.webp', { eager: true, query: '?url', import: 'default' });
 const PLAN = plans['../assets/plans/phare_peint.webp'] ?? plans['../assets/plans/phare.webp'];
 
-const Mini = ({ family, label }: { family: Family; label: string }) => {
-  const art = cardArt(family);
-  return (
-    <figure className="rl-card">
-      {art && <img src={art.mini} alt="" />}
-      <figcaption>{label}</figcaption>
-    </figure>
-  );
-};
+/** Une carte d'exemple par famille (la première de l'Âge I), montrée glissée sous le parchemin. */
+const sample = (family: Family) => (CARDS.find((c) => c.family === family && c.age === 1) ?? CARDS.find((c) => c.family === family))!.id;
+
+/** Ce qui se pose sur une feuille hors du texte : une image à cheval sur le bord, ou des cartes glissées sous le papier.
+ *  `zoom` : ce qui s'affiche en grand au premier plan quand on la touche. */
+type Deco = { kind: 'epingle' | 'sous' | 'plan'; className: string; node: ReactNode; zoom?: ReactNode; label: string };
+const cardDeco = (family: Family, label: string, cls = ''): Deco => ({
+  kind: 'sous', className: `rl-sous ${cls}`, label, node: <CardFace cardId={sample(family)} />, zoom: <CardFace cardId={sample(family)} />,
+});
 
 const [loot1, loot2] = RULES.militaryLoot;
 
-const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode }[] = [
+const CHAPTERS: { icon: string; title: string; layout?: string; decos?: Deco[]; body: ReactNode }[] = [
   {
     icon: '🏛️',
     title: 'Le but',
-    art: PLAN && <img className="rl-plan" src={PLAN} alt="" />,
+    layout: 'l-marge',
+    decos: PLAN ? [{ kind: 'epingle', className: 'rl-pin-plan', label: 'Agrandir le plan', node: <img src={PLAN} alt="" />, zoom: <img className="rl-zoom-plan" src={PLAN} alt="Plan du Phare" /> }] : [],
     body: (
       <>
         <p>Deux architectes rivaux bâtissent chacun leur merveille. Trois chemins mènent à la victoire :</p>
@@ -44,7 +47,7 @@ const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode 
   {
     icon: '⏳',
     title: 'Ton tour',
-    art: COIN_ART.bigPile && <img className="rl-coin" src={COIN_ART.bigPile} alt="" />,
+    decos: COIN_ART.bigPile ? [{ kind: 'epingle', className: 'rl-pin-pieces', label: 'Pièces', node: <img src={COIN_ART.bigPile} alt="" /> }] : [],
     body: (
       <ol>
         <li><b>Revenus</b> : le souverain te verse {RULES.salary} pièces, et tes bâtiments produisent.</li>
@@ -64,12 +67,10 @@ const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode 
   {
     icon: '🂠',
     title: 'Le marché',
-    art: (
-      <div className="rl-market">
-        {CARD_BACK_MINI && <img src={CARD_BACK_MINI} alt="" className="back" />}
-        <Mini family="INFRASTRUCTURE" label="prenable" />
-      </div>
-    ),
+    decos: [
+      ...(CARD_BACK_MINI ? [{ kind: 'sous' as const, className: 'rl-sous rl-dos', label: 'Dos de carte', node: <img src={CARD_BACK_MINI} alt="" />, zoom: <img className="rl-zoom-dos" src={CARD_BACK_MINI} alt="Dos de carte" /> }] : []),
+      cardDeco('INFRASTRUCTURE', 'Agrandir la carte de Production', 'rl-sous-2'),
+    ],
     body: (
       <>
         <p>Chaque Âge, les cartes sont posées en rangées qui se chevauchent, certaines face cachée.</p>
@@ -89,7 +90,8 @@ const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode 
   {
     icon: '🏗️',
     title: 'Ta merveille',
-    art: PLAN && <img className="rl-plan" src={PLAN} alt="" />,
+    layout: 'l-gauche',
+    decos: PLAN ? [{ kind: 'plan', className: 'rl-grand-plan', label: 'Agrandir le plan', node: <img src={PLAN} alt="" />, zoom: <img className="rl-zoom-plan" src={PLAN} alt="Plan du Phare" /> }] : [],
     body: (
       <ul>
         <li>Elle se bâtit comme un plan : chaque étape a ses <b>prérequis</b> (une base avant une tour…) et sa <b>recette</b> de matériaux.</li>
@@ -102,13 +104,14 @@ const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode 
   {
     icon: '🧱',
     title: 'Les matériaux',
+    layout: 'l-planche',
+    // Planche d'anatomie : les matériaux posés à même le parchemin, légendés à l'encre, mêlés au texte.
+    decos: RESOURCES.map((r, k) => ({
+      kind: 'epingle' as const, className: `rl-mat rl-mat-${k}`, label: RES_LABEL[r],
+      node: (<><ResIcon r={r} big /><span className="rl-mat-nom">{RES_LABEL[r]}<small>Âge {ROMAN[RULES.unlockAge[r]]}</small></span></>),
+    })),
     body: (
       <>
-        <div className="rl-res">
-          {RESOURCES.map((r) => (
-            <span key={r}><b><ResIcon r={r} big /></b>{RES_LABEL[r]}<small>Âge {ROMAN[RULES.unlockAge[r]]}</small></span>
-          ))}
-        </div>
         <ul>
           <li>Chaque matériau n'existe qu'à partir de son Âge : aucune merveille ne s'achève avant l'Âge {ROMAN[3]}.</li>
           <li>Ton stock est limité à {RULES.stockCap} matériaux. Au-delà, le surplus est perdu.</li>
@@ -120,7 +123,7 @@ const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode 
   {
     icon: '⚔️',
     title: "L'armée",
-    art: <Mini family="MILITARY" label="Militaire" />,
+    decos: [cardDeco('MILITARY', 'Agrandir la carte Militaire')],
     body: (
       <ul>
         <li>Un seul jeton pour deux armées : chaque point de Force le pousse vers ton camp. C'est la colonne de gauche.</li>
@@ -133,7 +136,7 @@ const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode 
   {
     icon: '🔬',
     title: 'La science',
-    art: <Mini family="SCIENTIFIC" label="Science" />,
+    decos: [cardDeco('SCIENTIFIC', 'Agrandir la carte de Science')],
     body: (
       <>
         <p className="rl-symbols">{SCIENCE_SYMBOLS.map((s) => <Ico key={s} name={s} fallback={SYMBOL_ICON[s]} />)}</p>
@@ -148,7 +151,7 @@ const CHAPTERS: { icon: string; title: string; art?: ReactNode; body: ReactNode 
   {
     icon: '🏆',
     title: 'Le décompte',
-    art: <Mini family="PRESTIGE" label="Monument" />,
+    decos: [cardDeco('PRESTIGE', 'Agrandir la carte Monument')],
     body: (
       <ul>
         <li><b>Merveille</b> : les PV de chaque étape achevée, et +{RULES.firstWonderPv} pour la première achevée.</li>
@@ -171,6 +174,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
   // ordre de la pile, du dessous au dessus ; le premier chapitre est posé sur les autres
   const [order, setOrder] = useState<number[]>(() => CHAPTERS.map((_, k) => CHAPTERS.length - 1 - k));
   const i = order[order.length - 1];
+  const [zoom, setZoom] = useState<ReactNode>(null);
   const go = (k: number) => setOrder((o) => (o[o.length - 1] === k ? o : [...o.filter((x) => x !== k), k]));
   return (
     <div className="rules-book rules-pile" role="dialog" aria-label="Règles du jeu">
@@ -179,7 +183,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
           {CHAPTERS.map((c, k) => {
             const top = k === i;
             return (
-              <article key={c.title} className={`rb-sheet ${top ? 'dessus' : 'dessous'}`}
+              <article key={c.title} className={`rb-sheet ${top ? 'dessus' : 'dessous'} ${c.layout ?? ''}`}
                 style={{ '--k': k, '--z': order.indexOf(k), '--tilt': `${top ? TILTS[k] : TILTS[k] * 0.6}deg` } as CSSProperties}>
                 <button role="tab" aria-selected={top} className={`rb-tab ${top ? 'on' : TAB_TONES[k % 3]}`} onClick={() => go(k)}>
                   <span aria-hidden><IconText text={c.icon} /></span>
@@ -191,18 +195,27 @@ export function Rules({ onClose }: { onClose: () => void }) {
                       <h2 className="rb-title"><IconText text={c.icon} /> {c.title}</h2>
                       <div className="rb-text">
                         {c.body}
-                        {c.art && <div className="rb-art">{c.art}</div>}
                       </div>
                       {k > 0 && <button className="rb-turn prev" onClick={() => go(k - 1)}>‹ {CHAPTERS[k - 1].title}</button>}
                       {k < CHAPTERS.length - 1 && <button className="rb-turn next" onClick={() => go(k + 1)}>{CHAPTERS[k + 1].title} ›</button>}
                     </>
                   )}
                 </div>
+                {top && c.decos?.map((d, j) => d.zoom ? (
+                  <button key={j} className={`rl-deco rl-k-${d.kind} ${d.className}`} aria-label={d.label} onClick={() => setZoom(d.zoom)}>{d.node}</button>
+                ) : (
+                  <span key={j} className={`rl-deco rl-k-${d.kind} ${d.className}`} aria-hidden>{d.node}</span>
+                ))}
               </article>
             );
           })}
         </div>
         <button className="rb-close" onClick={onClose}>‹ Retour</button>
+        {zoom && (
+          <button className="rb-zoom" aria-label="Rétrécir" onClick={() => setZoom(null)}>
+            <span className="rb-zoom-in">{zoom}</span>
+          </button>
+        )}
       </div>
     </div>
   );
