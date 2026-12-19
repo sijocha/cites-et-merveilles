@@ -73,6 +73,14 @@ const PATHS: Record<string, ReactNode> = {
     </>
   ),
   // Pointe de flèche : reprendre
+  // Œil (voir la cité du rival)
+  eye: (
+    <>
+      <path d="M2.5 12C5 7.5 8.3 5.5 12 5.5s7 2 9.5 6.5c-2.5 4.5-5.8 6.5-9.5 6.5S5 16.5 2.5 12z" />
+      <circle cx="12" cy="12" r="3.2" />
+      <circle cx="12" cy="12" r="0.9" fill="currentColor" />
+    </>
+  ),
   journal: <path d="M6 4h10l2 2v14H6zM9 9h6M9 12.5h6M9 16h4" />,
   resume: <path d="M8 5l10 7-10 7V5z" />,
   // Coffre ouvert : installer

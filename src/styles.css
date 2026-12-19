@@ -2509,3 +2509,69 @@ button:focus:not(:focus-visible) { outline: none; }
 .rules-pile > .rb-zoom .rl-zoom-dos { height: min(88dvh, 44vw); width: auto; border-radius: 2.4vh; }
 /* Accueil (19/12 18h33) : d'anciennes ombres internes rectangulaires (box-shadow inset) dépassaient aux coins coupés de la plaque. */
 .home2 .mode, .home2 .mode.online, .home2 .mode.main, .home2-arch { box-shadow: none !important; }
+
+/* ===================== Écran de jeu, retours du 19/12 (22h44) ===================== */
+/* 1. Médaillon : la lettre dans le cercle peint de la plaque, plus de second cercle par-dessus. */
+.stage-mode .medallion-btn { min-height: 44px; padding: 0 12px 0 0 !important; gap: 6px; }
+.stage-mode .medallion-btn .portrait { width: 42px; height: 44px; margin: 0; border: none !important; background: none !important; box-shadow: none !important; border-radius: 0;
+  display: grid; place-items: center; font-size: 1.15rem; line-height: 1; color: #e6c98f; text-shadow: 0 1px 2px #000; padding: 0 0 1px 1px; }
+/* 2. Bandeau de l'Âge : le même tissu rouille que les autres bandeaux (queue d'aronde aux deux bouts). */
+.stage-mode .age-ribbon { position: relative; isolation: isolate; clip-path: none; background: none; padding: 7px 34px 9px; font-size: 0.92rem; color: #fff4dc; text-shadow: 0 1px 2px #000c; filter: drop-shadow(0 3px 3px #0009); }
+.stage-mode .age-ribbon::before, .stage-mode .age-ribbon::after { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; width: 50.5%;
+  border: 0 solid transparent; border-image: var(--tab-rust) 0 40 0 60 fill / 0 0 0 20px stretch; }
+.stage-mode .age-ribbon::before { left: 0; }
+.stage-mode .age-ribbon::after { right: 0; transform: scaleX(-1); }
+/* 3. « Voir » la cité du rival : un œil, plus grand. */
+.stage-mode .rb-see { display: grid; place-items: center; width: 34px; height: 28px; padding: 0; color: #f1e2bd; }
+.stage-mode .rb-see .ui-icon { width: 22px; height: 22px; }
+/* 4. Chantier visé : les matériaux peints (plus d'emojis), alignés sur le texte. */
+.wonder-view.stage .site-hint { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 0 6px; white-space: nowrap; padding: 2px 12px; line-height: 1.2; }
+.site-hint .sh-need { display: inline-flex; align-items: center; gap: 3px; }
+.site-hint .sh-res { display: inline-flex; align-items: center; gap: 1px; margin-left: 3px; }
+.site-hint .sh-res b { font-weight: 400; }
+.site-hint .sh-res .res-img { width: 1.25em; height: 1.25em; object-fit: contain; vertical-align: middle; }
+/* 5 et 8. Piste militaire : de l'air autour, les paliers en pièces lisibles dans la rainure, le score de Force sous la piste. */
+.stage-mode .mtrack { bottom: calc(var(--bottom) + 88px); }
+.app.game .mtrack .loot, .city-view .mtrack .loot { left: 50%; top: 50%; margin: 0; translate: -50% -50%; z-index: 1; width: 22px; height: 22px; display: grid; place-items: center;
+  font-size: 0.62rem; font-weight: 700; color: #fff4dc; text-shadow: 0 0 2px #000, 0 1px 2px #000; line-height: 1; }
+.app.game .mtrack .loot img, .city-view .mtrack .loot img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; filter: drop-shadow(0 1px 2px #000c); }
+.app.game .mtrack .loot.taken, .city-view .mtrack .loot.taken { opacity: 0.4; text-decoration: none; filter: grayscale(1); }
+.app.game .mtrack .force-detail, .city-view .mtrack .force-detail { top: 100%; translate: -50% 5px; display: flex; align-items: baseline; gap: 3px; padding: 2px 9px; opacity: 1;
+  font-size: 0.85rem; line-height: 1.1; border: 0 solid transparent; border-image: var(--pl-petite) 30 fill / 6px stretch; filter: drop-shadow(0 2px 3px #0009); text-shadow: 0 1px 2px #000; }
+.force-detail .fd-me { color: #e6c98f; font-weight: 400; }
+.force-detail .fd-ai { color: #e0825c; font-weight: 400; }
+.force-detail i { font-style: normal; opacity: 0.7; color: #f1e2bd; }
+.wonder-tag { left: calc(var(--side) + 54px) !important; }
+.wonder-view.stage .sites, .wonder-view.stage .site-hint { left: calc(var(--side) + 54px) !important; }
+/* 6. Colonne de science : deux colonnes égales, toi (or) à gauche, le rival (rouille) à droite ; les noms sur le socle. */
+.stage-mode .scol { width: 72px; bottom: calc(var(--bottom) + 88px); }
+.stage-mode .scol-head { flex-direction: row !important; justify-content: space-around !important; padding: 0 9px; }
+.stage-mode .scol-head b { font-size: 0.72rem !important; font-weight: 400; }
+.stage-mode .scol-head b::before { content: none !important; }
+.scol .sc-me { color: #e6c98f !important; }
+.scol .sc-ai { color: #e0825c !important; }
+.scol-who { position: absolute; bottom: -21px; width: 50%; text-align: center; font-family: 'IM Fell English SC', 'IM Fell English', serif; font-size: 0.6rem; line-height: 1; letter-spacing: 0.04em; text-shadow: 0 1px 2px #000; }
+.scol-who.sc-me { left: 3px; }
+.scol-who.sc-ai { right: 3px; }
+.stage-mode .scol-row { justify-content: center; gap: 4px; }
+.stage-mode .scol .symbol, .stage-mode .scol .symbol.rival { width: 25px; height: 25px; font-size: 0.78rem; display: grid; place-items: center; }
+.scol .symbol.me, .scol .symbol.me.lit { color: #e6c98f !important; background-image: var(--alveole) !important; }
+.scol .symbol.rival, .scol .symbol.rival.lit { color: #e0825c !important; background-image: var(--alveole) !important; }
+.scol .symbol .ico { opacity: 0.3 !important; }
+.scol .symbol.lit .ico { opacity: 1 !important; filter: drop-shadow(0 0 3px currentColor); }
+.scol .symbol .dup { right: -4px; bottom: -4px; color: inherit; text-shadow: 0 1px 2px #000; }
+/* 7. Disposition du marché : les mêmes cartes que l'éventail (même taille de base, le tout mis à l'échelle). */
+.market .mcard { width: 74px; height: 104px; border-radius: 4px; border-width: 1.5px; }
+.market .mcard.painted .mc-cost { width: 22px; height: 22px; font-size: 0.8rem; border-radius: 11px; }
+.market .mcard.painted .mc-glyph { font-size: 0.75rem; }
+.market .mcard.painted .mc-name { font-size: 0.72rem; line-height: 1.1; padding: 2px 2px 3px; }
+.market .mcard.painted .mc-med { width: 26px; height: 26px; right: 2px; top: 2px; }
+/* 9. Journal : sur une plaque, toujours visible en bas à droite. */
+.stage-mode .dock-journal { display: flex !important; align-items: center; gap: 6px; width: 190px; padding: 5px 10px !important; border: 0 solid transparent !important;
+  border-image: var(--pl-longue) 30 fill / 8px stretch !important; filter: drop-shadow(0 3px 4px #0009); text-shadow: 0 1px 2px #000; text-align: left; z-index: 6; }
+.dock-journal .dj-ico { flex: none; width: 20px; height: 20px; color: #e6c98f; }
+.dock-journal .dj-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.76rem; line-height: 1.2; }
+.app.game .mtrack .force-detail, .city-view .mtrack .force-detail { translate: -50% 25px; }
+.app.game .mtrack .loot, .city-view .mtrack .loot { width: 24px; height: 24px; font-size: 0.74rem; letter-spacing: -0.02em; }
+.app.game .mtrack .loot img, .city-view .mtrack .loot img { filter: brightness(0.42) saturate(0.8) drop-shadow(0 1px 2px #000c); }
+.app.game .mtrack .loot, .city-view .mtrack .loot { font-family: Georgia, 'Times New Roman', serif; font-size: 0.66rem; }
