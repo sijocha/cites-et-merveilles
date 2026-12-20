@@ -9,7 +9,7 @@ import { beginAge, BIOME_IDS, choosePrologue, CODE_ALPHABET, createGame, redact,
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 
 // Notifications « à ton tour » : clé VAPID privée dans les secrets de la fonction (VAPID_PRIVATE_KEY).
-const VAPID_PUBLIC = 'BEEx53tpCLk0itHhcgawic-Mrc3OkheGYJ5NhTe6qYfx7_-146FSuz2NiglKed_WVyJmg_a0pH34z0PuWLpiloQ';
+const VAPID_PUBLIC = 'BNbCa4IIddHrwYBR4BPpMnGXxUK-RJ9ZLjs4V8HH5y_dHGJ4smAmtI17am2ooDXIhYVMHxPbBrQHs022zx1_cus';
 const VAPID_PRIVATE = Deno.env.get('VAPID_PRIVATE_KEY');
 // Chargé à la demande : si la bibliothèque manque, seules les notifications tombent, jamais la partie.
 let webpush: any = null;

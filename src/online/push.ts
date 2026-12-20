@@ -4,7 +4,7 @@
 // Le choix est gardé sur ce téléphone (« cm-notifs ») : on peut les couper dans les réglages.
 import { savedGames, subscribeOnline } from './client';
 
-const VAPID_PUBLIC = 'BEEx53tpCLk0itHhcgawic-Mrc3OkheGYJ5NhTe6qYfx7_-146FSuz2NiglKed_WVyJmg_a0pH34z0PuWLpiloQ';
+const VAPID_PUBLIC = 'BNbCa4IIddHrwYBR4BPpMnGXxUK-RJ9ZLjs4V8HH5y_dHGJ4smAmtI17am2ooDXIhYVMHxPbBrQHs022zx1_cus';
 const KEY = 'cm-notifs';
 
 export type PushState = 'on' | 'off' | 'blocked' | 'unsupported';
