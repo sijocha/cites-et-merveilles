@@ -2688,7 +2688,8 @@ button:focus:not(:focus-visible) { outline: none; }
 .settings .st-seg button.on { color: #2a1d12 !important; text-shadow: none !important; }
 .settings .st-seg button:not(.on) { position: relative; color: #2a1d1299 !important; }
 .settings .st-seg button:not(.on)::after { content: ''; position: absolute; left: 2px; right: 2px; top: 50%; height: 0.95em; transform: translateY(-46%) rotate(-3deg); background: url('./assets/ui/encre_rature.webp') center / 100% 100% no-repeat; opacity: 0.8; pointer-events: none; }
-.settings .st-seg button:not(.on):nth-child(even)::after { transform: translateY(-50%) rotate(2deg) scaleX(-1); }
+.settings .st-seg button:not(.on):nth-child(even)::after { transform: translateY(-50%) rotate(1deg); background-image: url('./assets/ui/encre_rature_zigzag.webp'); }
 
 /* Menu de partie : icônes peintes crème sur les onglets */
 .ftab .ico.menu-ico { width: 30px; height: 30px; flex: none; background: #f1e2bd; filter: drop-shadow(0 1px 1px #000c); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+.settings .st-seg button:not(.on)::after { height: 0.62em !important; opacity: 0.6 !important; }
