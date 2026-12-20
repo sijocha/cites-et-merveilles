@@ -6,6 +6,8 @@ import { cardArt } from '../data/cardArt';
 import { CardFace } from './CardFace';
 import { DiscoveryList } from './Discoveries';
 import {
+  cardResourceCost,
+  isChained,
   autoPlace,
   awaitingSacrifice,
   bagTotal,
@@ -36,11 +38,11 @@ interface Props {
 }
 
 /** Stock après l'achat et l'action de carte, pour savoir ce qu'on pourra poser. */
-const stockAfter = (stock: ResourceBag, buy: Resource | undefined, card: CardDef | null): ResourceBag => {
+const stockAfter = (stock: ResourceBag, buy: Resource | undefined, card: CardDef | null, cost: Partial<ResourceBag> = card?.resourceCost ?? {}): ResourceBag => {
   const s = { ...stock };
   if (buy) s[buy] += 1;
   if (card) {
-    for (const r of RESOURCES) s[r] -= card.resourceCost[r] ?? 0;
+    for (const r of RESOURCES) s[r] -= cost[r] ?? 0;
     for (const e of card.effects) if (e.kind === 'resources') for (const r of RESOURCES) s[r] += e.bag[r] ?? 0;
   }
   for (const r of RESOURCES) s[r] = Math.max(0, s[r]);
@@ -72,13 +74,13 @@ export function ActionSheet({ game, p, slot, focus, buy, onPlay, onClose }: Prop
       const step = action === 'sacrifice' && waiting !== null ? waiting : focus;
       if (step !== null && (place || action === 'sacrifice')) {
         a.placeStep = step;
-        const bag = autoPlace(me, step, stockAfter(me.stock, buy, built));
+        const bag = autoPlace(me, step, stockAfter(me.stock, buy, built, built ? cardResourceCost(me, built) : {}));
         if (bagTotal(bag) > 0) a.place = bag;
       }
       return a;
     };
     const list: { action: CardAction; label: string; detail: string; a: TurnAction }[] = [
-      { action: 'build', label: `Construire ${card.name}`, detail: `${cardCost(game, me, card)} ${COIN} ${costLabel(card.resourceCost)}`, a: make('build', card) },
+      { action: 'build', label: `Construire ${card.name}`, detail: isChained(me, card) ? `Gratuite grâce à ${card.chainFrom}` : `${cardCost(game, me, card)} ${COIN} ${costLabel(card.resourceCost)}`, a: make('build', card) },
       { action: 'sell', label: 'Vendre', detail: `+${sellCoins(game, me)} ${COIN}`, a: make('sell', null) },
       { action: 'reserve', label: 'Mettre en réserve', detail: 'Cachée à ton rival. À jouer ou vendre plus tard (1 par Âge)', a: make('reserve', null) },
     ];
@@ -86,7 +88,7 @@ export function ActionSheet({ game, p, slot, focus, buy, onPlay, onClose }: Prop
       list.push({
         action: 'playReserved',
         label: `Jouer ta réserve : ${reserved.name}`,
-        detail: `${cardCost(game, me, reserved)} ${COIN} ${costLabel(reserved.resourceCost)} · la carte prise est vendue`,
+        detail: `${isChained(me, reserved) ? `Gratuite grâce à ${reserved.chainFrom}` : `${cardCost(game, me, reserved)} ${COIN} ${costLabel(reserved.resourceCost)}`} · la carte prise est vendue`,
         a: make('playReserved', reserved),
       });
     }

@@ -55,6 +55,8 @@ export interface CardDef {
   symbol?: ScienceSymbol;
   scoring?: Scoring[];
   art?: string;
+  /** Chaînage : gratuite (ni pièces ni matériaux) pour qui a déjà bâti la carte de ce nom, à un Âge précédent. */
+  chainFrom?: string;
 }
 
 export interface WonderStepDef {

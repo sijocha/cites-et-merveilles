@@ -58,7 +58,7 @@ const CHAPTERS: { icon: string; title: string; layout?: string; decos?: Deco[]; 
     body: (
       <ol>
         <li><b>Revenus</b> : le souverain te verse {RULES.salary} pièces, et tes bâtiments produisent.</li>
-        <li><b>Achat</b> (facultatif) : 1 matériau, pour {RULES.buyPrice} pièces.</li>
+        <li><b>Achat</b> (facultatif) : 1 matériau, pour {RULES.buyPrice} pièces ({RULES.buyPrice + RULES.rareSurcharge.marbre} pour le Marbre).</li>
         <li><b>Une carte</b> du marché, au choix :
           <ul>
             <li><b>Construire</b> : paie son coût, son effet s'applique.</li>
@@ -85,6 +85,7 @@ const CHAPTERS: { icon: string; title: string; layout?: string; decos?: Deco[]; 
         <ul>
           <li>Seules les cartes que <b>rien ne recouvre</b> sont prenables : elles ont une bordure dorée.</li>
           <li>Une carte cachée se retourne dès qu'elle est libérée. Prendre une carte peut donc en offrir une meilleure à ton rival.</li>
+          <li><b>Chaînage</b> : une carte « Gratuite avec … » ne coûte rien si tu as déjà bâti la carte nommée.</li>
           <li>
             {RULES.picksPerTurn === 1
               ? 'On joue chacun son tour : une carte chacun, puis la main passe (A, B, A, B…).'
@@ -122,7 +123,7 @@ const CHAPTERS: { icon: string; title: string; layout?: string; decos?: Deco[]; 
       <>
         <ul>
           <li>Chaque matériau n'existe qu'à partir de son Âge : aucune merveille ne s'achève avant l'Âge {ROMAN[3]}.</li>
-          <li>Ton stock est limité à {RULES.stockCap} matériaux. Au-delà, le surplus est perdu.</li>
+          <li>Ta production remplit ton stock jusqu'à {RULES.stockCap} matériaux, le surplus est perdu. Acheter reste toujours possible.</li>
           <li>Les cartes de Production rapportent des matériaux ou des pièces à chaque tour.</li>
         </ul>
       </>
@@ -166,7 +167,7 @@ const CHAPTERS: { icon: string; title: string; layout?: string; decos?: Deco[]; 
         <li><b>Monuments</b> : ces cartes ne font rien en partie, elles rapportent leurs PV à la fin.</li>
         <li><b>Armée</b> : les PV gagnés par tes Assauts.</li>
         <li><b>Science</b> : {RULES.pvPerSymbol} PV par symbole différent.</li>
-        <li><b>Trésor</b> : 1 PV pour {RULES.coinsPerPv} pièces.</li>
+        <li><b>Trésor</b> : pièces et matériaux restants comptent ensemble, 1 PV pour {RULES.coinsPerPv}.</li>
       </ul>
     ),
   },

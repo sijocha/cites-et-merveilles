@@ -2728,3 +2728,6 @@ button:focus:not(:focus-visible) { outline: none; }
   scrollbar-width: none; padding: 8px 14px 10px; margin: -6px -14px -4px; -webkit-mask: linear-gradient(90deg, #0000, #000 14px, #000 calc(100% - 28px), #0000); mask: linear-gradient(90deg, #0000, #000 14px, #000 calc(100% - 28px), #0000); }
 .pregame .pg-grid.pg-portraits::-webkit-scrollbar { display: none; }
 .pregame .pg-portraits .pg-portrait { flex: none; width: 62px; height: 62px; max-width: none; max-height: none; scroll-snap-align: start; }
+
+/* 20/12 chaînages : ligne « Gratuite avec … » au-dessus de la famille, petite et à l'encre rouille. */
+.cf-chain { display: block; font-size: 4cqw; font-style: italic; color: #8a3f1c; line-height: 1.1; margin-top: 1cqw; }
