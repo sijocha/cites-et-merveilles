@@ -2,10 +2,11 @@
 // Décision de JONATHAN (11/12) : l'origine se choisit AVANT de découvrir les merveilles proposées.
 // Partie rapide contre l'IA : le dé impose la terre. Partie complète : le dé propose deux terres, tu choisis.
 // Chaque écran tient dans 844 × 390, sans défilement.
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { BIOMES, BIOME_IDS } from '../data/biomes';
 import { biomeArt } from '../data/biomeArt';
 import { aiName } from '../data/names';
+import { BANNER_COUNT, LAND_TINT, PORTRAIT_COUNT, bannerStyle, portraitMini, portraitSrc, rememberLook } from '../data/architectArt';
 import { getOrigin } from '../data/origins';
 import { getWonder } from '../data/wonders';
 import { choosePrologue, createGame } from '../engine/gameEngine';
@@ -37,12 +38,6 @@ const PAIRS: [BiomeId, BiomeId][] = BIOME_IDS.flatMap((a, i) => BIOME_IDS.slice(
 
 const plans = import.meta.glob<string>('../assets/plans/*.webp', { eager: true, query: '?url', import: 'default' });
 const planOf = (id: string) => plans[`../assets/plans/${id}.webp`];
-// Bannières peintes (scripts/bannieres.py) : l'image et le masque du seul tissu, qui se teinte à la couleur de la terre.
-const bannerImgs = import.meta.glob<string>('../assets/ui/banniere_?.webp', { eager: true, query: '?url', import: 'default' });
-const bannerMasks = import.meta.glob<string>('../assets/ui/banniere_?_tissu.png', { eager: true, query: '?url', import: 'default' });
-const LAND_TINT: Record<BiomeId, string> = { desertique: '#c9934a', fluvial: '#4f8a7a', littoral: '#4f6c9a', montagneux: '#8e5a48' };
-const bannerStyle = (i: number, tint?: string) =>
-  ({ '--bn': `url(${bannerImgs[`../assets/ui/banniere_${i + 1}.webp`]})`, '--bn-m': `url(${bannerMasks[`../assets/ui/banniere_${i + 1}_tissu.png`]})`, ...(tint ? { '--bn-tint': tint } : {}) }) as CSSProperties;
 
 /** Fond peint d'une terre : son ciel et son décor. */
 export function biomeBackground(id: BiomeId): CSSProperties {
@@ -73,6 +68,11 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
   const [error, setError] = useState<string | null>(null);
   const [arch, setArch] = useState<Architect>(() => (local?.guest ? { name: 'Toi', portrait: 1, banner: 1 } : loadArchitect()));
   const [face, setFace] = useState<number | null>(null);
+  // Rangée de portraits qui défile au doigt : le portrait choisi est amené à l'écran à l'ouverture.
+  const portraitRow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    portraitRow.current?.querySelector<HTMLElement>('.pg-portrait.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, []);
   const [rolling, setRolling] = useState(false);
   const [biome, setBiome] = useState<BiomeId | null>(null);
   const [game, setGame] = useState<GameState | null>(resume?.game ?? null);
@@ -105,6 +105,7 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
     const a = { ...arch, name: arch.name.trim() || 'Toi' };
     setArch(a);
     if (!local?.guest) localStorage.setItem(ARCHITECT_KEY, JSON.stringify(a));
+    rememberLook(a.name, a);
     setStage(1);
   };
 
@@ -202,9 +203,15 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
 
       {stage === 0 && (
         <section className="pg-body pg-arch">
-          <div className="pg-portrait-big" aria-hidden>
-            <span>Portrait {arch.portrait + 1}<br />à venir</span>
-          </div>
+          <figure className="pg-portrait-big">
+            {portraitSrc(arch.portrait) ? (
+              <img key={arch.portrait} className="pg-bust" src={portraitSrc(arch.portrait)} alt="" draggable={false} />
+            ) : (
+              <span className="pg-bust empty">Portrait {arch.portrait + 1}<br />à venir</span>
+            )}
+            <span key={`b${arch.banner}`} className="pg-banner pg-id-banner" style={bannerStyle(arch.banner)} aria-hidden><i /></span>
+            <figcaption>{arch.name.trim() && arch.name !== 'Toi' ? arch.name : 'Ton nom'}</figcaption>
+          </figure>
           <div className="pg-arch-right">
             {mode === 'rejoindre' && (
               <label className="pg-name pg-code" aria-label="Code de la partie">
@@ -215,17 +222,17 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
               <input value={arch.name === 'Toi' ? '' : arch.name} placeholder="Écris ici le nom de ton architecte" maxLength={18} onChange={(e) => setArch({ ...arch, name: e.target.value })} />
             </label>
             <h2>Ton portrait</h2>
-            <div className="pg-grid">
-              {Array.from({ length: 8 }, (_, i) => (
-                <button key={i} className={`pg-portrait ${arch.portrait === i ? 'on' : ''}`} onClick={() => setArch({ ...arch, portrait: i })} aria-label={`Portrait ${i + 1}`}>
-                  à venir
+            <div className="pg-grid pg-portraits" ref={portraitRow}>
+              {Array.from({ length: PORTRAIT_COUNT }, (_, i) => (
+                <button key={i} className={`pg-portrait ${arch.portrait === i ? 'on' : ''} ${portraitMini(i) ? 'painted' : ''}`} onClick={() => setArch({ ...arch, portrait: i })} aria-label={`Portrait ${i + 1}`} aria-pressed={arch.portrait === i}>
+                  {portraitMini(i) ? <img src={portraitMini(i)} alt="" draggable={false} /> : 'à venir'}
                 </button>
               ))}
             </div>
             <h2>Ta bannière <small>le fond prendra la couleur de ta terre</small></h2>
             <div className="pg-grid">
-              {Array.from({ length: 8 }, (_, i) => (
-                <button key={i} className={`pg-banner ${arch.banner === i ? 'on' : ''}`} style={bannerStyle(i)} onClick={() => setArch({ ...arch, banner: i })} aria-label={`Bannière ${i + 1}`}>
+              {Array.from({ length: BANNER_COUNT }, (_, i) => (
+                <button key={i} className={`pg-banner ${arch.banner === i ? 'on' : ''}`} style={bannerStyle(i)} onClick={() => setArch({ ...arch, banner: i })} aria-label={`Bannière ${i + 1}`} aria-pressed={arch.banner === i}>
                   <i aria-hidden />
                 </button>
               ))}
