@@ -2731,3 +2731,7 @@ button:focus:not(:focus-visible) { outline: none; }
 
 /* 20/12 chaînages : ligne « Gratuite avec … » au-dessus de la famille, petite et à l'encre rouille. */
 .cf-chain { display: block; font-size: 4cqw; font-style: italic; color: #8a3f1c; line-height: 1.1; margin-top: 1cqw; }
+/* Choix de l'origine (20/12) : le lieu peint de chaque origine en plein écran, comme les terres (sélection par la lumière seule). */
+.pregame .pg-origine-lieux .pg-land { background-size: cover; background-position: center 30%; }
+.pregame .pg-origine-lieux .pg-land-text em { font-size: 0.95rem; color: #d9cbb0; line-height: 1.2; }
+.pregame .pg-origine-lieux .pg-land-text > span { max-width: 360px; font-size: 1rem; line-height: 1.3; color: #f3e9d6; padding-top: 6px; background: var(--encre-3c) top / 100% 5px no-repeat; }

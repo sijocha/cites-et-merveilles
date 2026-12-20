@@ -8,6 +8,7 @@ import { biomeArt } from '../data/biomeArt';
 import { aiName } from '../data/names';
 import { BANNER_COUNT, LAND_TINT, PORTRAIT_COUNT, bannerStyle, portraitMini, portraitSrc, rememberLook } from '../data/architectArt';
 import { getOrigin } from '../data/origins';
+import { originPlace } from '../data/originArt';
 import { getWonder } from '../data/wonders';
 import { choosePrologue, createGame } from '../engine/gameEngine';
 import { RULES } from '../engine/rules';
@@ -285,7 +286,32 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
         </section>
       )}
 
-      {stage === 2 && game && (
+      {stage === 2 && game && game.prologue[0].origins.every((id) => originPlace(id)) && (
+        // Lieux peints : chaque origine en plein écran (moitié chacune), comme les terres ; la choisie s'éclaire, l'autre s'assombrit.
+        <section className="pg-body pg-terre pg-origine-lieux">
+          <p className="pg-lead">D'où viens-tu ? Tu ne connais pas encore les merveilles qu'on te proposera.</p>
+          <div className="pg-lands n2">
+            {game.prologue[0].origins.map((id) => {
+              const o = getOrigin(id);
+              return (
+                <button key={id} className={`pg-land ${origin === id ? 'on' : ''}`} style={{ backgroundImage: `url(${originPlace(id)})` }} onClick={() => setOrigin(id)} aria-pressed={origin === id}>
+                  <span className="pg-land-text">
+                    <strong>{o.name}</strong>
+                    <em>{o.story}</em>
+                    <span>{o.description}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <footer className="pg-foot">
+            {online || resume ? <span /> : <button className="pg-back" onClick={() => { setGame(null); setStage(1); }}>‹ Retour</button>}
+            <button className="primary pg-next" disabled={!origin} onClick={() => setStage(3)}>Voir les merveilles ›</button>
+          </footer>
+        </section>
+      )}
+
+      {stage === 2 && game && !game.prologue[0].origins.every((id) => originPlace(id)) && (
         <section className="pg-body pg-origine">
           <p className="pg-lead">D'où viens-tu ? Tu ne connais pas encore les merveilles qu'on te proposera.</p>
           <div className="pg-origins">
