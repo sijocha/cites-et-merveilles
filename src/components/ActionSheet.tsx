@@ -36,7 +36,7 @@ interface Props {
 }
 
 /** Stock après l'achat et l'action de carte, pour savoir ce qu'on pourra poser. */
-const stockAfter = (stock: ResourceBag, buy: Resource | undefined, card: CardDef | null): ResourceBag => {
+export const stockAfter = (stock: ResourceBag, buy: Resource | undefined, card: CardDef | null): ResourceBag => {
   const s = { ...stock };
   if (buy) s[buy] += 1;
   if (card) {

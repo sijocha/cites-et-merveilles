@@ -60,8 +60,6 @@ button:disabled { cursor: default; }
 .event-label { font-size: 0.7rem; text-transform: uppercase; opacity: 0.7; }
 .event em { font-size: 0.85rem; opacity: 0.85; }
 .first { font-size: 0.85rem; opacity: 0.8; margin: 0; }
-.tutorial p { line-height: 1.45; text-align: left; }
-.tutorial .row { display: flex; justify-content: space-between; }
 
 
 /* ===== v0.4 ===== */
@@ -2694,3 +2692,29 @@ button:focus:not(:focus-visible) { outline: none; }
 .settings .st-seg button:not(.on)::after { height: 0.62em !important; opacity: 1 !important; mix-blend-mode: multiply; }
 /* une seule sorte de rature par ligne ; elle change d'une ligne à l'autre */
 .settings .st-row:nth-child(even) .st-seg button:not(.on)::after { background-image: url('./assets/ui/encre_rature_zigzag.webp'); transform: translateY(-50%) rotate(1deg); }
+
+/* ---------- Première partie guidée (GuidedTour.tsx) ----------
+   Bulle de parchemin à côté de l'élément expliqué. Conseil d'information : voile sombre percé autour de la cible,
+   l'écran attend « Compris ». Conseil d'action : seulement un anneau doré qui pulse, on peut jouer dessous. */
+.guide { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+.guide-info { pointer-events: auto; }
+.guide-veil { position: absolute; inset: 0; background: #0d0b09a8; }
+.guide-veil-hole { position: absolute; border-radius: 8px; box-shadow: 0 0 0 200vmax #0d0b09a8, 0 0 0 2px #e8c37acc, 0 0 18px 4px #e8c37a66; }
+.guide-ring { position: absolute; border-radius: 10px; box-shadow: 0 0 0 2px #e8c37a, 0 0 16px 4px #e8c37a99; animation: guide-pulse 1.6s ease-in-out infinite; }
+@keyframes guide-pulse { 50% { box-shadow: 0 0 0 3px #f3dc9f, 0 0 26px 8px #e8c37acc; } }
+.calme .guide-ring { animation: none; }
+.guide-bubble {
+  position: absolute; pointer-events: auto; width: min(320px, calc(100vw - 96px)); padding: 12px 16px 10px;
+  color: #2b2118; font-family: 'IM Fell English', serif; font-size: 0.92rem; line-height: 1.32;
+  background: radial-gradient(120% 90% at 30% 20%, #f4e7c9, #e2cfa4 70%, #cdb581);
+  border-radius: 3px 10px 4px 12px; box-shadow: 0 6px 22px #000a, inset 0 0 18px #8a6a3a55;
+}
+.guide-bubble p { margin: 4px 0 8px; }
+.guide-title { display: block; font-family: 'IM Fell English SC', serif; font-size: 1.08rem; color: #7a3418; }
+.guide-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.guide-skip, .guide-later { background: none; border: 0; padding: 6px 2px; color: #6b5236; font-family: 'IM Fell English', serif; font-style: italic; font-size: 0.82rem; text-decoration: underline; }
+.guide-later { color: #7a3418; }
+.guide-bubble .guide-ok { min-width: 110px; padding: 6px 14px; }
+.mode.main .mode-guided { margin-top: 2px; }
+.mode-alts { display: flex; gap: 6px; }
+.mode-alts .mode-alt { flex: 1; }
