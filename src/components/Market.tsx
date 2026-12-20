@@ -1,4 +1,4 @@
-// Marché de l'Âge : 20 cartes en rangées qui se chevauchent.
+// Marché de l'Âge : 24 cartes en rangées qui se chevauchent.
 // Une carte est prenable quand plus aucune carte de la rangée de devant ne la recouvre.
 // Les rangées alternent face visible / face cachée ; une carte cachée se retourne quand elle se libère.
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -23,12 +23,14 @@ interface Props {
 
 const CARD_W = 74; // px : mêmes cartes que l’éventail, le marché entier est ensuite mis à l’échelle
 const CARD_H = 110;
-const ROW_STEP = 44; // décalage vertical entre deux rangées
+// Décalage vertical entre deux rangées : resserré au-delà de 5 rangées pour que la pile garde la même hauteur.
+const rowStep = (rows: number) => (rows > 5 ? 36 : 44);
 
 export function Market({ game, me, myTurn, selected, aiPick = null, onSelect }: Props) {
   const maxX = Math.max(...game.market.map((s) => s.x));
   const rows = Math.max(...game.market.map((s) => s.row)) + 1;
   const width = ((maxX + 2) * CARD_W) / 2;
+  const ROW_STEP = rowStep(rows);
   const height = (rows - 1) * ROW_STEP + CARD_H;
   // Le marché garde ses proportions et se met à l'échelle de la place libre, en largeur comme en hauteur.
   const wrap = useRef<HTMLDivElement>(null);
