@@ -2268,3 +2268,8 @@ button:focus:not(:focus-visible) { outline: none; }
 .settings .st-seg button:not(.on) { position: relative; color: #2a1d1299 !important; }
 .settings .st-seg button:not(.on)::after { content: ''; position: absolute; left: 2px; right: 2px; top: 50%; height: 0.95em; transform: translateY(-46%) rotate(-3deg); background: url('./assets/ui/encre_rature.webp') center / 100% 100% no-repeat; opacity: 0.8; pointer-events: none; }
 .settings .st-seg button:not(.on):nth-child(even)::after { transform: translateY(-50%) rotate(2deg) scaleX(-1); }
+
+/* ===================== Notifications de jeu (20/12) ===================== */
+.push-ask { position: fixed; z-index: 26; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); translate: -50% 0; min-height: 36px; padding: 0 16px; background: #24211ff2; border: 1px solid var(--gold); border-radius: 18px; color: var(--gold); font: inherit; font-size: 0.9rem; box-shadow: 0 6px 18px #000a; }
+.ow-box .push-ask { position: static; translate: none; }
+.st-note { justify-self: end; text-align: right; font-size: 0.85rem; font-style: italic; color: #5a4a36; }

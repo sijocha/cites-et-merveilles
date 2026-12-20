@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { loadSettings, saveSettings, type Settings } from '../ui/settings';
 import { loadArchitect } from './Pregame';
+import { disablePush, enablePush, pushState, type PushState } from '../online/push';
 
 const MARKET_KEY = 'cm-marche';
 const TUTORIAL_KEY = 'cm-tutorial-v05';
@@ -26,6 +27,7 @@ export function SettingsRows() {
   const [market, setMarket] = useState(localStorage.getItem(MARKET_KEY) === 'tiroir' ? 'tiroir' : 'fixe');
   const [name, setName] = useState(loadArchitect().name);
   const [tuto, setTuto] = useState(false);
+  const [push, setPush] = useState<PushState>(pushState);
   const set = (patch: Partial<Settings>) => {
     const next = { ...s, ...patch };
     setS(next);
@@ -45,6 +47,26 @@ export function SettingsRows() {
       }}
     />
     <Choice label="Animations" value={s.calm ? 'calme' : 'pleines'} options={[['pleines', 'Toutes'], ['calme', 'Réduites']]} onChange={(v) => set({ calm: v === 'calme' })} />
+    {push === 'on' || push === 'off' ? (
+      <Choice
+        label="Notifications de jeu"
+        value={push}
+        options={[['on', 'Activées'], ['off', 'Coupées']]}
+        onChange={(v) => {
+          setPush(v);
+          void (v === 'on' ? enablePush() : disablePush()).then(setPush, () => setPush(pushState()));
+        }}
+      />
+    ) : (
+      <div className="st-row">
+        <span className="st-label">Notifications de jeu</span>
+        <span className="st-note">
+          {push === 'blocked'
+            ? 'Bloquées : autorise-les dans le navigateur'
+            : 'Indisponibles (iPhone : installe le jeu)'}
+        </span>
+      </div>
+    )}
     <div className="st-row">
       <span className="st-label">Nom de l'architecte</span>
       <input
