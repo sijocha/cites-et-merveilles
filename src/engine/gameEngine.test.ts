@@ -47,16 +47,27 @@ describe('catalogue', () => {
   it('chaque disposition du marché a 24 places', () => {
     for (const age of [1, 2, 3] as const) for (const l of LAYOUTS[age]) expect(layoutSize(l)).toBe(24);
   });
-  it('chaque disposition tient en paysage : 5 rangées au plus', () => {
-    for (const age of [1, 2, 3] as const) for (const l of LAYOUTS[age]) expect(l.rows.length).toBeLessThanOrEqual(5);
+  it('chaque disposition tient en paysage : 6 rangées au plus', () => {
+    for (const age of [1, 2, 3] as const) for (const l of LAYOUTS[age]) expect(l.rows.length).toBeLessThanOrEqual(6);
   });
-  it('4 rangées à l\'Âge I, 5 aux Âges II et III, et chaque motif de faces couvre chaque carte', () => {
+  it("5 rangées à l'Âge I, 6 aux Âges II et III, et chaque motif de faces couvre chaque carte", () => {
     for (const age of [1, 2, 3] as const)
       for (const l of LAYOUTS[age]) {
-        expect(l.rows.length).toBe(age === 1 ? 4 : 5);
+        expect(l.rows.length).toBe(age === 1 ? 5 : 6);
         if (!l.faces) continue;
         expect(l.faces).toHaveLength(l.rows.length);
         l.faces.forEach((f, r) => expect(f).toMatch(new RegExp(`^[ox]{${l.rows[r].length}}$`)));
+      }
+  });
+  it("peu de cartes prenables au départ : 3 à l'Âge I, 2 ensuite, toutes dans la rangée de devant", () => {
+    for (const age of [1, 2, 3] as const)
+      for (const l of LAYOUTS[age]) {
+        const last = l.rows.length - 1;
+        expect(l.rows[last]).toHaveLength(age === 1 ? 3 : 2);
+        // Chaque carte d'une autre rangée est recouverte par la rangée suivante.
+        l.rows.slice(0, last).forEach((xs, r) => xs.forEach((x) => expect(l.rows[r + 1].some((y) => Math.abs(y - x) < 2)).toBe(true)));
+        // Deux cartes d'une même rangée ne se superposent pas.
+        l.rows.forEach((xs) => xs.slice(1).forEach((x, k) => expect(x - xs[k]).toBeGreaterThanOrEqual(2)));
       }
   });
   it('chaque merveille respecte le gabarit et son plan est cohérent', () => {

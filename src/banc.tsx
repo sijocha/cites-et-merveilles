@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { GameScreen } from './App';
 import { CARDS } from './data/cards';
 import { aiName } from './data/names';
-import { beginAge, choosePrologue, createGame, emptyBag, isTakable } from './engine/gameEngine';
+import { beginAge, choosePrologue, createGame, emptyBag, isTakable, submitAction, takableSlots } from './engine/gameEngine';
 import { getWonder } from './data/wonders';
 import type { BiomeId, GameState } from './types/game';
 import './styles.css';
@@ -22,6 +22,11 @@ function initial(): GameState {
   const age = Number(q.get('age') ?? 1);
   if (q.get('intro') && age === 1) return g;
   g = beginAge(g);
+  // age=2 ou 3 : on vend les cartes de devant jusqu'à l'Âge voulu (pour voir sa disposition du marché).
+  while (g.age < age && g.phase !== 'finished') {
+    g = g.phase === 'ageIntro' ? beginAge(g) : submitAction(g, g.current, { slot: takableSlots(g)[0].id, action: 'sell' });
+  }
+  if (g.phase === 'ageIntro') g = beginAge(g);
   g = structuredClone(g);
   g.current = 0;
   if (q.get('etapes') || q.get('mamerveille')) {
