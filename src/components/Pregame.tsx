@@ -2,7 +2,7 @@
 // Décision de JONATHAN (11/12) : l'origine se choisit AVANT de découvrir les merveilles proposées.
 // Partie rapide contre l'IA : le dé impose la terre. Partie complète : le dé propose deux terres, tu choisis.
 // Chaque écran tient dans 844 × 390, sans défilement.
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { BIOMES, BIOME_IDS } from '../data/biomes';
 import { biomeArt } from '../data/biomeArt';
 import { aiName } from '../data/names';
@@ -68,6 +68,11 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
   const [error, setError] = useState<string | null>(null);
   const [arch, setArch] = useState<Architect>(() => (local?.guest ? { name: 'Toi', portrait: 1, banner: 1 } : loadArchitect()));
   const [face, setFace] = useState<number | null>(null);
+  // Rangée de portraits qui défile au doigt : le portrait choisi est amené à l'écran à l'ouverture.
+  const portraitRow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    portraitRow.current?.querySelector<HTMLElement>('.pg-portrait.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, []);
   const [rolling, setRolling] = useState(false);
   const [biome, setBiome] = useState<BiomeId | null>(null);
   const [game, setGame] = useState<GameState | null>(resume?.game ?? null);
@@ -217,7 +222,7 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
               <input value={arch.name === 'Toi' ? '' : arch.name} placeholder="Écris ici le nom de ton architecte" maxLength={18} onChange={(e) => setArch({ ...arch, name: e.target.value })} />
             </label>
             <h2>Ton portrait</h2>
-            <div className="pg-grid" style={{ '--n': Math.max(8, PORTRAIT_COUNT) } as CSSProperties}>
+            <div className="pg-grid pg-portraits" ref={portraitRow}>
               {Array.from({ length: PORTRAIT_COUNT }, (_, i) => (
                 <button key={i} className={`pg-portrait ${arch.portrait === i ? 'on' : ''} ${portraitMini(i) ? 'painted' : ''}`} onClick={() => setArch({ ...arch, portrait: i })} aria-label={`Portrait ${i + 1}`} aria-pressed={arch.portrait === i}>
                   {portraitMini(i) ? <img src={portraitMini(i)} alt="" draggable={false} /> : 'à venir'}
