@@ -11,6 +11,8 @@ export const RULES = {
   sellCoins: 2,
   sellReservedCoins: 2,
   buyPrice: 2,
+  /** Surcoût d'achat des matériaux rares. */
+  rareSurcharge: { bois: 0, argile: 0, pierre: 0, verre: 0, marbre: 1 } as Record<Resource, number>,
   /** Âge à partir duquel chaque matériau existe (production et achat). */
   unlockAge: { bois: 1, argile: 1, pierre: 1, verre: 2, marbre: 3 } as Record<Resource, Age>,
   /** Piste militaire en tir à la corde : victoire quand on a 10 de Force de plus que l'adversaire. */

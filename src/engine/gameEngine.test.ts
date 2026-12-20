@@ -10,6 +10,10 @@ import {
   bagTotal,
   beginAge,
   buyPrice,
+  canAfford,
+  cardCost,
+  isChained,
+  stockCap,
   choosePrologue,
   computeScore,
   createGame,
@@ -47,16 +51,27 @@ describe('catalogue', () => {
   it('chaque disposition du marché a 24 places', () => {
     for (const age of [1, 2, 3] as const) for (const l of LAYOUTS[age]) expect(layoutSize(l)).toBe(24);
   });
-  it('chaque disposition tient en paysage : 5 rangées au plus', () => {
-    for (const age of [1, 2, 3] as const) for (const l of LAYOUTS[age]) expect(l.rows.length).toBeLessThanOrEqual(5);
+  it('chaque disposition tient en paysage : 6 rangées au plus', () => {
+    for (const age of [1, 2, 3] as const) for (const l of LAYOUTS[age]) expect(l.rows.length).toBeLessThanOrEqual(6);
   });
-  it('4 rangées à l\'Âge I, 5 aux Âges II et III, et chaque motif de faces couvre chaque carte', () => {
+  it("5 rangées à l'Âge I, 6 aux Âges II et III, et chaque motif de faces couvre chaque carte", () => {
     for (const age of [1, 2, 3] as const)
       for (const l of LAYOUTS[age]) {
-        expect(l.rows.length).toBe(age === 1 ? 4 : 5);
+        expect(l.rows.length).toBe(age === 1 ? 5 : 6);
         if (!l.faces) continue;
         expect(l.faces).toHaveLength(l.rows.length);
         l.faces.forEach((f, r) => expect(f).toMatch(new RegExp(`^[ox]{${l.rows[r].length}}$`)));
+      }
+  });
+  it("peu de cartes prenables au départ : 3 à l'Âge I, 2 ensuite, toutes dans la rangée de devant", () => {
+    for (const age of [1, 2, 3] as const)
+      for (const l of LAYOUTS[age]) {
+        const last = l.rows.length - 1;
+        expect(l.rows[last]).toHaveLength(age === 1 ? 3 : 2);
+        // Chaque carte d'une autre rangée est recouverte par la rangée suivante.
+        l.rows.slice(0, last).forEach((xs, r) => xs.forEach((x) => expect(l.rows[r + 1].some((y) => Math.abs(y - x) < 2)).toBe(true)));
+        // Deux cartes d'une même rangée ne se superposent pas.
+        l.rows.forEach((xs) => xs.slice(1).forEach((x, k) => expect(x - xs[k]).toBeGreaterThanOrEqual(2)));
       }
   });
   it('chaque merveille respecte le gabarit et son plan est cohérent', () => {
@@ -150,7 +165,7 @@ describe('matériaux et chantier', () => {
     me.wonderId = 'colosse';
     me.sites = getWonder('colosse').steps.map(() => emptyBag());
     me.doneSteps = [0, 1, 2, 3];
-    me.stock = { ...emptyBag(), verre: 2, pierre: 3, bois: 2 };
+    me.stock = { ...emptyBag(), verre: 2, pierre: 4, bois: 2 };
     s = submitAction(s, p, { ...sell(s), place: autoPlace(me, 4), placeStep: 4 });
     expect(awaitingSacrifice(s, s.players[p])).toBe(4);
     while (s.current !== p) s = submitAction(s, s.current, sell(s));
@@ -167,7 +182,7 @@ describe('matériaux et chantier', () => {
     pl.sites = getWonder('colosse').steps.map(() => emptyBag());
     pl.doneSteps = [0, 1, 2, 3];
     pl.permanents.push({ kind: 'noSacrifice' });
-    pl.stock = { ...emptyBag(), verre: 2, pierre: 3, bois: 2 };
+    pl.stock = { ...emptyBag(), verre: 2, pierre: 4, bois: 2 };
     expect(submitAction(t, q, { ...sell(t), place: autoPlace(pl, 4), placeStep: 4 }).players[q].doneSteps).toContain(4);
   });
   it('refuse des matériaux inutiles et un sacrifice sans grande étape remplie', () => {
@@ -305,5 +320,42 @@ describe('simulation', () => {
       const done = g.log.find((l) => l.text.includes('en premier'));
       if (done) expect(g.log.filter((l) => l.turn <= done.turn && l.text.startsWith('Âge 3')).length).toBe(1);
     }
+  });
+});
+
+describe('chaînages et trésor (20/12)', () => {
+  it('chaque chaînage pointe vers une carte d\'un Âge précédent', () => {
+    for (const c of CARDS.filter((x) => x.chainFrom)) {
+      const from = CARDS.find((x) => x.name === c.chainFrom);
+      expect(from, `${c.name} → ${c.chainFrom}`).toBeDefined();
+      expect(from!.age).toBeLessThan(c.age);
+    }
+  });
+  it('une carte chaînée se bâtit sans pièces ni matériaux', () => {
+    const s = newGame();
+    const me = s.players[s.current];
+    const card = CARDS.find((c) => c.name === 'Bibliothèque')!;
+    expect(isChained(me, card)).toBe(false);
+    me.built.push(CARDS.find((c) => c.name === 'Scriptorium')!.id);
+    me.coins = 0;
+    me.stock = emptyBag();
+    expect(isChained(me, card)).toBe(true);
+    expect(cardCost(s, me, card)).toBe(0);
+    expect(canAfford(s, me, card)).toBe(true);
+  });
+  it('les matériaux restants comptent dans le trésor comme des pièces', () => {
+    const s = newGame();
+    const me = s.players[0];
+    me.coins = 4;
+    me.stock = { ...emptyBag(), bois: 2 };
+    expect(computeScore(me).coins).toBe(Math.floor(6 / RULES.coinsPerPv));
+  });
+  it("l'achat reste possible avec un stock plein", () => {
+    const s = newGame();
+    const me = s.players[s.current];
+    me.coins = 10;
+    me.stock = { ...emptyBag(), pierre: stockCap(s, me) };
+    const slot = s.market.find((x) => isTakable(s.market, x))!;
+    expect(validateAction(s, s.current, { slot: slot.id, action: 'sell', buy: 'bois' })).toBeNull();
   });
 });

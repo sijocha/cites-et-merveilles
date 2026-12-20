@@ -15,6 +15,8 @@ DEST = Path(__file__).resolve().parent.parent / 'src' / 'assets' / 'icones'
 PLANCHES = {
     'planche_icones.jpg': ['bois', 'argile', 'pierre', 'verre', 'marbre', 'rouage', 'astrolabe', 'alambic',
                            'parchemin', 'balance', 'force', 'pv'],
+    '../ui/peint/17_icones_menu.jpg': (['menu_reprendre', 'menu_journal', 'menu_cite', 'menu_plein_ecran',
+                                        'menu_fenetre', 'menu_regles', 'menu_reglages', 'menu_quitter', 'menu_retour'], 3, 3),
     'planche_icones_2.jpg': ['but', 'tour', 'marche', 'merveille', 'raid', 'sabotage', 'decouverte', 'decompte',
                              'evenement', 'inauguration', 'biome', 'origine'],
 }
@@ -30,13 +32,15 @@ def alpha_creme(img: Image.Image) -> np.ndarray:
 def main(src: Path):
     DEST.mkdir(parents=True, exist_ok=True)
     for planche, noms in PLANCHES.items():
+        cols, rows = (noms[1], noms[2]) if isinstance(noms, tuple) else (4, 3)
+        noms = noms[0] if isinstance(noms, tuple) else noms
         if not (src / planche).exists():
             print('absente :', planche); continue
         alpha = alpha_creme(Image.open(src / planche))
         h, w = alpha.shape
         for k, nom in enumerate(noms):
-            c, r = k % 4, k // 4
-            cell = alpha[r * h // 3:(r + 1) * h // 3, c * w // 4:(c + 1) * w // 4]
+            c, r = k % cols, k // cols
+            cell = alpha[r * h // rows:(r + 1) * h // rows, c * w // cols:(c + 1) * w // cols]
             m = Image.fromarray((cell * 255).astype(np.uint8), 'L')
             box = m.point(lambda v: 255 if v > 40 else 0).getbbox()
             m = m.crop(box)

@@ -69,10 +69,18 @@ export const buyPrice = (state: GameState, player: PlayerState, r: Resource) => 
   const effects = activeEffects(state, player);
   const discount = sumEffect(effects, (e) => (e.kind === 'buyDiscount' ? e.amount : 0));
   const malus = sumEffect(effects, (e) => (e.kind === 'buyMalus' && e.resource === r ? e.amount : 0));
-  return Math.max(1, RULES.buyPrice - discount + malus);
+  return Math.max(1, RULES.buyPrice + RULES.rareSurcharge[r] - discount + malus);
 };
 
+/** Chaînage : la carte est gratuite si son constructeur a déjà bâti celle qui l'annonce. */
+export const isChained = (player: PlayerState, card: CardDef) =>
+  !!card.chainFrom && player.built.some((id) => getCard(id).name === card.chainFrom);
+
+/** Matériaux à dépenser pour bâtir la carte (aucun si elle est chaînée). */
+export const cardResourceCost = (player: PlayerState, card: CardDef): Partial<ResourceBag> => (isChained(player, card) ? {} : card.resourceCost);
+
 export const cardCost = (state: GameState, player: PlayerState, card: CardDef) => {
+  if (isChained(player, card)) return 0;
   const discount = sumEffect(activeEffects(state, player), (e) =>
     e.kind === 'familyDiscount' && e.family === card.family ? e.amount : 0,
   );
@@ -80,7 +88,7 @@ export const cardCost = (state: GameState, player: PlayerState, card: CardDef) =
 };
 
 export const canAfford = (state: GameState, player: PlayerState, card: CardDef) =>
-  player.coins >= cardCost(state, player, card) && hasBag(player.stock, card.resourceCost);
+  player.coins >= cardCost(state, player, card) && hasBag(player.stock, cardResourceCost(player, card));
 
 // ---------- Merveille et chantier
 
@@ -390,8 +398,10 @@ export const grantsDiscovery = (state: GameState, player: PlayerState, card: Car
 const buildCard = (state: GameState, p: PlayerIndex, card: CardDef, action: TurnAction, report: TurnReport) => {
   const player = state.players[p];
   if (!canAfford(state, player, card)) throw new Error(`Tu ne peux pas payer ${card.name}`);
+  const chained = isChained(player, card);
   player.coins -= cardCost(state, player, card);
-  addBag(player.stock, card.resourceCost, -1);
+  addBag(player.stock, cardResourceCost(player, card), -1);
+  if (chained) log(state, `${player.name} bâtit ${card.name} gratuitement grâce à ${card.chainFrom}`, p);
   player.built.push(card.id);
   const discovery = grantsDiscovery(state, player, card);
   if (card.symbol) player.symbols.push(card.symbol);
@@ -488,7 +498,8 @@ const applyAction = (state: GameState, p: PlayerIndex, action: TurnAction): Turn
     if (!isUnlocked(state, action.buy)) throw new Error("Ce matériau n'existe pas encore à cet Âge");
     const price = buyPrice(state, player, action.buy);
     if (player.coins < price) throw new Error('Pas assez de pièces pour acheter');
-    if (bagTotal(player.stock) >= stockCap(state, player)) throw new Error('Ton stock est plein');
+    // 20/12 : l'achat n'est plus bloqué par un stock plein (on restait coincé sans pouvoir acheter le Marbre) ;
+    // la limite ne s'applique qu'à la production, dont le surplus est perdu.
     player.coins -= price;
     player.stock[action.buy] += 1;
     report.bought = action.buy;
@@ -588,7 +599,8 @@ export const computeScore = (player: PlayerState): ScoreBreakdown => {
     }
   }
   const science = RULES.pvPerSymbol * distinctSymbols(player);
-  const coins = Math.floor(player.coins / coinsPerPv);
+  // Trésor : les matériaux restants comptent comme des pièces (JONATHAN, 20/12).
+  const coins = Math.floor((player.coins + bagTotal(player.stock)) / coinsPerPv);
   const military = player.assaultPv;
   return { wonder: wonderPv, first, prestige, military, science, coins, total: wonderPv + first + prestige + military + science + coins };
 };

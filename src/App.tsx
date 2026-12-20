@@ -23,6 +23,8 @@ import { Weather, WeatherBackdrop, useGameWeather, useHomeWeather } from './comp
 import { EndGameModal } from './components/EndGameModal';
 import { Market, MarketFan } from './components/Market';
 import { biomeBackground, loadArchitect, Pregame, type PlayMode } from './components/Pregame';
+import { Portrait } from './components/Portrait';
+import { LAND_TINT, bannerStyle, lookOf, type Look } from './data/architectArt';
 import { RivalCity } from './components/RivalCity';
 import { MilitaryTrack, ScienceColumn } from './components/TelemetrySidebars';
 import { Tutorial } from './components/Tutorial';
@@ -44,6 +46,7 @@ import { isInstalled, isIOS, useFullscreen, useInstallPrompt } from './pwa';
 import { actionLabel, COIN, describeCard, fmtBag, RES_ICON, RES_LABEL, ROMAN } from './ui/labels';
 import { RESOURCES, type GameState, type PlayerState, type Resource, type TurnAction, type TurnReport } from './types/game';
 import { Ico, IconText, ResIcon } from './components/ResIcon';
+import { ICON_ART } from './data/iconArt';
 
 const TUTORIAL_KEY = 'cm-tutorial-v05';
 const MARKET_KEY = 'cm-marche';
@@ -139,6 +142,13 @@ function InstallButtons() {
 /** Menu ouvert en touchant son médaillon : reprendre, journal des actions, plein écran, tutoriel, quitter. */
 type MenuPage = 'journal' | 'reglages';
 
+// Icônes peintes du menu de partie (planche ui/peint/17_icones_menu.jpg) ; retombe sur l'icône au trait.
+const MENU_ICO: Partial<Record<UiIconName, string>> = { resume: 'menu_reprendre', journal: 'menu_journal', city: 'menu_cite', fullscreen: 'menu_plein_ecran', windowed: 'menu_fenetre', rules: 'menu_regles', settings: 'menu_reglages', leave: 'menu_quitter' };
+function MenuIco({ name }: { name: UiIconName }) {
+  const n = MENU_ICO[name];
+  return n && ICON_ART[n] ? <Ico name={n} className="menu-ico" /> : <UiIcon name={name} />;
+}
+
 function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[]; onClose: () => void; onQuit: () => void; onCity: () => void }) {
   const fs = useFullscreen();
   const [confirm, setConfirm] = useState(false);
@@ -163,8 +173,8 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
     <div className="menu-backdrop desk-backdrop" onClick={onClose}>
       <div className="desk gm-desk" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()} style={mat}>
         <nav className="desk-tabs">
-          <button className="ftab rust" onClick={onClose}><UiIcon name="resume" /><span>Reprendre la partie</span></button>
-          {items.map(([icon, label, go, page]) => <button key={label} className={`ftab ${page && page === top ? 'on' : ''}`} aria-pressed={page ? page === top : undefined} onClick={go}><UiIcon name={icon} /><span>{label}</span></button>)}
+          <button className="ftab rust" onClick={onClose}><MenuIco name="resume" /><span>Reprendre la partie</span></button>
+          {items.map(([icon, label, go, page]) => <button key={label} className={`ftab ${page && page === top ? 'on' : ''}`} aria-pressed={page ? page === top : undefined} onClick={go}><MenuIco name={icon} /><span>{label}</span></button>)}
           {confirm ? (
             <div className="desk-confirm">
               <span>Quitter ? La partie sera perdue.</span>
@@ -172,7 +182,7 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
               <button className="ftab small" onClick={() => setConfirm(false)}><span>Non</span></button>
             </div>
           ) : (
-            <button className="ftab" onClick={() => setConfirm(true)}><UiIcon name="leave" /><span>Quitter la partie</span></button>
+            <button className="ftab" onClick={() => setConfirm(true)}><MenuIco name="leave" /><span>Quitter la partie</span></button>
           )}
         </nav>
         <div className="desk-sheets">
@@ -255,8 +265,9 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
       </section>
       <footer className="home2-foot">
         <span className="home2-arch">
-          <span className="portrait" aria-hidden>{arch.name.slice(0, 1)}</span>
-          <span><strong>{arch.name}</strong><small>Portrait et bannière : à venir</small></span>
+          <Portrait index={arch.portrait} name={arch.name} />
+          <span className="ha-name"><strong>{arch.name}</strong><small>Ton architecte</small></span>
+          <span className="ban" style={bannerStyle(arch.banner)} aria-hidden><i /></span>
         </span>
         <span className="home2-tools">
           <InstallButtons />
@@ -411,6 +422,8 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   const buy = buyPick && buyPick.turn === game.turn && myTurn ? buyPick.r : undefined;
 
   const rivalWonder = getWonder(ai.wonderId);
+  const myLook = lookOf(me.name);
+  const rivalLook = lookOf(ai.name, myLook);
   const rivalPulse = ai.doneSteps.length;
   const turnText =
     game.phase === 'finished' ? 'Partie terminée' : myTurn ? 'À toi : touche une carte' : online ? `À ${ai.name} de jouer…` : `${ai.name} réfléchit…`;
@@ -426,7 +439,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
 
       <header className="hud-top">
         <button className="medallion-btn" onClick={() => setMenu(true)} aria-label="Ouvrir le menu" aria-haspopup="dialog">
-          <Medallion player={me} />
+          <Medallion player={me} look={myLook} />
           <span className="menu-mark" aria-hidden>☰</span>
         </button>
         <div className="hud-center">
@@ -446,7 +459,8 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
         </div>
         <button key={`rb-${rivalPulse}`} className={`rival-badge ${rivalPulse ? 'pulse' : ''}`} onClick={() => setVisit(1)} aria-label={`Voir la cité de ${ai.name}`} title={`${ai.name} · ${online ? 'en ligne' : AI_STRATEGY_LABEL[strategy]} · ${BIOMES[ai.biome].name}`}>
           <span className="rb-head">
-            <span className={`banner b-${ai.biome} ${me.biome === ai.biome ? 'edged' : ''}`} aria-hidden />
+            <Portrait index={rivalLook.portrait} name={ai.name} className="rb-portrait" />
+            <span className={`ban ${me.biome === ai.biome ? 'edged' : ''}`} style={bannerStyle(rivalLook.banner, LAND_TINT[ai.biome])} aria-hidden><i /></span>
             <strong>{ai.name}</strong>
             <span className="rb-see" aria-hidden><UiIcon name="eye" /></span>
           </span>
@@ -483,7 +497,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
           {RESOURCES.filter((r) => isUnlocked(game, r)).map((r) => {
             const price = buyPrice(game, me, r);
             const on = buy === r;
-            const can = myTurn && game.phase !== 'finished' && (on || (me.coins >= price && bagTotal(me.stock) < cap));
+            const can = myTurn && game.phase !== 'finished' && (on || me.coins >= price);
             return (
               <button
                 key={r}
@@ -555,12 +569,12 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   );
 }
 
-/** Médaillon (portrait à venir) et bannière du joueur, aux couleurs de son biome. */
-function Medallion({ player }: { player: PlayerState }) {
+/** Médaillon du joueur : son portrait peint et sa bannière, teinte aux couleurs de sa terre. */
+function Medallion({ player, look }: { player: PlayerState; look: Look }) {
   return (
     <div className="medallion">
-      <span className="portrait" aria-hidden>{player.name.slice(0, 1)}</span>
-      <span className={`banner b-${player.biome}`} aria-hidden />
+      <Portrait index={look.portrait} name={player.name} />
+      <span className="ban" style={bannerStyle(look.banner, LAND_TINT[player.biome])} aria-hidden><i /></span>
       <span className="who">
         <strong>{player.name}</strong>
         <small>{BIOMES[player.biome].name}</small>

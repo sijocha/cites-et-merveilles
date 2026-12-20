@@ -553,7 +553,7 @@ body { position: fixed; inset: 0; touch-action: manipulation; -webkit-user-selec
 .home2-foot { left: var(--side); right: var(--side-r); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .home2-arch { display: flex; align-items: center; gap: 8px; padding: 3px 14px 3px 3px; background: #1e1c1acc; border: 1px solid #c9a96e66; border-radius: 24px; }
 .home2-arch .portrait { width: 38px; height: 38px; }
-.home2-arch > span:last-child { display: flex; flex-direction: column; line-height: 1.1; }
+.home2-arch > .ha-name { display: flex; flex-direction: column; line-height: 1.1; }
 .home2-arch small { font-size: 0.72rem; color: var(--gold); }
 .home2-tools { display: flex; align-items: center; gap: 8px; }
 .home2-tools .install { min-height: 40px; padding: 0 14px; background: #1e1c1acc; border: 1px solid #c9a96e88; color: var(--gold); border-radius: 3px; font-family: 'IM Fell English SC', 'IM Fell English', serif; font-variant: normal; letter-spacing: 0.05em; }
@@ -2265,9 +2265,51 @@ button:focus:not(:focus-visible) { outline: none; }
 /* Réglages : plus de cercle autour du choix ; les options écartées sont raturées à l'encre */
 .settings .st-seg button.on::after { content: none !important; }
 .settings .st-seg button.on { color: #2a1d12 !important; text-shadow: none !important; }
-.settings .st-seg button:not(.on) { position: relative; color: #2a1d1299 !important; }
+.settings .st-seg button:not(.on) { position: relative; color: #2a1d12 !important; }
 .settings .st-seg button:not(.on)::after { content: ''; position: absolute; left: 2px; right: 2px; top: 50%; height: 0.95em; transform: translateY(-46%) rotate(-3deg); background: url('./assets/ui/encre_rature.webp') center / 100% 100% no-repeat; opacity: 0.8; pointer-events: none; }
-.settings .st-seg button:not(.on):nth-child(even)::after { transform: translateY(-50%) rotate(2deg) scaleX(-1); }
+
+/* Menu de partie : icônes peintes crème sur les onglets */
+.ftab .ico.menu-ico { width: 30px; height: 30px; flex: none; background: #f1e2bd; filter: drop-shadow(0 1px 1px #000c); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+.settings .st-seg button:not(.on)::after { height: 0.62em !important; opacity: 1 !important; mix-blend-mode: multiply; }
+/* une seule sorte de rature par ligne ; elle change d'une ligne à l'autre */
+.settings .st-row:nth-child(even) .st-seg button:not(.on)::after { background-image: url('./assets/ui/encre_rature_zigzag.webp'); transform: translateY(-50%) rotate(1deg); }
+
+/* ===================== Choix du personnage (20/12) : portraits peints et bannière ===================== */
+/* Fiche d'identité : le portrait en arche sur le parchemin, double filet d'encre, bannière choisie dans le coin, le nom à l'encre. */
+.pregame .pg-portrait-big { position: relative; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 18px 18px 0; gap: 8px; }
+.pg-bust { width: 100%; aspect-ratio: 3 / 4; flex: none; object-fit: cover; object-position: center top; border-radius: 50% 50% 3px 3px / 34% 34% 3px 3px;
+  box-shadow: 0 0 0 1.5px #3d2a18cc, 0 0 0 4px #0000, 0 0 0 5px #3d2a1866, 0 6px 10px -4px #3d2a1888; animation: bust-in 0.35s ease-out; }
+.pg-bust.empty { display: grid; place-items: center; text-align: center; font-style: italic; color: #6a5236; background: #5a41281a; box-shadow: inset 0 0 0 1px #5a412866; animation: none; }
+@keyframes bust-in { from { opacity: 0.2; filter: sepia(0.8) brightness(1.2); } to { opacity: 1; filter: none; } }
+.pg-portrait-big figcaption { font-family: 'IM Fell English SC', serif; font-size: 1.12rem; color: #3d2a18; line-height: 1.1; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pregame .pg-banner.pg-id-banner { position: absolute; top: 12px; right: 10px; width: 34px; height: 50px; filter: drop-shadow(0 3px 3px #0008); translate: none; animation: bust-in 0.35s ease-out; }
+/* Portraits ronds : la sélection se voit par la lumière (les autres restent dans l'ombre), sans cadre de sélection. */
+.pregame .pg-portrait.painted { background: none; border: none; overflow: visible; border-radius: 50%; filter: brightness(0.55) saturate(0.55);
+  box-shadow: 0 0 0 1.5px #8a6a3c, 0 0 0 3px #1a1714cc, 0 3px 6px #000a; transition: filter 0.25s, box-shadow 0.25s, translate 0.25s; }
+.pregame .pg-portrait.painted img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.pregame .pg-portrait.painted.on { filter: none; translate: 0 -3px; box-shadow: 0 0 0 1.5px #d9b46e, 0 0 0 3px #1a1714cc, 0 4px 8px #000c, 0 0 16px #ffb45a88; }
+
+/* Petite bannière peinte (médaillon, accueil, badge du rival), teintée à la couleur de la terre. */
+.ban { position: relative; flex: none; width: 18px; height: 26px; background: var(--bn) center top / contain no-repeat; filter: drop-shadow(0 2px 2px #000a); }
+.ban i { position: absolute; inset: 0; background: var(--bn-tint, transparent); mix-blend-mode: multiply; -webkit-mask: var(--bn-m) center top / contain no-repeat; mask: var(--bn-m) center top / contain no-repeat; pointer-events: none; }
+.ban.edged { filter: drop-shadow(0 0 2px #b0502f) drop-shadow(0 2px 2px #000a); }
+/* Portrait peint dans les médaillons ronds. */
+.portrait.painted { padding: 0; overflow: hidden; border-radius: 50%; }
+.portrait.painted img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+.stage-mode .medallion-btn .portrait.painted { width: 36px; height: 36px; margin: 4px 3px 4px 4px; padding: 0; border-radius: 50% !important; box-shadow: 0 0 0 1px #1a1714 !important; }
+.home2-arch .portrait.painted { border: none; box-shadow: 0 0 0 1.5px #8a6a3c, 0 0 0 3px #1a1714cc; }
+.home2-arch .ban { width: 22px; height: 32px; margin-left: 4px; }
+.rb-head .rb-portrait { width: 22px; height: 22px; font-size: 0.75rem; }
+.rb-head .rb-portrait.painted { box-shadow: 0 0 0 1px #8a6a3c; border: none; }
+.rb-head .ban { width: 12px; height: 18px; }
+/* Portraits (20/12 9h) : la rangée défile au doigt, médaillons à taille fixe ; fondu sur les bords pour montrer qu'il y en a d'autres. */
+.pregame .pg-grid.pg-portraits { display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x; scroll-snap-type: x proximity;
+  scrollbar-width: none; padding: 8px 14px 10px; margin: -6px -14px -4px; -webkit-mask: linear-gradient(90deg, #0000, #000 14px, #000 calc(100% - 28px), #0000); mask: linear-gradient(90deg, #0000, #000 14px, #000 calc(100% - 28px), #0000); }
+.pregame .pg-grid.pg-portraits::-webkit-scrollbar { display: none; }
+.pregame .pg-portraits .pg-portrait { flex: none; width: 62px; height: 62px; max-width: none; max-height: none; scroll-snap-align: start; }
+
+/* 20/12 chaînages : ligne « Gratuite avec … » au-dessus de la famille, petite et à l'encre rouille. */
+.cf-chain { display: block; font-size: 4cqw; font-style: italic; color: #8a3f1c; line-height: 1.1; margin-top: 1cqw; }
 
 /* ===================== Notifications de jeu (20/12) ===================== */
 .push-ask { position: fixed; z-index: 26; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); translate: -50% 0; min-height: 36px; padding: 0 16px; background: #24211ff2; border: 1px solid var(--gold); border-radius: 18px; color: var(--gold); font: inherit; font-size: 0.9rem; box-shadow: 0 6px 18px #000a; }
