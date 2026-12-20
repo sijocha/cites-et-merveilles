@@ -732,7 +732,7 @@ body { position: fixed; inset: 0; touch-action: manipulation; -webkit-user-selec
 .pg-arch-right { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .pg-name { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--gold); font-family: 'IM Fell English SC', 'IM Fell English', serif; font-variant: normal; }
 .pg-name input { flex: 1; max-width: 260px; height: 36px; padding: 0 10px; background: #2a2826; border: 1px solid #c9a96e88; border-radius: 2px; color: #f3e9d6; font: inherit; font-size: 1.05rem; font-variant: normal; -webkit-user-select: text; user-select: text; }
-.pg-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+.pg-grid { display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); gap: 8px; }
 .pg-portrait { aspect-ratio: 1; max-height: 62px; justify-self: center; width: 100%; max-width: 62px; border-radius: 50%; border: 1px dashed var(--line); background: #2a2826; color: #8d857a; font-size: 0.7rem; padding: 0; }
 .pg-portrait.on { border: 2px solid var(--gold); background: #3a3328; color: var(--gold); box-shadow: 0 0 12px #e8c37a66; }
 

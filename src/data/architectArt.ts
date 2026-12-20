@@ -4,11 +4,11 @@
 import type { CSSProperties } from 'react';
 import type { BiomeId } from '../types/game';
 
-export const PORTRAIT_COUNT = 8;
+const big = import.meta.glob<string>('../assets/ui/portrait_*.webp', { eager: true, query: '?url', import: 'default' });
+const mini = import.meta.glob<string>('../assets/ui/portrait_*_mini.webp', { eager: true, query: '?url', import: 'default' });
+/** Autant de portraits que de tableaux découpés (8 emplacements « à venir » tant qu'il n'y en a aucun). */
+export const PORTRAIT_COUNT = Object.keys(mini).length || 8;
 export const BANNER_COUNT = 8;
-
-const big = import.meta.glob<string>('../assets/ui/portrait_?.webp', { eager: true, query: '?url', import: 'default' });
-const mini = import.meta.glob<string>('../assets/ui/portrait_?_mini.webp', { eager: true, query: '?url', import: 'default' });
 /** Portrait en buste (3:4), ou undefined tant que la planche n'est pas découpée. */
 export const portraitSrc = (i: number): string | undefined => big[`../assets/ui/portrait_${i + 1}.webp`];
 /** Portrait recadré sur le visage, pour les médaillons ronds. */
