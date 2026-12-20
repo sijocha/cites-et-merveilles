@@ -1,13 +1,16 @@
 // Client des parties en ligne : appels à la fonction Supabase « cites » (l'arbitre) et écoute en temps réel
 // de la vue publique de la partie. Le jeton du joueur ne quitte jamais son téléphone, sauf vers l'arbitre.
-import { createClient, type RealtimeChannel } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { mirror } from '../engine/online';
 import type { BiomeId, GameState, PlayerIndex, TurnAction } from '../types/game';
 
 // Projet Supabase « somme-toute » (partagé) : URL et clé publiable, faites pour être dans le code du navigateur.
 const URL = 'https://veldrmvackjqcwqfxlif.supabase.co';
 const KEY = 'sb_publishable_9_yaHYN_EhOCNmy6fYA6jA_8LCMISRA';
-const supabase = createClient(URL, KEY, { auth: { persistSession: false } });
+// Le client Supabase (lourd) n'est chargé qu'à la première écoute d'une partie en ligne : le jeu solo s'en passe.
+let supabase: Promise<SupabaseClient> | null = null;
+const realtime = () =>
+  (supabase ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(URL, KEY, { auth: { persistSession: false } })));
 
 export type OnlineStatus = 'waiting' | 'prologue' | 'playing' | 'finished';
 export interface OnlineView {
@@ -78,16 +81,26 @@ export const fetchOnline = (code: string) => call({ op: 'state', code });
 export const choosePrologueOnline = (code: string, origin: string, wonder: string) => call({ op: 'prologue', code, origin, wonder });
 export const beginAgeOnline = (code: string) => call({ op: 'begin', code });
 export const actOnline = (code: string, action: TurnAction) => call({ op: 'act', code, action });
+export const subscribeOnline = (code: string, sub: PushSubscriptionJSON) => call({ op: 'subscribe', code, sub });
 
 /** Prévient à chaque changement de la partie (coup de l'adversaire, arrivée d'un joueur). */
 export const watchOnline = (code: string, onChange: (version: number) => void): (() => void) => {
-  const channel: RealtimeChannel = supabase
-    .channel(`cm-${code}`)
-    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'cm_games', filter: `code=eq.${code}` }, (p) =>
-      onChange((p.new as { version: number }).version),
-    )
-    .subscribe();
-  return () => void supabase.removeChannel(channel);
+  let stop = false;
+  let unsubscribe = () => {};
+  void realtime().then((client) => {
+    if (stop) return;
+    const channel = client
+      .channel(`cm-${code}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'cm_games', filter: `code=eq.${code}` }, (p) =>
+        onChange((p.new as { version: number }).version),
+      )
+      .subscribe();
+    unsubscribe = () => void client.removeChannel(channel);
+  });
+  return () => {
+    stop = true;
+    unsubscribe();
+  };
 };
 
 /** Lien d'invitation : ouvre le jeu directement sur « Rejoindre » avec le code. */

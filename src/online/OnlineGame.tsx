@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { GameScreen } from '../App';
 import { Lobby, Pregame, biomeBackground } from '../components/Pregame';
+import { enablePush, pushUndecided, subscribeGame } from './push';
 import { actOnline, beginAgeOnline, fetchOnline, forget, savedGames, watchOnline, type OnlineView } from './client';
 import type { TurnAction } from '../types/game';
 
@@ -10,6 +11,17 @@ export function OnlineGame({ code, onHome }: { code: string; onHome: () => void 
   const [view, setView] = useState<OnlineView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const version = useRef(-1);
+  // Notifications de jeu : si elles sont activées, chaque partie ouverte est confiée à l'arbitre ; sinon, tant que le
+  // joueur n'a rien choisi, on les propose pendant l'attente (salon, choix du rival).
+  const [ask, setAsk] = useState(pushUndecided);
+  useEffect(() => {
+    void subscribeGame(code).catch(() => {});
+  }, [code]);
+  const bell = ask && (
+    <button className="push-ask" onClick={() => void enablePush().catch(() => {}).finally(() => setAsk(false))}>
+      🔔 Me prévenir quand c'est mon tour
+    </button>
+  );
 
   const apply = (v: OnlineView) => {
     if (v.version < version.current) return; // une réponse plus ancienne arrive en retard : on l'ignore
@@ -54,6 +66,7 @@ export function OnlineGame({ code, onHome }: { code: string; onHome: () => void 
     return (
       <main className="app pregame">
         <Lobby code={code} onHome={onHome} />
+        {bell}
       </main>
     );
   }
@@ -67,6 +80,7 @@ export function OnlineGame({ code, onHome }: { code: string; onHome: () => void 
           <h2>Partie {code}</h2>
           <p>⏳ {g.players[1].name} choisit son origine et sa merveille…</p>
           <small>Tu peux fermer l'appli : la partie t'attend dans « Mes parties en ligne ».</small>
+          {bell}
           <button className="pg-back" onClick={onHome}>‹ Accueil</button>
         </div>
       </main>

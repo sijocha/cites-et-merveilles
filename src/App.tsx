@@ -1,4 +1,4 @@
-// Interface mobile en paysage (DOM) : ta cité à gauche, la cité rivale à droite, le marché au centre. La scène PixiJS remplacera la merveille dessinée en blocs à l'étape suivante.
+// Interface mobile en paysage (DOM) : accueil, menu de partie et écran de jeu (ta merveille dans son paysage, l'interface posée par-dessus).
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { OnlineGame, OnlineList } from './online/OnlineGame';
@@ -56,7 +56,21 @@ export default function App() {
   // Lien d'invitation (?partie=CODE) : on arrive directement sur « Rejoindre une partie ».
   const invited = new URLSearchParams(location.search).get('partie')?.toUpperCase() ?? '';
   const [mode, setMode] = useState<PlayMode | 'liste' | null>(invited ? 'rejoindre' : null);
-  const [onlineCode, setOnlineCode] = useState<string | null>(null);
+  // Toucher une notification de jeu ouvre directement la partie (?ouvrir=CODE, ou message du service worker).
+  const [onlineCode, setOnlineCode] = useState<string | null>(() => new URLSearchParams(location.search).get('ouvrir'));
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    const on = (e: MessageEvent) => {
+      if (e.data?.type !== 'ouvrir') return;
+      const code = new URL(e.data.url).searchParams.get('ouvrir');
+      if (code) {
+        setGame(null);
+        setOnlineCode(code);
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', on);
+    return () => navigator.serviceWorker.removeEventListener('message', on);
+  }, []);
   const [strategy, setStrategy] = useState<AIStrategy>('balanced');
 
   const start = (g: GameState) => {
@@ -264,7 +278,7 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
       {isIOS() && !isInstalled() && (
         <small className="ios-hint home2-ios">Pour jouer sans les barres de Safari : Partager, puis « Sur l'écran d'accueil ».</small>
       )}
-          </main>
+    </main>
   );
 }
 
@@ -425,7 +439,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
 
       <header className="hud-top">
         <button className="medallion-btn" onClick={() => setMenu(true)} aria-label="Ouvrir le menu" aria-haspopup="dialog">
-          <Medallion player={me} label={me.name} look={myLook} />
+          <Medallion player={me} look={myLook} />
           <span className="menu-mark" aria-hidden>☰</span>
         </button>
         <div className="hud-center">
@@ -556,13 +570,13 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
 }
 
 /** Médaillon du joueur : son portrait peint et sa bannière, teinte aux couleurs de sa terre. */
-function Medallion({ player, label, look }: { player: PlayerState; label: string; look: Look }) {
+function Medallion({ player, look }: { player: PlayerState; look: Look }) {
   return (
     <div className="medallion">
       <Portrait index={look.portrait} name={player.name} />
       <span className="ban" style={bannerStyle(look.banner, LAND_TINT[player.biome])} aria-hidden><i /></span>
       <span className="who">
-        <strong>{label}</strong>
+        <strong>{player.name}</strong>
         <small>{BIOMES[player.biome].name}</small>
       </span>
     </div>
