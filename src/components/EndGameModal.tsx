@@ -8,7 +8,7 @@ const ROWS = [
   ['prestige', 'Prestige'],
   ['military', 'Assauts'],
   ['science', 'Science'],
-  ['coins', 'Pièces'],
+  ['coins', 'Trésor (pièces et matériaux)'],
   ['total', 'Total'],
 ] as const;
 

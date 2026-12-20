@@ -28,6 +28,7 @@ export function CardFace({ cardId, cost, affordable = true }: Props) {
       {glyph && <span className="cf-glyph"><IconText text={glyph} /></span>}
       <span className="cf-text">
         <span className="cf-effect" style={effect.length > 34 ? { fontSize: `${Math.max(4.4, 6.2 - (effect.length - 34) * 0.06).toFixed(2)}cqw` } : undefined}><IconText text={effect} /></span>
+        {card.chainFrom && <span className="cf-chain">Gratuite avec {card.chainFrom}</span>}
         <span className="cf-family">{FAMILY_LABEL[card.family]} · Âge {ROMAN[card.age]}</span>
       </span>
     </div>

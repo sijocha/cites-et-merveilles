@@ -2694,3 +2694,6 @@ button:focus:not(:focus-visible) { outline: none; }
 .settings .st-seg button:not(.on)::after { height: 0.62em !important; opacity: 1 !important; mix-blend-mode: multiply; }
 /* une seule sorte de rature par ligne ; elle change d'une ligne à l'autre */
 .settings .st-row:nth-child(even) .st-seg button:not(.on)::after { background-image: url('./assets/ui/encre_rature_zigzag.webp'); transform: translateY(-50%) rotate(1deg); }
+
+/* 20/12 chaînages : ligne « Gratuite avec … » au-dessus de la famille, petite et à l'encre rouille. */
+.cf-chain { display: block; font-size: 4cqw; font-style: italic; color: #8a3f1c; line-height: 1.1; margin-top: 1cqw; }

@@ -477,7 +477,7 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
           {RESOURCES.filter((r) => isUnlocked(game, r)).map((r) => {
             const price = buyPrice(game, me, r);
             const on = buy === r;
-            const can = myTurn && game.phase !== 'finished' && (on || (me.coins >= price && bagTotal(me.stock) < cap));
+            const can = myTurn && game.phase !== 'finished' && (on || me.coins >= price);
             return (
               <button
                 key={r}

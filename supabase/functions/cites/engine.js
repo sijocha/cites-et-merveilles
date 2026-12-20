@@ -53,6 +53,7 @@ var prestige = (name, age, coinCost, scoring) => ({
   effects: [],
   scoring
 });
+var chain = (card, from) => ({ ...card, chainFrom: from });
 var CARDS = [
   // ===== Âge I (24) : 11 production, 6 militaires, 3 sciences (20/12 : chaque symbole sur 2 cartes d'Âges différents :
   // rouage et parchemin en I et II, alambic et astrolabe en II et III, balance en I et III)
@@ -84,49 +85,49 @@ var CARDS = [
   prod("Verrerie", 2, 4, { verre: 1 }),
   prod("Four \xE0 verre", 2, 4, { verre: 1 }),
   prod("Souffleurs de verre", 2, 5, { verre: 1, argile: 1 }),
-  prod("Grande scierie", 2, 5, { bois: 2 }),
-  prod("Briqueterie", 2, 5, { argile: 2 }),
-  prod("Grande carri\xE8re", 2, 5, { pierre: 2 }),
-  infra("Caravans\xE9rail", 2, 4, [{ kind: "income", coins: 1 }, { kind: "buyDiscount", amount: 1 }]),
+  chain(prod("Grande scierie", 2, 5, { bois: 2 }), "Scierie"),
+  chain(prod("Briqueterie", 2, 5, { argile: 2 }), "Glaisi\xE8re"),
+  chain(prod("Grande carri\xE8re", 2, 5, { pierre: 2 }), "Carri\xE8re"),
+  chain(infra("Caravans\xE9rail", 2, 4, [{ kind: "income", coins: 1 }, { kind: "buyDiscount", amount: 1 }]), "March\xE9 couvert"),
   infra("Entrep\xF4ts", 2, 4, [{ kind: "stockCap", amount: 4 }, { kind: "resources", bag: { bois: 1, argile: 1, pierre: 1 } }]),
   military("Archerie", 2, 3, 2),
-  military("Remparts", 2, 3, 2),
+  chain(military("Remparts", 2, 3, 2), "Palissade"),
   military("Incendiaires", 2, 4, 1, 2),
-  military("Arsenal", 2, 4, 2),
-  military("Cavalerie lourde", 2, 4, 2),
+  chain(military("Arsenal", 2, 4, 2), "Caserne"),
+  chain(military("Cavalerie lourde", 2, 4, 2), "\xC9claireurs"),
   science("Plan\xE9tarium", 2, 5, "astrolabe"),
-  science("M\xE9canistes", 2, 5, "rouage"),
+  chain(science("M\xE9canistes", 2, 5, "rouage"), "Atelier d'horlogerie"),
   science("Distillerie savante", 2, 5, "alambic"),
-  science("Biblioth\xE8que", 2, 5, "parchemin"),
+  chain(science("Biblioth\xE8que", 2, 5, "parchemin"), "Scriptorium"),
   infra("Halle aux grains", 2, 4, [{ kind: "income", coins: 1 }]),
   military("Tour de si\xE8ge", 2, 4, 2),
   prod("Atelier de vitrail", 2, 4, { verre: 1 }),
-  prestige("Aqueduc", 2, 4, [{ kind: "flat", pv: 3 }]),
-  prestige("Statue du fondateur", 2, 4, [{ kind: "flat", pv: 4 }]),
+  chain(prestige("Aqueduc", 2, 4, [{ kind: "flat", pv: 3 }]), "Autel des b\xE2tisseurs"),
+  chain(prestige("Statue du fondateur", 2, 4, [{ kind: "flat", pv: 4 }]), "St\xE8le des anc\xEAtres"),
   prestige("Thermes publics", 2, 5, [{ kind: "flat", pv: 5 }]),
   prestige("Forum", 2, 4, [{ kind: "flat", pv: 2 }, { kind: "perFamily", family: "INFRASTRUCTURE", pv: 1 }]),
   // ===== Âge III (24) : 5 production, 4 militaires, 4 sciences, 7 prestige
   prod("Marbri\xE8re", 3, 5, { marbre: 1 }),
-  prod("Carri\xE8re de marbre", 3, 5, { marbre: 1 }),
-  prod("Marbrerie royale", 3, 6, { marbre: 1, verre: 1 }),
+  chain(prod("Carri\xE8re de marbre", 3, 5, { marbre: 1 }), "Grande carri\xE8re"),
+  chain(prod("Marbrerie royale", 3, 6, { marbre: 1, verre: 1 }), "Souffleurs de verre"),
   prod("Ateliers imp\xE9riaux", 3, 5, { verre: 1, pierre: 1 }),
-  infra("Port marchand", 3, 5, [{ kind: "income", coins: 2 }]),
-  military("Fort", 3, 4, 2),
+  chain(infra("Port marchand", 3, 5, [{ kind: "income", coins: 2 }]), "Caravans\xE9rail"),
+  chain(military("Fort", 3, 4, 2), "Remparts"),
   military("Machines de si\xE8ge", 3, 5, 2, 3),
-  military("Citadelle", 3, 5, 3),
+  chain(military("Citadelle", 3, 5, 3), "Arsenal"),
   military("Arm\xE9e imp\xE9riale", 3, 6, 4),
-  science("Cour de justice", 3, 7, "balance"),
-  science("Grand observatoire", 3, 5, "astrolabe"),
-  science("Laboratoire royal", 3, 5, "alambic"),
-  prestige("Basilique", 3, 6, [{ kind: "flat", pv: 6 }]),
-  prestige("Panth\xE9on", 3, 6, [{ kind: "flat", pv: 8 }]),
+  chain(science("Cour de justice", 3, 7, "balance"), "Tribunal"),
+  chain(science("Grand observatoire", 3, 5, "astrolabe"), "Plan\xE9tarium"),
+  chain(science("Laboratoire royal", 3, 5, "alambic"), "Distillerie savante"),
+  chain(prestige("Basilique", 3, 6, [{ kind: "flat", pv: 6 }]), "Thermes publics"),
+  chain(prestige("Panth\xE9on", 3, 6, [{ kind: "flat", pv: 8 }]), "Statue du fondateur"),
   prestige("Guilde des marchands", 3, 5, [{ kind: "coinsRate", coinsPerPv: 2 }]),
   prestige("Guilde des strat\xE8ges", 3, 5, [{ kind: "perFamily", family: "MILITARY", pv: 2 }]),
   prestige("Guilde des savants", 3, 5, [{ kind: "perFamily", family: "SCIENTIFIC", pv: 3 }]),
   prestige("Guilde des b\xE2tisseurs", 3, 5, [{ kind: "perWonderStep", pv: 1 }]),
   prestige("Arc de triomphe", 3, 5, [{ kind: "flat", pv: 3 }, { kind: "perAssaultWon", pv: 2 }]),
-  prestige("Palais", 3, 6, [{ kind: "flat", pv: 7 }]),
-  prestige("Jardins royaux", 3, 5, [{ kind: "flat", pv: 5 }]),
+  chain(prestige("Palais", 3, 6, [{ kind: "flat", pv: 7 }]), "Forum"),
+  chain(prestige("Jardins royaux", 3, 5, [{ kind: "flat", pv: 5 }]), "Aqueduc"),
   military("Garde pr\xE9torienne", 3, 5, 2),
   military("L\xE9gion", 3, 5, 2),
   prod("Carri\xE8re imp\xE9riale", 3, 5, { marbre: 1 })
@@ -363,10 +364,10 @@ var WONDERS = [
       { name: "Fondation droite", recipe: { pierre: 3, argile: 1 }, pv: 1, requires: [], cell: [2, 0, 1] },
       { name: "Jambe gauche", recipe: { pierre: 3, argile: 1 }, pv: 2, requires: [0], cell: [0, 1, 1] },
       { name: "Jambe droite", recipe: { pierre: 3, bois: 1 }, pv: 2, requires: [1], cell: [2, 1, 1] },
-      { name: "Torse", recipe: { verre: 2, pierre: 3, bois: 2 }, pv: 4, major: true, requires: [2, 3], cell: [0, 2, 3] },
+      { name: "Torse", recipe: { verre: 2, pierre: 4, bois: 2 }, pv: 4, major: true, requires: [2, 3], cell: [0, 2, 3] },
       { name: "Bras gauche \xE0 l\u2019arc", recipe: { pierre: 2, verre: 1, argile: 1 }, pv: 3, requires: [4], cell: [0, 3, 1] },
       { name: "Bras droit au flambeau", recipe: { pierre: 2, marbre: 1, bois: 1 }, pv: 3, requires: [4], cell: [2, 3, 1] },
-      { name: "T\xEAte couronn\xE9e", recipe: { marbre: 3, verre: 2 }, pv: 8, major: true, requires: [5, 6], cell: [1, 4, 1] }
+      { name: "T\xEAte couronn\xE9e", recipe: { marbre: 4, verre: 2, pierre: 1 }, pv: 8, major: true, requires: [5, 6], cell: [1, 4, 1] }
     ]
   },
   {
@@ -382,7 +383,7 @@ var WONDERS = [
       { name: "Terrasse haute est", recipe: { bois: 3, verre: 1 }, pv: 2, requires: [2], cell: [2, 2, 1] },
       { name: "Les eaux", recipe: { verre: 2, argile: 2 }, pv: 3, requires: [3], cell: [0, 3, 1] },
       { name: "La v\xE9g\xE9tation", recipe: { marbre: 1, verre: 1, bois: 2 }, pv: 3, requires: [4], cell: [2, 3, 1] },
-      { name: "Couronnement", recipe: { marbre: 2, argile: 2, bois: 2 }, pv: 9, major: true, requires: [5, 6], cell: [1, 4, 1] }
+      { name: "Couronnement", recipe: { marbre: 4, argile: 2, bois: 1 }, pv: 9, major: true, requires: [5, 6], cell: [1, 4, 1] }
     ]
   },
   {
@@ -391,13 +392,13 @@ var WONDERS = [
     story: "L\xE0 o\xF9 dorment les rois, les astronomes lisent le ciel \xE0 travers le verre de la grande coupole.",
     description: "Deux all\xE9es de tombeaux m\xE8nent au temple astral, gard\xE9 par deux ob\xE9lisques et coiff\xE9 du d\xF4me.",
     steps: [
-      { name: "Fondations", recipe: { pierre: 3, argile: 2 }, pv: 2, major: true, requires: [], cell: [0, 0, 3] },
+      { name: "Fondations", recipe: { pierre: 3, argile: 2 }, pv: 2, requires: [], cell: [0, 0, 3] },
       { name: "All\xE9e nord", recipe: { pierre: 3, bois: 1 }, pv: 2, requires: [0], cell: [0, 1, 1] },
       { name: "All\xE9e sud", recipe: { pierre: 2, argile: 2 }, pv: 2, requires: [0], cell: [2, 1, 1] },
-      { name: "C\u0153ur astral", recipe: { verre: 2, pierre: 3 }, pv: 4, requires: [1, 2], cell: [0, 2, 3] },
+      { name: "C\u0153ur astral", recipe: { verre: 2, pierre: 3 }, pv: 4, major: true, requires: [1, 2], cell: [0, 2, 3] },
       { name: "Ob\xE9lisque est", recipe: { verre: 1, pierre: 2, marbre: 1 }, pv: 3, requires: [3], cell: [0, 3, 1] },
       { name: "Ob\xE9lisque ouest", recipe: { verre: 2, argile: 2 }, pv: 3, requires: [3], cell: [2, 3, 1] },
-      { name: "Couronnement", recipe: { marbre: 2, pierre: 2, verre: 1 }, pv: 8, major: true, requires: [4, 5], cell: [1, 4, 1] }
+      { name: "Couronnement", recipe: { marbre: 4, pierre: 1, verre: 1 }, pv: 8, major: true, requires: [4, 5], cell: [1, 4, 1] }
     ]
   },
   {
@@ -406,15 +407,15 @@ var WONDERS = [
     story: "Sa flamme guide les navires \xE0 des lieues, et son miroir, dit-on, peut enflammer une voile.",
     description: "Un quai, deux m\xF4les, la tour carr\xE9e, la tour octogonale, les galeries et la lanterne.",
     steps: [
-      { name: "Quai", recipe: { bois: 3, pierre: 2 }, pv: 2, major: true, requires: [], cell: [0, 0, 3] },
-      { name: "M\xF4le est", recipe: { pierre: 3, argile: 1 }, pv: 2, requires: [0], cell: [0, 1, 1] },
+      { name: "Quai", recipe: { bois: 3, pierre: 2 }, pv: 2, requires: [], cell: [0, 0, 3] },
+      { name: "M\xF4le est", recipe: { pierre: 2, argile: 1 }, pv: 2, requires: [0], cell: [0, 1, 1] },
       { name: "M\xF4le ouest", recipe: { argile: 2, bois: 1 }, pv: 1, requires: [0], cell: [2, 1, 1] },
-      { name: "Escalier", recipe: { bois: 2, argile: 2 }, pv: 2, requires: [0], cell: [1, 1, 1] },
-      { name: "Base de la tour", recipe: { pierre: 2, argile: 2 }, pv: 2, requires: [1, 2], cell: [0, 2, 3] },
-      { name: "F\xFBt de la tour", recipe: { verre: 2, pierre: 2, bois: 1 }, pv: 4, requires: [3, 4], cell: [1, 3, 1] },
+      { name: "Escalier", recipe: { bois: 1, argile: 2 }, pv: 2, requires: [0], cell: [1, 1, 1] },
+      { name: "Base de la tour", recipe: { pierre: 2, argile: 2 }, pv: 2, major: true, requires: [1, 2], cell: [0, 2, 3] },
+      { name: "F\xFBt de la tour", recipe: { verre: 1, pierre: 2, bois: 1 }, pv: 4, requires: [3, 4], cell: [1, 3, 1] },
       { name: "Tour octogonale", recipe: { verre: 1, bois: 2 }, pv: 2, requires: [5], cell: [0, 4, 1] },
-      { name: "Galeries", recipe: { marbre: 1, pierre: 1, verre: 1 }, pv: 3, requires: [5], cell: [2, 4, 1] },
-      { name: "Lanterne", recipe: { marbre: 2, verre: 2, argile: 1 }, pv: 6, major: true, requires: [6, 7], cell: [1, 5, 1] }
+      { name: "Galeries", recipe: { pierre: 2, verre: 1 }, pv: 3, requires: [5], cell: [2, 4, 1] },
+      { name: "Lanterne", recipe: { marbre: 4, verre: 1, argile: 1 }, pv: 6, major: true, requires: [6, 7], cell: [1, 5, 1] }
     ]
   }
 ];
@@ -455,6 +456,8 @@ var RULES = {
   sellCoins: 2,
   sellReservedCoins: 2,
   buyPrice: 2,
+  /** Surcoût d'achat des matériaux rares. */
+  rareSurcharge: { bois: 0, argile: 0, pierre: 0, verre: 0, marbre: 1 },
   /** Âge à partir duquel chaque matériau existe (production et achat). */
   unlockAge: { bois: 1, argile: 1, pierre: 1, verre: 2, marbre: 3 },
   /** Piste militaire en tir à la corde : victoire quand on a 10 de Force de plus que l'adversaire. */
@@ -507,16 +510,19 @@ var buyPrice = (state, player, r) => {
   const effects = activeEffects(state, player);
   const discount = sumEffect(effects, (e) => e.kind === "buyDiscount" ? e.amount : 0);
   const malus = sumEffect(effects, (e) => e.kind === "buyMalus" && e.resource === r ? e.amount : 0);
-  return Math.max(1, RULES.buyPrice - discount + malus);
+  return Math.max(1, RULES.buyPrice + RULES.rareSurcharge[r] - discount + malus);
 };
+var isChained = (player, card) => !!card.chainFrom && player.built.some((id) => getCard(id).name === card.chainFrom);
+var cardResourceCost = (player, card) => isChained(player, card) ? {} : card.resourceCost;
 var cardCost = (state, player, card) => {
+  if (isChained(player, card)) return 0;
   const discount = sumEffect(
     activeEffects(state, player),
     (e) => e.kind === "familyDiscount" && e.family === card.family ? e.amount : 0
   );
   return Math.max(0, card.coinCost - discount);
 };
-var canAfford = (state, player, card) => player.coins >= cardCost(state, player, card) && hasBag(player.stock, card.resourceCost);
+var canAfford = (state, player, card) => player.coins >= cardCost(state, player, card) && hasBag(player.stock, cardResourceCost(player, card));
 var availableSteps = (player) => {
   if (!player.wonderId) return [];
   return getWonder(player.wonderId).steps.map((st, i) => ({ st, i })).filter(({ st, i }) => !player.doneSteps.includes(i) && st.requires.every((r) => player.doneSteps.includes(r))).map(({ i }) => i);
@@ -766,8 +772,10 @@ var grantsDiscovery = (state, player, card) => !!card.symbol && player.symbols.i
 var buildCard = (state, p, card, action, report) => {
   const player = state.players[p];
   if (!canAfford(state, player, card)) throw new Error(`Tu ne peux pas payer ${card.name}`);
+  const chained = isChained(player, card);
   player.coins -= cardCost(state, player, card);
-  addBag(player.stock, card.resourceCost, -1);
+  addBag(player.stock, cardResourceCost(player, card), -1);
+  if (chained) log(state, `${player.name} b\xE2tit ${card.name} gratuitement gr\xE2ce \xE0 ${card.chainFrom}`, p);
   player.built.push(card.id);
   const discovery = grantsDiscovery(state, player, card);
   if (card.symbol) player.symbols.push(card.symbol);
@@ -856,7 +864,6 @@ var applyAction = (state, p, action) => {
     if (!isUnlocked(state, action.buy)) throw new Error("Ce mat\xE9riau n'existe pas encore \xE0 cet \xC2ge");
     const price = buyPrice(state, player, action.buy);
     if (player.coins < price) throw new Error("Pas assez de pi\xE8ces pour acheter");
-    if (bagTotal(player.stock) >= stockCap(state, player)) throw new Error("Ton stock est plein");
     player.coins -= price;
     player.stock[action.buy] += 1;
     report.bought = action.buy;
@@ -945,7 +952,7 @@ var computeScore = (player) => {
     }
   }
   const science2 = RULES.pvPerSymbol * distinctSymbols(player);
-  const coins = Math.floor(player.coins / coinsPerPv);
+  const coins = Math.floor((player.coins + bagTotal(player.stock)) / coinsPerPv);
   const military2 = player.assaultPv;
   return { wonder: wonderPv, first, prestige: prestige2, military: military2, science: science2, coins, total: wonderPv + first + prestige2 + military2 + science2 + coins };
 };

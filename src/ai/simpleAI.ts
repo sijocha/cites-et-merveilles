@@ -9,6 +9,7 @@ import {
   buyPrice,
   canAfford,
   canSabotage,
+  cardResourceCost,
   cardCost,
   distinctSymbols,
   grantsDiscovery,
@@ -17,7 +18,6 @@ import {
   other,
   remainingNeed,
   sellCoins,
-  stockCap,
   suggestedStep,
   takableSlots,
   validateAction,
@@ -159,7 +159,6 @@ const denialValue = (state: GameState, p: PlayerIndex, card: CardDef) => {
 const chooseBuy = (state: GameState, me: PlayerState, strategy: AIStrategy): Resource | undefined => {
   const need = nearNeed(me);
   const minCoins = strategy === 'wonder' ? 4 : 3;
-  if (bagTotal(me.stock) >= stockCap(state, me)) return undefined;
   let best: Resource | undefined;
   for (const r of RESOURCES) {
     if (!isUnlocked(state, r) || need[r] <= 0) continue;
@@ -189,7 +188,7 @@ const stockAfter = (me: PlayerState, buy: Resource | undefined, card: CardDef | 
   const stock = { ...me.stock };
   if (buy) stock[buy] += 1;
   if (card) {
-    for (const r of RESOURCES) stock[r] -= card.resourceCost[r] ?? 0;
+    for (const r of RESOURCES) stock[r] -= cardResourceCost(me, card)[r] ?? 0;
     for (const e of card.effects) if (e.kind === 'resources') for (const r of RESOURCES) stock[r] += e.bag[r] ?? 0;
   }
   for (const r of RESOURCES) stock[r] = Math.max(0, stock[r]);
