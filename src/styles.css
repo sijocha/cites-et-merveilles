@@ -2686,7 +2686,7 @@ button:focus:not(:focus-visible) { outline: none; }
 /* Réglages : plus de cercle autour du choix ; les options écartées sont raturées à l'encre */
 .settings .st-seg button.on::after { content: none !important; }
 .settings .st-seg button.on { color: #2a1d12 !important; text-shadow: none !important; }
-.settings .st-seg button:not(.on) { position: relative; color: #2a1d1299 !important; }
+.settings .st-seg button:not(.on) { position: relative; color: #2a1d12 !important; }
 .settings .st-seg button:not(.on)::after { content: ''; position: absolute; left: 2px; right: 2px; top: 50%; height: 0.95em; transform: translateY(-46%) rotate(-3deg); background: url('./assets/ui/encre_rature.webp') center / 100% 100% no-repeat; opacity: 0.8; pointer-events: none; }
 
 /* Menu de partie : icônes peintes crème sur les onglets */
