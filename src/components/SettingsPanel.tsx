@@ -1,10 +1,10 @@
-// Réglages : rythme du rival, bandeau de tour, marché par défaut, animations, tutoriel, nom de l'architecte.
+// Réglages : rythme du rival, bandeau de tour, marché par défaut, animations, partie guidée, nom de l'architecte.
 import { useState } from 'react';
 import { loadSettings, saveSettings, type Settings } from '../ui/settings';
 import { loadArchitect } from './Pregame';
+import { TUTORIAL_KEY } from './GuidedTour';
 
 const MARKET_KEY = 'cm-marche';
-const TUTORIAL_KEY = 'cm-tutorial-v05';
 const ARCHITECT_KEY = 'cm-architecte';
 
 function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
@@ -59,9 +59,9 @@ export function SettingsRows() {
       />
     </div>
     <div className="st-row">
-      <span className="st-label">Tutoriel</span>
+      <span className="st-label">Partie guidée</span>
       <button className={`st-ink ${tuto ? 'on' : ''}`} disabled={tuto} onClick={() => { localStorage.removeItem(TUTORIAL_KEY); setTuto(true); }}>
-        {tuto ? 'Il s’affichera à la prochaine partie ✓' : 'Le revoir à la prochaine partie'}
+        {tuto ? 'Proposée en premier à l’accueil ✓' : 'La reproposer à l’accueil'}
       </button>
     </div>
     </>

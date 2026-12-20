@@ -12,12 +12,12 @@ import { BIOMES } from './data/biomes';
 import { getCard } from './data/cards';
 import { getEvent } from './data/events';
 import { getWonder } from './data/wonders';
-import { autoPlace, availableSteps, awaitingSacrifice, bagTotal, beginAge, buyPrice, isUnlocked, stockCap, submitAction, suggestedStep } from './engine/gameEngine';
+import { autoPlace, availableSteps, awaitingSacrifice, bagTotal, beginAge, buyPrice, isUnlocked, stockCap, submitAction, suggestedStep, validateAction } from './engine/gameEngine';
 import { getDiscovery } from './data/discoveries';
 import { getOrigin } from './data/origins';
 import { DiscoveriesModal } from './components/Discoveries';
 import { RULES } from './engine/rules';
-import { ActionSheet } from './components/ActionSheet';
+import { ActionSheet, stockAfter } from './components/ActionSheet';
 import { AgeTransition } from './components/AgeTransition';
 import { Weather, WeatherBackdrop, useGameWeather, useHomeWeather } from './components/Weather';
 import { EndGameModal } from './components/EndGameModal';
@@ -25,7 +25,7 @@ import { Market, MarketFan } from './components/Market';
 import { biomeBackground, loadArchitect, Pregame, type PlayMode } from './components/Pregame';
 import { RivalCity } from './components/RivalCity';
 import { MilitaryTrack, ScienceColumn } from './components/TelemetrySidebars';
-import { Tutorial } from './components/Tutorial';
+import { activeTip, GuideBubble, guidedGame, markTutorialDone, tutorialDone, type GuideContext } from './components/GuidedTour';
 import { TurnSummary, type JournalEntry } from './components/TurnSummary';
 import { WonderView } from './components/WonderView';
 import { UiIcon, type UiIconName } from './ui/UiIcon';
@@ -46,7 +46,6 @@ import { RESOURCES, type GameState, type PlayerState, type Resource, type TurnAc
 import { Ico, IconText, ResIcon } from './components/ResIcon';
 import { ICON_ART } from './data/iconArt';
 
-const TUTORIAL_KEY = 'cm-tutorial-v05';
 const MARKET_KEY = 'cm-marche';
 
 export default function App() {
@@ -56,13 +55,22 @@ export default function App() {
   const [mode, setMode] = useState<PlayMode | 'liste' | null>(invited ? 'rejoindre' : null);
   const [onlineCode, setOnlineCode] = useState<string | null>(null);
   const [strategy, setStrategy] = useState<AIStrategy>('balanced');
+  const [guided, setGuided] = useState(false);
 
   const start = (g: GameState) => {
     setStrategy(AI_STRATEGIES[Math.floor(Math.random() * AI_STRATEGIES.length)]);
+    setGuided(false);
     setGame(g);
+  };
+  // Première partie guidée : partie préparée d'avance, rival équilibré (ni rush militaire ni course à la science).
+  const startGuided = () => {
+    setStrategy('balanced');
+    setGuided(true);
+    setGame(guidedGame(loadArchitect().name));
   };
   const home = () => {
     setGame(null);
+    setGuided(false);
     setMode(null);
     setOnlineCode(null);
     if (location.search) history.replaceState(null, '', location.pathname);
@@ -71,7 +79,7 @@ export default function App() {
   const screen = onlineCode ? (
     <OnlineGame key={onlineCode} code={onlineCode} onHome={home} />
   ) : game ? (
-    <GameScreen game={game} strategy={strategy} onChange={setGame} onQuit={home} />
+    <GameScreen game={game} strategy={strategy} onChange={setGame} onQuit={home} guided={guided} />
   ) : mode === 'local2' ? (
     <Hotseat onHome={home} />
   ) : mode === 'liste' ? (
@@ -79,7 +87,7 @@ export default function App() {
   ) : mode ? (
     <Pregame mode={mode} joinCode={invited} onStart={start} onOnline={setOnlineCode} onHome={home} />
   ) : (
-    <Home onPlay={setMode} />
+    <Home onPlay={setMode} onGuided={startGuided} />
   );
   return (
     <>
@@ -202,7 +210,7 @@ function GameMenu({ journal, onClose, onQuit, onCity }: { journal: JournalEntry[
 }
 
 /** Accueil : le paysage peint en fond, les modes de jeu en cartes. Seul le jeu contre l'IA est ouvert pour l'instant. */
-function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
+function Home({ onPlay, onGuided }: { onPlay: (m: PlayMode | 'liste') => void; onGuided: () => void }) {
   const arch = loadArchitect();
   const [settings, setSettings] = useState(false);
   const [rules, setRules] = useState(false);
@@ -242,8 +250,13 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
           <Ico name="force" className="mode-icon" />
           <strong>Contre l'IA</strong>
           <span>Un architecte rival, en 20 à 30 minutes.</span>
-          <button className="primary" onClick={() => onPlay('rapide')}>Partie rapide</button>
-          <button className="mode-alt" onClick={() => onPlay('complete')} title="Tu choisis ta terre">Partie complète</button>
+          {/* Tant que la partie guidée n'a pas été jouée, c'est elle qu'on propose d'abord. */}
+          {!tutorialDone() && <button className="primary mode-guided" onClick={onGuided}>Partie guidée</button>}
+          <button className={tutorialDone() ? 'primary' : 'mode-alt'} onClick={() => onPlay('rapide')}>Partie rapide</button>
+          <span className="mode-alts">
+            <button className="mode-alt" onClick={() => onPlay('complete')} title="Tu choisis ta terre">Partie complète</button>
+            {tutorialDone() && <button className="mode-alt" onClick={onGuided} title="Une partie avec un guide qui explique chaque étape">Partie guidée</button>}
+          </span>
         </div>
         {modes.slice(1).map(card)}
       </section>
@@ -286,7 +299,7 @@ export interface OnlinePlay {
   begin: () => void;
 }
 
-export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = null, initialVisit = false, online }: { game: GameState; strategy: AIStrategy; onChange: (g: GameState) => void; onQuit: () => void; initialSelect?: number | null; initialVisit?: 0 | 1 | false; online?: OnlinePlay }) {
+export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = null, initialVisit = false, online, guided = false }: { game: GameState; strategy: AIStrategy; onChange: (g: GameState) => void; onQuit: () => void; initialSelect?: number | null; initialVisit?: 0 | 1 | false; online?: OnlinePlay; guided?: boolean }) {
   const [selected, setSelected] = useState<number | null>(initialSelect);
   // Achat d'1 matériau pour ce tour, choisi en touchant la barre du bas ; il part avec l'action de la carte.
   const [buyPick, setBuyPick] = useState<{ turn: number; r: Resource } | null>(null);
@@ -306,7 +319,9 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
     localStorage.setItem(MARKET_KEY, v ? 'fixe' : 'tiroir');
     setLayoutState(v);
   };
-  const [tutorial, setTutorial] = useState(() => !localStorage.getItem(TUTORIAL_KEY));
+  // Partie guidée : conseils déjà lus ; « Arrêter le guide » coupe tout.
+  const [guideSeen, setGuideSeen] = useState<string[]>([]);
+  const [guideOn, setGuideOn] = useState(guided);
   const prefs = useSettings();
   const me = game.players[0];
   const ai = game.players[1];
@@ -332,23 +347,11 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
     setRivalTurn(r.player === 1 ? entry : null);
   };
 
-  // L'IA désigne d'abord sa carte, puis joue : on voit ce qu'elle prend et ce qu'elle en fait.
+
+  // Une partie guidée menée à son terme compte comme faite, même si l'on n'a pas lu le dernier conseil.
   useEffect(() => {
-    if (online || !playing || game.current !== 1 || tutorial || visit !== null || science || menu) return;
-    const action = chooseAction(game, 1, strategy);
-    const [pickMs, playMs] = AI_DELAYS[prefs.aiSpeed];
-    const t1 = setTimeout(() => setAiPick(action.slot), pickMs);
-    const t2 = setTimeout(() => {
-      setAiPick(null);
-      const next = submitAction(game, 1, action);
-      record(next);
-      onChange(next);
-    }, playMs);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [game, strategy, tutorial, visit, science, menu]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (guided && game.phase === 'finished') markTutorialDone();
+  }, [guided, game.phase]);
 
   // Dernière pierre : un bandeau annonce l'inauguration. Le jour où la merveille s'illumine, la partie s'achève.
   useEffect(() => {
@@ -403,6 +406,33 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   const canPlace = focus === null ? 0 : bagTotal(autoPlace(me, focus));
   const cap = stockCap(game, me);
   const buy = buyPick && buyPick.turn === game.turn && myTurn ? buyPick.r : undefined;
+  // Partie guidée : la fiche propose-t-elle le sacrifice (même calcul que la fiche) ?
+  const sacStep = waiting ?? focus;
+  const sacPlace = sacStep === null ? {} : autoPlace(me, sacStep, stockAfter(me.stock, buy, null));
+  const sacrificeOffered = guideOn && myTurn && selected !== null && sacStep !== null &&
+    validateAction(game, 0, { slot: selected, action: 'sacrifice', buy, placeStep: sacStep, place: bagTotal(sacPlace) > 0 ? sacPlace : undefined }) === null;
+  const guideCtx: GuideContext = { game, selected: myTurn ? selected : null, buying: !!buy, sacrificeOffered, busy: menu || visit !== null || science || reveal };
+  const tip = guideOn ? activeTip(guideCtx, guideSeen) : null;
+  // Un conseil d'information met le rival et la fenêtre de début d'Âge en attente ; un conseil d'action laisse jouer.
+  const tutorial = !!tip && !tip.action;
+
+  // L'IA désigne d'abord sa carte, puis joue : on voit ce qu'elle prend et ce qu'elle en fait.
+  useEffect(() => {
+    if (online || !playing || game.current !== 1 || tutorial || visit !== null || science || menu) return;
+    const action = chooseAction(game, 1, strategy);
+    const [pickMs, playMs] = AI_DELAYS[prefs.aiSpeed];
+    const t1 = setTimeout(() => setAiPick(action.slot), pickMs);
+    const t2 = setTimeout(() => {
+      setAiPick(null);
+      const next = submitAction(game, 1, action);
+      record(next);
+      onChange(next);
+    }, playMs);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [game, strategy, tutorial, visit, science, menu]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rivalWonder = getWonder(ai.wonderId);
   const rivalPulse = ai.doneSteps.length;
@@ -536,11 +566,18 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
       {science && <DiscoveriesModal game={game} onClose={() => setScience(false)} />}
       {visit !== null && <RivalCity me={me} rival={ai} start={visit} onClose={() => setVisit(null)} />}
       {game.phase === 'ageIntro' && !tutorial && <AgeTransition game={game} onStart={() => (online ? online.begin() : onChange(beginAge(game)))} />}
-      {tutorial && (
-        <Tutorial
-          onDone={() => {
-            localStorage.setItem(TUTORIAL_KEY, '1');
-            setTutorial(false);
+      {tip && (
+        <GuideBubble
+          key={tip.id}
+          tip={tip}
+          ctx={guideCtx}
+          onSeen={() => {
+            if (tip.last) markTutorialDone();
+            setGuideSeen((v) => [...v, tip.id]);
+          }}
+          onSkip={() => {
+            markTutorialDone();
+            setGuideOn(false);
           }}
         />
       )}
