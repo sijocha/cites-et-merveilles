@@ -14,8 +14,11 @@ import { RULES } from '../engine/rules';
 import { RES_LABEL } from '../ui/labels';
 import { RESOURCES, type BiomeId, type GameState } from '../types/game';
 import { choosePrologueOnline, createOnline, fetchOnline, inviteLink, joinOnline, watchOnline } from '../online/client';
-import { ResIcon } from './ResIcon';
+import { Ico, IconText, ResIcon } from './ResIcon';
 import qrcode from 'qrcode-generator';
+
+/** Emblème peint de chaque origine, en attendant ses illustrations. */
+const ORIGIN_ICON: Record<string, string> = { marchand: 'balance', maitre_oeuvre: 'merveille', stratege: 'force' };
 
 /** rapide / complete : contre l'IA. creer / rejoindre : en ligne contre un ami. */
 export type PlayMode = 'rapide' | 'complete' | 'creer' | 'rejoindre' | 'local2';
@@ -294,11 +297,11 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
               const o = getOrigin(id);
               return (
                 <button key={id} className={`pg-origin ${origin === id ? 'on' : ''}`} onClick={() => setOrigin(id)}>
-                  <span className="pg-origin-art" aria-hidden>Illustration<br />à venir</span>
+                  <span className="pg-origin-art" aria-hidden><Ico name={ORIGIN_ICON[id] ?? 'origine'} /></span>
                   <span className="pg-origin-text">
                     <strong>{o.name}</strong>
                     <em>{o.story}</em>
-                    <span>{o.description}</span>
+                    <span><IconText text={o.description} /></span>
                   </span>
                 </button>
               );
