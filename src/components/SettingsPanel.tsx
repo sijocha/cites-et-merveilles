@@ -1,6 +1,6 @@
-// Réglages : rythme du rival, bandeau de tour, marché par défaut, animations, tutoriel, nom de l'architecte.
+// Réglages : rythme du rival, bandeau de tour, marché par défaut, taille de l'interface, animations, tutoriel, nom de l'architecte.
 import { useState } from 'react';
-import { loadSettings, saveSettings, type Settings } from '../ui/settings';
+import { loadSettings, saveSettings, UI_SCALE_WORKS, UI_SCALES, type Settings, type UiScale } from '../ui/settings';
 import { loadArchitect } from './Pregame';
 
 const MARKET_KEY = 'cm-marche';
@@ -44,6 +44,12 @@ export function SettingsRows() {
         setMarket(v);
       }}
     />
+    {UI_SCALE_WORKS && <Choice
+      label="Taille de l'interface"
+      value={String(s.uiScale)}
+      options={UI_SCALES.map((k) => [String(k), `${Math.round(k * 100)} %`] as [string, string])}
+      onChange={(v) => set({ uiScale: Number(v) as UiScale })}
+    />}
     <Choice label="Animations" value={s.calm ? 'calme' : 'pleines'} options={[['pleines', 'Toutes'], ['calme', 'Réduites']]} onChange={(v) => set({ calm: v === 'calme' })} />
     <div className="st-row">
       <span className="st-label">Nom de l'architecte</span>

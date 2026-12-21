@@ -244,21 +244,21 @@ function Home({ onPlay }: { onPlay: (m: PlayMode | 'liste') => void }) {
           <Ico name="force" className="mode-icon" />
           <strong>Contre l'IA</strong>
           <span>Un architecte rival, en 20 à 30 minutes.</span>
-          <button className="primary" onClick={() => onPlay('rapide')}>Partie rapide</button>
-          <button className="mode-alt" onClick={() => onPlay('complete')} title="Tu choisis ta terre">Partie complète</button>
+          <button className="primary flip" onClick={() => onPlay('rapide')}><span>Partie rapide</span></button>
+          <button className="mode-alt flip" onClick={() => onPlay('complete')} title="Tu choisis ta terre entre deux"><span>Partie complète</span></button>
         </div>
         {modes.slice(1).map(card)}
       </section>
       <footer className="home2-foot">
         <span className="home2-arch">
           <Portrait index={arch.portrait} name={arch.name} />
-          <span className="ha-name"><strong>{arch.name}</strong><small>Ton architecte</small></span>
+          <span className="ha-name"><strong>{arch.name}</strong></span>
           <span className="ban" style={bannerStyle(arch.banner)} aria-hidden><i /></span>
         </span>
         <span className="home2-tools">
           <InstallButtons />
           <button className="install" onClick={() => setRules(true)}><UiIcon name="rules" /> Règles</button>
-          <button className="install" onClick={() => setSettings(true)}><UiIcon name="settings" /> Réglages</button>
+          <button className="install flip" onClick={() => setSettings(true)}><span><UiIcon name="settings" /> Réglages</span></button>
         </span>
       </footer>
       {isIOS() && !isInstalled() && (

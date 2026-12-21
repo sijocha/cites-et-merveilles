@@ -42,29 +42,32 @@ export function MilitaryTrack({ me, ai }: { me: PlayerState; ai: PlayerState }) 
   );
 }
 
-/** Science des deux joueurs : à gauche tes symboles, à droite ceux du rival, à la même taille et chacun à sa couleur. Victoire à 5. */
+/** Science des deux joueurs : deux colonnes peintes côte à côte, une par joueur (retour de JONATHAN 21/12),
+ *  le rival à gauche (rouille), toi à droite (or). Chaque colonne porte son compte sur le chapiteau et le nom
+ *  du joueur sous le socle. Victoire à 5 symboles différents. */
 export function ScienceColumn({ me, ai, onOpen }: { me: PlayerState; ai: PlayerState; onOpen: () => void }) {
-  const count = (p: PlayerState, s: string) => p.symbols.filter((x) => x === s).length;
   const mine = new Set(me.symbols).size;
   const theirs = new Set(ai.symbols).size;
+  const pillar = (p: PlayerState, who: 'ai' | 'me', n: number, label: string) => (
+    <span className={`sp sp-${who}`}>
+      <b className="sp-count">{n}/{RULES.scienceVictory}</b>
+      {SCIENCE_SYMBOLS.map((s) => {
+        const k = p.symbols.filter((x) => x === s).length;
+        return (
+          <span key={s} className={`sp-cell ${k ? 'lit' : ''}`} title={SYMBOL_LABEL[s]}>
+            <Ico name={s} fallback={SYMBOL_ICON[s]} />
+            {k > 1 && <span className="sp-dup">×{k}</span>}
+          </span>
+        );
+      })}
+      <span className="sp-who" aria-hidden>{label}</span>
+    </span>
+  );
   return (
-    <button className="scol" aria-label={`Science : toi ${mine}/${RULES.scienceVictory}, rival ${theirs}/${RULES.scienceVictory}`} onClick={onOpen}>
-      <span className="scol-head"><b className="sc-me" title="Toi">{mine}/{RULES.scienceVictory}</b><b className="sc-ai" title={ai.name}>{theirs}/{RULES.scienceVictory}</b></span>
-      <span className="scol-who sc-me" aria-hidden>Toi</span>
-      <span className="scol-who sc-ai" aria-hidden>Rival</span>
-      {SCIENCE_SYMBOLS.map((s) => (
-        <span key={s} className="scol-row" title={SYMBOL_LABEL[s]}>
-          <span className={`symbol me ${me.symbols.includes(s) ? 'lit' : ''}`}>
-            <Ico name={s} fallback={SYMBOL_ICON[s]} />
-            {count(me, s) > 1 && <span className="dup">×{count(me, s)}</span>}
-          </span>
-          <span className={`symbol rival ${ai.symbols.includes(s) ? 'lit' : ''}`}>
-            <Ico name={s} fallback={SYMBOL_ICON[s]} />
-            {count(ai, s) > 1 && <span className="dup">×{count(ai, s)}</span>}
-          </span>
-        </span>
-      ))}
-      {me.discoveries.length > 0 && <span className="scol-disc">💡{me.discoveries.length}</span>}
+    <button className="scol2" aria-label={`Science : rival ${theirs}/${RULES.scienceVictory}, toi ${mine}/${RULES.scienceVictory}`} onClick={onOpen}>
+      {pillar(ai, 'ai', theirs, 'Rival')}
+      {pillar(me, 'me', mine, 'Toi')}
+      {me.discoveries.length > 0 && <span className="sp-disc">💡{me.discoveries.length}</span>}
     </button>
   );
 }
