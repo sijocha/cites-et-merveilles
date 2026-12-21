@@ -15,6 +15,7 @@ import { RES_LABEL } from '../ui/labels';
 import { RESOURCES, type BiomeId, type GameState } from '../types/game';
 import { choosePrologueOnline, createOnline, fetchOnline, inviteLink, joinOnline, watchOnline } from '../online/client';
 import { ResIcon } from './ResIcon';
+import qrcode from 'qrcode-generator';
 
 /** rapide / complete : contre l'IA. creer / rejoindre : en ligne contre un ami. */
 export type PlayMode = 'rapide' | 'complete' | 'creer' | 'rejoindre' | 'local2';
@@ -215,7 +216,7 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
           <div className="pg-arch-right">
             {mode === 'rejoindre' && (
               <label className="pg-name pg-code" aria-label="Code de la partie">
-                <input value={code} placeholder="Code de la partie (ex. K7M2QX)" maxLength={6} autoCapitalize="characters" onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
+                <input value={code} placeholder="Code de la partie (ex. K7M2Q)" maxLength={6} autoCapitalize="characters" onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
               </label>
             )}
             <label className="pg-name" aria-label="Nom de l'architecte">
@@ -240,7 +241,7 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
           </div>
           <footer className="pg-foot">
             <button className="pg-back" onClick={onHome}>‹ Accueil</button>
-            <button className="primary pg-next" onClick={toTerre} disabled={mode === 'rejoindre' && code.length !== 6}>Choisir ma terre ›</button>
+            <button className="primary pg-next" onClick={toTerre} disabled={mode === 'rejoindre' && code.length < 5}>Choisir ma terre ›</button>
           </footer>
         </section>
       )}
@@ -331,32 +332,74 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
           </footer>
         </section>
       )}
-      {lobby && <Lobby code={lobby} onHome={onHome} />}
+      {lobby && <Lobby code={lobby} biome={biome ?? undefined} onHome={onHome} />}
     </main>
   );
 }
 
-/** Salon de l'hôte : le code à transmettre, le lien à partager, et l'attente de l'ami. */
-export function Lobby({ code, onHome }: { code: string; onHome: () => void }) {
-  const [copied, setCopied] = useState(false);
+/** Salon de l'hôte : le code court à dicter, le lien à partager ou copier, le QR code à scanner, et l'attente de l'ami. */
+export function Lobby({ code, biome, onHome }: { code: string; biome?: BiomeId; onHome: () => void }) {
+  const [copied, setCopied] = useState<'lien' | 'code' | null>(null);
+  const arch = loadArchitect();
   const link = inviteLink(code);
+  const text = `Viens bâtir ta merveille contre moi dans Cités & Merveilles ! Code ${code}`;
+  const copy = async (what: 'lien' | 'code') => {
+    await navigator.clipboard?.writeText(what === 'lien' ? link : code).catch(() => {});
+    setCopied(what);
+    setTimeout(() => setCopied(null), 2000);
+  };
   const share = async () => {
-    const text = `Viens bâtir ta merveille contre moi dans Cités & Merveilles ! Code ${code}`;
-    if (navigator.share) {
-      await navigator.share({ title: 'Cités & Merveilles', text, url: link }).catch(() => {});
-    } else {
-      await navigator.clipboard?.writeText(`${text} : ${link}`).catch(() => {});
-      setCopied(true);
-    }
+    if (navigator.share) await navigator.share({ title: 'Cités & Merveilles', text, url: link }).catch(() => {});
+    else await copy('lien');
   };
   return (
-    <section className="pg-lobby" role="dialog" aria-label="Salon de la partie">
-      <p className="pg-lead">Ta partie est prête. Donne ce code à ton ami :</p>
-      <strong className="pg-lobby-code">{code.split('').join(' ')}</strong>
-      <button className="primary" onClick={share}>{copied ? 'Lien copié ✓' : 'Partager le lien d’invitation'}</button>
-      <p className="pg-wait"><span className="pg-dots" aria-hidden>⏳</span> En attente de ton rival… Tu peux fermer l'appli : la partie t'attend dans « Mes parties en ligne ».</p>
-      <button className="pg-back" onClick={onHome}>‹ Accueil</button>
+    <section className="pg-lobby" role="dialog" aria-label="Salon de la partie" style={biomeBackground(biome ?? 'littoral')}>
+      <div className="lb-shade" aria-hidden />
+      <div className="lb-board">
+        <div className="lb-left">
+          <h2>Ta partie est prête</h2>
+          <p className="lb-lead">Donne ce code à ton ami :</p>
+          <button className="lb-code" onClick={() => copy('code')} aria-label={`Code ${code}, toucher pour copier`}>
+            {code.split('').map((c, i) => <span key={i}>{c}</span>)}
+          </button>
+          <small className="lb-hint">{copied === 'code' ? 'Code copié ✓' : 'Touche le code pour le copier'}</small>
+          <div className="lb-actions">
+            <button className="primary" onClick={share}>Partager le lien</button>
+            <button className="lb-copy" onClick={() => copy('lien')}>{copied === 'lien' ? 'Lien copié ✓' : 'Copier le lien'}</button>
+          </div>
+          <p className="lb-wait">
+            <span className="lb-me">
+              {portraitMini(arch.portrait) ? <img src={portraitMini(arch.portrait)} alt="" /> : <b>{arch.name.slice(0, 1)}</b>}
+            </span>
+            <span className="lb-vs">contre</span>
+            <span className="lb-rival" aria-hidden>?</span>
+            <span className="lb-wait-text">En attente de ton rival<span className="lb-dots" aria-hidden><i>.</i><i>.</i><i>.</i></span></span>
+          </p>
+        </div>
+        <figure className="lb-qr">
+          <QrCode text={link} />
+          <figcaption>À scanner avec le téléphone de ton ami</figcaption>
+        </figure>
+      </div>
+      <small className="lb-foot">Tu peux fermer l'appli : la partie t'attend dans « Mes parties en ligne ».</small>
+      <button className="pg-back lb-back" onClick={onHome}>‹ Accueil</button>
     </section>
+  );
+}
+
+/** QR code dessiné à l'encre en SVG (un seul tracé), avec sa marge claire pour rester lisible par les appareils photo. */
+function QrCode({ text }: { text: string }) {
+  const qr = qrcode(0, 'M');
+  qr.addData(text);
+  qr.make();
+  const n = qr.getModuleCount();
+  let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
+  return (
+    <svg className="qr" viewBox={`0 0 ${n + 8} ${n + 8}`} role="img" aria-label="QR code du lien d'invitation" shapeRendering="crispEdges">
+      <rect width={n + 8} height={n + 8} fill="#f1e6cc" />
+      <path d={d} fill="#2a1c10" />
+    </svg>
   );
 }
 
