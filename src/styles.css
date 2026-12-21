@@ -2859,3 +2859,13 @@ button:focus:not(:focus-visible) { outline: none; }
 .sheet { width: min(100%, 900px); height: min(100%, 430px); align-self: center; grid-template-columns: auto minmax(0, 1fr) minmax(230px, 30%); gap: 18px; }
 .sheet-card { height: 92%; align-self: center; }
 .sheet-actions { align-self: center; }
+/* Accueil à la taille d'interface 75 % (21/12, JONATHAN : « fait vide ») : icônes plus grandes, texte remonté
+   juste sous l'icône, le groupe centré dans sa case. Seulement quand l'écran est assez haut (75 % et 65 %). */
+@media (min-height: 480px) {
+.home2 .mode, .home2 .mode.online, .home2 .mode.main { justify-content: center; gap: 4px; }
+.home2 .mode-icon, .home2 .mode.main .mode-icon { margin: 0 0 10px; width: 84px; height: 84px; }
+.home2 .mode.main .mode-icon { width: 112px; height: 112px; margin-bottom: 16px; }
+.home2 .mode > strong { font-size: 1.45rem; }
+.home2 .mode > span:not(.mode-icon) { font-size: 1.02rem; }
+.home2 .mode.main .flip { margin-top: 14px; }
+}
