@@ -2787,3 +2787,16 @@ button:focus:not(:focus-visible) { outline: none; }
 .home2-arch .ban { position: absolute; right: 12px; bottom: 10px; width: 32px; height: 66px; margin: 0; background-position: center bottom; }
 .home2-arch .ban i { -webkit-mask-position: center bottom; mask-position: center bottom; }
 .home2 .mode .flip > span { font-size: inherit; color: inherit; line-height: inherit; }
+
+/* 21/12 Mes parties en ligne : pas de barre de défilement, fondu là où la liste est coupée, bouton de retrait en petit onglet rouille carré. */
+.ol-box ul { scrollbar-width: none; overscroll-behavior: contain; padding: 2px 4px; margin: 0 -4px; --ft: 0px; --fb: 0px; transition: --ft 0.2s, --fb 0.2s;
+  -webkit-mask: linear-gradient(#0000, #000 var(--ft), #000 calc(100% - var(--fb)), #0000); mask: linear-gradient(#0000, #000 var(--ft), #000 calc(100% - var(--fb)), #0000); }
+.ol-box ul::-webkit-scrollbar { display: none; }
+.ol-box ul.cut-top { --ft: 34px; }
+.ol-box ul.cut-bottom { --fb: 44px; }
+.ol-box li { align-items: center; gap: 8px; }
+.ol-box .ol-forget { flex: none; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; background: none; clip-path: none; box-shadow: none; border-radius: 0;
+  border: 0 solid transparent; border-image: var(--tab-rust-sq) 0 40 0 40 fill / 0 10px 0 10px stretch; color: #f6ead0; filter: drop-shadow(0 2px 2px #0009); cursor: pointer; rotate: -2deg; }
+.ol-box li:nth-child(even) .ol-forget { rotate: 2deg; }
+.ol-box .ol-forget svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; filter: drop-shadow(0 1px 1px #000c); }
+.ol-box .ol-forget:active { filter: brightness(1.15) drop-shadow(0 1px 1px #0009); translate: 0 1px; }
