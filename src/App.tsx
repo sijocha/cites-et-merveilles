@@ -50,6 +50,7 @@ import { ICON_ART } from './data/iconArt';
 
 const TUTORIAL_KEY = 'cm-tutorial-v05';
 const MARKET_KEY = 'cm-marche';
+const FAN_KEY = 'cm-eventail';
 
 export default function App() {
   const [game, setGame] = useState<GameState | null>(null);
@@ -309,6 +310,12 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
     localStorage.setItem(MARKET_KEY, v ? 'fixe' : 'tiroir');
     setLayoutState(v);
   };
+  // Les cartes prenables (l'éventail du bas) peuvent aussi se masquer, pour regarder la scène (choix gardé).
+  const [fanShown, setFanState] = useState(() => localStorage.getItem(FAN_KEY) !== 'masque');
+  const setFan = (v: boolean) => {
+    localStorage.setItem(FAN_KEY, v ? 'visible' : 'masque');
+    setFanState(v);
+  };
   const [tutorial, setTutorial] = useState(() => !localStorage.getItem(TUTORIAL_KEY));
   const prefs = useSettings();
   const me = game.players[0];
@@ -411,8 +418,6 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
   const myLook = lookOf(me.name);
   const rivalLook = lookOf(ai.name, myLook);
   const rivalPulse = ai.doneSteps.length;
-  const turnText =
-    game.phase === 'finished' ? 'Partie terminée' : myTurn ? 'À toi : touche une carte' : online ? `À ${ai.name} de jouer…` : `${ai.name} réfléchit…`;
 
   // Écran de jeu plein écran : le paysage et ta merveille couvrent tout l'écran, les informations sont posées sur les bords.
   return (
@@ -466,10 +471,15 @@ export function GameScreen({ game, strategy, onChange, onQuit, initialSelect = n
         </section>
       )}
       <section className="fan-drawer" aria-label="Cartes à prendre">
-        <button className={`fan-tab ${myTurn ? 'me' : 'ai'}`} onClick={() => setLayout(!layoutShown)} title="Afficher ou masquer toute la disposition du marché">
-          {turnText} · <span className="mh-toggle">{layoutShown ? '▼ Masquer la disposition' : '▲ Voir la disposition'}</span>
-        </button>
-        <MarketFan game={game} me={me} myTurn={myTurn} selected={selected} aiPick={aiPick} onSelect={setSelected} />
+        <div className="fan-tabs">
+          <button className="fan-tab" onClick={() => setFan(!fanShown)} aria-pressed={!fanShown} title="Afficher ou masquer les cartes à prendre">
+            <span className="mh-toggle">{fanShown ? '▼' : '▲'}</span> {fanShown ? 'Masquer les cartes' : 'Voir les cartes'}
+          </button>
+          <button className="fan-tab" onClick={() => setLayout(!layoutShown)} aria-pressed={!layoutShown} title="Afficher ou masquer toute la disposition du marché">
+            <span className="mh-toggle">{layoutShown ? '▼' : '▲'}</span> {layoutShown ? 'Masquer le tas de cartes' : 'Voir le tas de cartes'}
+          </button>
+        </div>
+        {fanShown && <MarketFan game={game} me={me} myTurn={myTurn} selected={selected} aiPick={aiPick} onSelect={setSelected} />}
       </section>
 
       <footer className="dock">
