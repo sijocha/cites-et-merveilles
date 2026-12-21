@@ -2878,8 +2878,7 @@ button:focus:not(:focus-visible) { outline: none; }
 .sheet-actions { align-self: center; }
 /* Accueil à la taille d'interface 75 % (21/12, JONATHAN : « fait vide », puis « réduis les cadres, agrandis le
    logo ») : les cases d'ardoise gardent une taille proche du format de conception, centrées dans la place
-   libre ; le logo grandit pour occuper la gauche. Seulement quand l'écran est assez haut (75 % et 65 %). */
-@media (min-height: 480px) {
+   libre ; le logo grandit pour occuper la gauche. */
 .home2 .home2-title { width: 400px; }
 .home2 .home2-title h1 img { width: 400px; }
 .home2 .home2-title p { font-size: 1rem; }
@@ -2889,5 +2888,6 @@ button:focus:not(:focus-visible) { outline: none; }
 .home2 .mode.main .mode-icon { width: 84px; height: 84px; margin-bottom: 12px; }
 .home2 .mode > strong { font-size: 1.25rem; }
 .home2 .mode.main .flip { margin-top: 10px; }
-}
-.settings .st-note { margin: 2px 0 4px; font-size: 0.85rem; font-style: italic; color: #6b3a1e; text-align: right; }
+/* Tas de cartes (disposition du marché) à l'échelle 75 % (21/12) : centré au-dessus de l'éventail, entre le
+   bandeau « Ce tour » et les cartes prenables, aussi grand que la place le permet. */
+.stage-mode .market-layout { top: 108px; bottom: calc(var(--bottom) + 196px) !important; height: auto; left: calc(var(--side) + 300px); right: calc(var(--side-r) + 150px); }
