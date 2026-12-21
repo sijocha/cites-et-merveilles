@@ -2732,6 +2732,104 @@ button:focus:not(:focus-visible) { outline: none; }
 /* 20/12 chaînages : ligne « Gratuite avec … » au-dessus de la famille, petite et à l'encre rouille. */
 .cf-chain { display: block; font-size: 4cqw; font-style: italic; color: #8a3f1c; line-height: 1.1; margin-top: 1cqw; }
 
+/* 21/12 Salon de la partie en ligne (JONATHAN) : code court en plaques, lien à partager ou copier, QR code sur parchemin, attente animée. */
+.pregame .pg-lobby, .pg-lobby { background-color: #1e1c1a; background-size: cover; gap: 8px; padding: 12px var(--safe-r) max(calc(10px * var(--k)), calc(env(safe-area-inset-bottom) * var(--k))) var(--safe-l); }
+.lb-shade { position: absolute; inset: 0; background: radial-gradient(80% 90% at 50% 45%, #15130f99, #15130fe6); pointer-events: none; }
+.lb-board { position: relative; display: flex; align-items: stretch; gap: 18px; padding: 18px 20px 16px 24px; max-width: 640px; width: 100%;
+  border: 0 solid transparent; border-image: var(--pl-fenetre) 95 fill / 24px stretch; filter: drop-shadow(0 10px 18px #000b); }
+.lb-left { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.lb-left h2 { margin: 0; font-family: 'IM Fell English SC', 'IM Fell English', serif; font-weight: 400; font-size: 1.35rem; color: #f3e9d6; text-shadow: 0 1px 4px #000; }
+.lb-lead { margin: 0; font-size: 0.88rem; color: #ddd0b4; }
+.lb-code { display: flex; gap: 6px; padding: 2px; background: none; border: none; cursor: pointer; font: inherit; }
+.lb-code span { display: grid; place-items: center; width: 44px; height: 52px; font-family: 'IM Fell English SC', serif; font-size: 1.75rem; line-height: 1; padding-bottom: 4px; overflow: hidden; color: #f6ecd6; text-shadow: 0 2px 3px #000c, 0 0 12px #e8c37a55;
+  border: 0 solid transparent; border-image: var(--wood) 236 fill / 9px; }
+.lb-code:active span { filter: brightness(1.2); }
+.lb-hint { font-size: 0.72rem; font-style: italic; color: #c9bba0; min-height: 1em; }
+.lb-actions { display: flex; gap: 10px; margin-top: 2px; }
+.lb-actions button { min-height: 40px; padding-top: 0; padding-bottom: 2px; font-size: 1rem; white-space: nowrap; }
+.lb-copy { border: 0 solid transparent; border-image: var(--tab-green) 0 40 0 60 fill / 0 12px 0 18px stretch; background: none; padding: 0 18px 2px 24px; color: #f4ecd8; font-family: 'IM Fell English SC', 'IM Fell English', serif; text-shadow: 0 1px 2px #000d; filter: drop-shadow(0 2px 2px #0009); cursor: pointer; }
+.lb-copy:active { translate: 4px 0; filter: brightness(1.15) drop-shadow(0 1px 1px #0009); }
+.lb-wait { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 0.88rem; color: #e9dcc0; }
+.lb-me, .lb-rival { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1.5px #8a6a3c, 0 0 0 3px #1a1714cc; background: #2a2622; }
+.lb-me img { width: 100%; height: 100%; object-fit: cover; }
+.lb-me b { font-family: 'IM Fell English SC', serif; color: #f3e9d6; }
+.lb-rival { color: #c9bba0; font-family: 'IM Fell English SC', serif; font-size: 1.1rem; box-shadow: 0 0 0 1.5px #8a6a3c88, 0 0 0 3px #1a1714cc; animation: lb-pulse 2.2s ease-in-out infinite; }
+.lb-vs { font-style: italic; font-size: 0.78rem; color: #c9bba0; }
+.lb-dots i { font-style: normal; animation: lb-dot 1.4s infinite; opacity: 0.2; }
+.lb-dots i:nth-child(2) { animation-delay: 0.2s; }
+.lb-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes lb-dot { 0%, 60%, 100% { opacity: 0.2; } 30% { opacity: 1; } }
+@keyframes lb-pulse { 0%, 100% { box-shadow: 0 0 0 1.5px #8a6a3c88, 0 0 0 3px #1a1714cc; } 50% { box-shadow: 0 0 0 1.5px #e8c37a, 0 0 0 3px #1a1714cc, 0 0 14px #e8c37a88; } }
+.calme .lb-dots i, .calme .lb-rival { animation: none; opacity: 1; }
+.lb-qr { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin: 0; width: 176px; padding: 14px 14px 10px;
+  border: 0 solid transparent; border-image: var(--parchemin) 110 fill / 22px stretch; rotate: 1.2deg; filter: drop-shadow(0 6px 10px #000a); }
+.lb-qr .qr { width: 140px; height: 140px; display: block; mix-blend-mode: multiply; }
+.lb-qr figcaption { font-size: 0.72rem; line-height: 1.15; text-align: center; color: #3d2a18; font-style: italic; }
+.lb-foot { position: relative; font-size: 0.75rem; color: #c9bba0; text-shadow: 0 1px 3px #000; }
+.pg-lobby .lb-back { position: absolute; left: var(--safe-l); top: 12px; min-height: 36px; }
+@media (max-height: 360px) { .lb-board { padding: 12px 16px 10px 20px; } .lb-qr { width: 150px; } .lb-qr .qr { width: 118px; height: 118px; } .lb-code span { width: 38px; height: 46px; font-size: 1.7rem; } }
+
+/* 21/12 Accueil (retours de JONATHAN sur capture) : icônes en haut à droite des cartes ; textes remontés loin du cadre ;
+   rubans « Partie rapide / complète » et « Réglages » retournés (queue fendue à droite), ceux de l'IA débordent du cadre à droite ;
+   plaque de l'architecte : nom seul, centré en hauteur, bannière dressée qui dépasse au-dessus de la plaque. */
+.home2 .mode-icon, .home2 .mode.main .mode-icon { position: absolute; top: 16px; right: 18px; left: auto; margin: 0; }
+.home2 .mode, .home2 .mode.online, .home2 .mode.main { padding: 16px 18px 24px !important; }
+.home2 .mode.online strong { padding-right: 34px; }
+.home2 .flip { scale: -1 1; }
+.home2 .flip > span { scale: -1 1; display: inline-flex; align-items: center; gap: 10px; }
+.home2 .mode.main .flip { align-self: stretch; margin-right: -34px; padding-left: 18px !important; padding-right: 26px !important; }
+.home2 .mode.main .flip:not(:disabled):active { translate: -4px 0; }
+.home2-tools .install.flip { border-image-source: var(--tab-green); border-image-slice: 0 40 0 60 fill; border-image-width: 0 12px 0 18px; padding-left: 20px; padding-right: 26px; }
+.home2-tools .install.flip:active { translate: -4px 0; }
+.home2-arch { position: relative; align-items: center; padding-right: 50px !important; min-height: 50px; }
+.home2-arch > .ha-name { justify-content: center; align-self: stretch; }
+.home2-arch > .ha-name strong { font-size: 1.15rem; line-height: 1; }
+.home2-arch .ban { position: absolute; right: 12px; bottom: 10px; width: 32px; height: 66px; margin: 0; background-position: center bottom; }
+.home2-arch .ban i { -webkit-mask-position: center bottom; mask-position: center bottom; }
+.home2 .mode .flip > span { font-size: inherit; color: inherit; line-height: inherit; }
+
+/* 21/12 Mes parties en ligne : pas de barre de défilement, fondu là où la liste est coupée, bouton de retrait en petit onglet rouille carré. */
+.ol-box ul { scrollbar-width: none; overscroll-behavior: contain; padding: 2px 4px; margin: 0 -4px; --ft: 0px; --fb: 0px; transition: --ft 0.2s, --fb 0.2s;
+  -webkit-mask: linear-gradient(#0000, #000 var(--ft), #000 calc(100% - var(--fb)), #0000); mask: linear-gradient(#0000, #000 var(--ft), #000 calc(100% - var(--fb)), #0000); }
+.ol-box ul::-webkit-scrollbar { display: none; }
+.ol-box ul.cut-top { --ft: 34px; }
+.ol-box ul.cut-bottom { --fb: 44px; }
+.ol-box li { align-items: center; gap: 8px; }
+.ol-box .ol-forget { flex: none; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; background: none; clip-path: none; box-shadow: none; border-radius: 0;
+  border: 0 solid transparent; border-image: var(--tab-rust-sq) 0 40 0 40 fill / 0 10px 0 10px stretch; color: #f6ead0; filter: drop-shadow(0 2px 2px #0009); cursor: pointer; rotate: -2deg; }
+.ol-box li:nth-child(even) .ol-forget { rotate: 2deg; }
+.ol-box .ol-forget svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; filter: drop-shadow(0 1px 1px #000c); }
+.ol-box .ol-forget:active { filter: brightness(1.15) drop-shadow(0 1px 1px #0009); translate: 0 1px; }
+
+/* 21/12 7h retours de JONATHAN. Salon : code sans plaques de bois, QR posé à l'encre sur le parchemin, attente du rival plus aérée. */
+.lb-left { justify-content: center; gap: 8px; }
+.lb-code { gap: 4px; }
+.lb-code span { width: auto; min-width: 34px; height: auto; border: none; border-image: none; font-size: 2.7rem; padding: 0 2px; overflow: visible; color: #f6ecd6; text-shadow: 0 2px 4px #000c, 0 0 16px #e8c37a66; }
+.lb-wait { margin: 14px 0 4px; gap: 12px; font-size: 0.95rem; }
+.lb-rival { width: 42px; height: 42px; font-size: 1.3rem; }
+.lb-qr { padding: 20px; width: 184px; }
+.lb-qr .qr { width: 144px; height: 144px; opacity: 0.88; }
+/* Accueil : icônes au centre de l'espace libre au-dessus du titre (ni dans un coin, ni collées au bord). Rubans de l'IA plus courts, partant de la droite. */
+.home2 .mode-icon, .home2 .mode.main .mode-icon { position: static; align-self: center; margin: auto 0; width: 50px; height: 50px; }
+.home2 .mode.main .mode-icon { width: 64px; height: 64px; }
+.home2 .mode.online strong { padding-right: 0; }
+.home2 .mode.main .flip { align-self: flex-end; width: calc(100% - 64px + 34px); }
+/* 21/12 7h JONATHAN : textes des cartes de l'accueil centrés. */
+.home2 .mode { text-align: center; align-items: center; }
+.home2 .mode > strong, .home2 .mode > span:not(.mode-icon) { align-self: stretch; }
+.home2 .mode.main .flip { align-self: center; width: calc(100% - 24px); margin-right: 0; margin-left: 0; }
+
+/* 21/12 7h JONATHAN : réglages du menu de partie sans chevauchement. Intitulé sur une ligne, choix alignés en colonnes à droite,
+   trait d'encre sous chaque ligne avec de l'air, aucune barre de défilement (tient même avec une police système agrandie). */
+.settings.st-embed { scrollbar-width: none; font-size: 0.88em; }
+.settings.st-embed::-webkit-scrollbar { display: none; }
+.settings.st-embed .st-row { grid-template-columns: max-content minmax(0, 1fr); align-items: center; column-gap: 10px; min-height: 0; padding: 6px 2px 10px 0; }
+.settings.st-embed .st-label { white-space: nowrap; font-size: 1em; line-height: 1.1; }
+.settings.st-embed .st-seg { justify-self: end; gap: 0 !important; padding: 0 !important; }
+.settings.st-embed .st-seg button { width: 4.4em; min-height: 26px; padding: 0 2px; font-size: 1em !important; line-height: 1.1; text-align: center; white-space: nowrap; }
+.settings.st-embed .st-input { justify-self: end; width: 13.2em; height: 28px; font-size: 1em; padding: 0 0.6em; }
+.settings.st-embed .st-ink { justify-self: end; font-size: 1em; white-space: nowrap; }
+.settings.st-embed .st-row:not(:last-child)::after { bottom: 1px; }
 /* Marges de sécurité (21/12) : coins d'écran arrondis et encoche de la caméra. Elles se comptent en points
    d'écran réels : --k (posé par src/ui/settings.ts) = 1 / taille de l'interface, pour qu'un réglage à 75 %
    ne les rétrécisse pas. Côtés : 36 points au moins (l'encoche n'est pas toujours déclarée par Android).

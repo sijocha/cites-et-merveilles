@@ -5,11 +5,15 @@ import { StrictMode, useEffect, useState } from 'react';
 import { WonderReveal } from './components/WonderReveal';
 import { createRoot } from 'react-dom/client';
 import { GameScreen } from './App';
+import { Lobby } from './components/Pregame';
 import { CARDS } from './data/cards';
 import { aiName } from './data/names';
 import { beginAge, choosePrologue, createGame, emptyBag, isTakable, submitAction, takableSlots } from './engine/gameEngine';
 import { getWonder } from './data/wonders';
 import type { BiomeId, GameState } from './types/game';
+import '@fontsource/im-fell-english/400.css';
+import '@fontsource/im-fell-english/400-italic.css';
+import '@fontsource/im-fell-english-sc/400.css';
 import './styles.css';
 
 localStorage.setItem('cm-tutorial-v05', '1');
@@ -79,4 +83,8 @@ function Banc() {
   return <GameScreen game={game} strategy="balanced" onChange={setGame} onQuit={() => location.reload()} initialVisit={q.get('rival') ? (q.get('vue') === 'moi' ? 0 : 1) : false} initialSelect={q.get('fiche') ? game.market.find((s) => !s.taken && isTakable(game.market, s))!.id : null} />;
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><Banc /></StrictMode>);
+// salon=<code> : le salon d'attente d'une partie en ligne (sans serveur).
+const salon = q.get('salon');
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>{salon ? <main className="app pregame"><Lobby code={salon} biome={(q.get('biome') as BiomeId) ?? undefined} onHome={() => location.reload()} /></main> : <Banc />}</StrictMode>,
+);

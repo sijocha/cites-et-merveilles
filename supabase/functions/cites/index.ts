@@ -23,8 +23,9 @@ const hash = async (token: string) => {
 };
 const cleanName = (n: unknown) => (typeof n === 'string' ? n.trim().slice(0, 18) : '') || 'Architecte';
 const cleanBiome = (b: unknown) => (BIOME_IDS.includes(b) ? b : undefined);
+// Code court (5 caractères, sans I, O, 0 ni 1) : facile à dicter ; 32^5 ≈ 33 millions de codes, un doublon est retiré.
 const newCode = () => {
-  const r = crypto.getRandomValues(new Uint8Array(6));
+  const r = crypto.getRandomValues(new Uint8Array(5));
   return [...r].map((x) => CODE_ALPHABET[x % CODE_ALPHABET.length]).join('');
 };
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];

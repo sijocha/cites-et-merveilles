@@ -82,20 +82,33 @@ export function OnlineGame({ code, onHome }: { code: string; onHome: () => void 
 /** Mes parties en ligne : celles de ce téléphone, la plus récente d'abord. */
 export function OnlineList({ onOpen, onHome }: { onOpen: (code: string) => void; onHome: () => void }) {
   const [list, setList] = useState(savedGames);
+  // Fondu en haut et en bas quand la liste est coupée (pas de barre de défilement) : seulement du côté où il reste des parties.
+  const ulRef = useRef<HTMLUListElement>(null);
+  const [cut, setCut] = useState({ top: false, bottom: false });
+  const measure = () => {
+    const u = ulRef.current;
+    if (!u) return;
+    const next = { top: u.scrollTop > 2, bottom: u.scrollTop + u.clientHeight < u.scrollHeight - 2 };
+    setCut((c) => (c.top === next.top && c.bottom === next.bottom ? c : next));
+  };
+  useEffect(measure, [list]);
   const label = { waiting: 'en attente de ton ami', prologue: 'choix des merveilles', playing: 'en cours', finished: 'terminée' } as const;
   return (
     <main className="app online-list" style={biomeBackground('littoral')}>
       <div className="ol-box">
         <h1>Mes parties en ligne</h1>
         {list.length === 0 && <p className="ol-empty">Aucune partie pour l'instant. Crée une partie et invite un ami, ou rejoins-en une avec son code.</p>}
-        <ul>
+        <ul ref={ulRef} onScroll={measure} className={`${cut.top ? 'cut-top' : ''} ${cut.bottom ? 'cut-bottom' : ''}`}>
           {list.map((g) => (
             <li key={g.code}>
               <button className="ol-open" onClick={() => onOpen(g.code)}>
                 <strong>{g.rival ? `Contre ${g.rival}` : 'Partie sans rival'}</strong>
                 <span>Code {g.code} · {g.status ? label[g.status] : '—'}</span>
               </button>
-              <button className="ol-forget" title="Retirer de la liste" onClick={() => { forget(g.code); setList(savedGames()); }}>✕</button>
+              <button className="ol-forget" title="Retirer de la liste" aria-label={`Retirer la partie ${g.code} de la liste`} onClick={() => { forget(g.code); setList(savedGames()); }}>
+                {/* Croix tracée au pinceau, à l'encre crème. */}
+                <svg viewBox="0 0 24 24" aria-hidden><path d="M6.2 5.6c3.6 3.9 7.4 8.4 11.9 12.6M17.6 5.4c-3.8 3.5-7.6 8-11.5 12.9" /></svg>
+              </button>
             </li>
           ))}
         </ul>
