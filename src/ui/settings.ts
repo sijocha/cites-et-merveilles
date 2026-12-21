@@ -8,9 +8,13 @@ export interface Settings {
   turnBanner: 'court' | 'long' | 'aucun';
   /** Animations réduites : pas de blocs qui tombent, de poussière ni de halo. */
   calm: boolean;
+  /** Taille de l'interface : comme le zoom du navigateur (0.75 = tout à 75 %). */
+  uiScale: UiScale;
 }
+export type UiScale = 0.65 | 0.75 | 1;
+export const UI_SCALES: UiScale[] = [0.65, 0.75, 1];
 const KEY = 'cm-reglages';
-const DEFAULTS: Settings = { aiSpeed: 'normal', turnBanner: 'long', calm: false };
+const DEFAULTS: Settings = { aiSpeed: 'normal', turnBanner: 'long', calm: false, uiScale: 0.75 };
 
 export const loadSettings = (): Settings => {
   try {
@@ -19,10 +23,25 @@ export const loadSettings = (): Settings => {
     return DEFAULTS;
   }
 };
+/** Taille de l'interface, sur téléphone et tablette : l'échelle de la page (balise viewport). La page se
+ *  met en page comme sur un écran plus grand, exactement comme le zoom du navigateur (unités vw/dvh, zones
+ *  sûres et toucher compris). Les navigateurs d'ordinateur ignorent cette balise : on y garde Ctrl −/+. */
+export const UI_SCALE_WORKS = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+const applyScale = (raw: number) => {
+  const k = UI_SCALES.includes(raw as UiScale) ? raw : DEFAULTS.uiScale;
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+  if (meta) meta.content = `width=device-width, initial-scale=${k}, minimum-scale=${k}, maximum-scale=${k}, user-scalable=no, viewport-fit=cover`;
+  // Les marges de sécurité (coins arrondis, encoche) se comptent en points d'écran réels : --k les agrandit d'autant.
+  document.documentElement.style.setProperty('--k', String(UI_SCALE_WORKS ? 1 / k : 1));
+};
 const apply = (s: Settings) => {
   document.documentElement.classList.toggle('calme', s.calm);
+  applyScale(s.uiScale);
 };
 apply(loadSettings());
+
+/** L'échelle demandée est-elle vraiment appliquée ? (Certains navigateurs ne la prennent qu'au chargement.) */
+export const uiScaleApplied = (k: number) => !window.visualViewport || Math.abs(window.visualViewport.scale - k) < 0.03;
 
 export const saveSettings = (s: Settings) => {
   localStorage.setItem(KEY, JSON.stringify(s));
