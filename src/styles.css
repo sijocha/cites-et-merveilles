@@ -2818,3 +2818,15 @@ button:focus:not(:focus-visible) { outline: none; }
 .home2 .mode { text-align: center; align-items: center; }
 .home2 .mode > strong, .home2 .mode > span:not(.mode-icon) { align-self: stretch; }
 .home2 .mode.main .flip { align-self: center; width: calc(100% - 24px); margin-right: 0; margin-left: 0; }
+
+/* 21/12 7h JONATHAN : réglages du menu de partie sans chevauchement. Intitulé sur une ligne, choix alignés en colonnes à droite,
+   trait d'encre sous chaque ligne avec de l'air, aucune barre de défilement (tient même avec une police système agrandie). */
+.settings.st-embed { scrollbar-width: none; font-size: 0.88em; }
+.settings.st-embed::-webkit-scrollbar { display: none; }
+.settings.st-embed .st-row { grid-template-columns: max-content minmax(0, 1fr); align-items: center; column-gap: 10px; min-height: 0; padding: 6px 2px 10px 0; }
+.settings.st-embed .st-label { white-space: nowrap; font-size: 1em; line-height: 1.1; }
+.settings.st-embed .st-seg { justify-self: end; gap: 0 !important; padding: 0 !important; }
+.settings.st-embed .st-seg button { width: 4.4em; min-height: 26px; padding: 0 2px; font-size: 1em !important; line-height: 1.1; text-align: center; white-space: nowrap; }
+.settings.st-embed .st-input { justify-self: end; width: 13.2em; height: 28px; font-size: 1em; padding: 0 0.6em; }
+.settings.st-embed .st-ink { justify-self: end; font-size: 1em; white-space: nowrap; }
+.settings.st-embed .st-row:not(:last-child)::after { bottom: 1px; }
