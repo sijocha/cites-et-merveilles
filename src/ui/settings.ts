@@ -31,6 +31,8 @@ const applyScale = (raw: number) => {
   const k = UI_SCALES.includes(raw as UiScale) ? raw : DEFAULTS.uiScale;
   const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
   if (meta) meta.content = `width=device-width, initial-scale=${k}, minimum-scale=${k}, maximum-scale=${k}, user-scalable=no, viewport-fit=cover`;
+  // Les marges de sécurité (coins arrondis, encoche) se comptent en points d'écran réels : --k les agrandit d'autant.
+  document.documentElement.style.setProperty('--k', String(UI_SCALE_WORKS ? 1 / k : 1));
 };
 const apply = (s: Settings) => {
   document.documentElement.classList.toggle('calme', s.calm);

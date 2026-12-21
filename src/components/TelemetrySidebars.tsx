@@ -42,25 +42,25 @@ export function MilitaryTrack({ me, ai }: { me: PlayerState; ai: PlayerState }) 
   );
 }
 
-/** Science des deux joueurs : à gauche tes symboles, à droite ceux du rival, à la même taille et chacun à sa couleur. Victoire à 5. */
+/** Science des deux joueurs : à gauche ceux du rival, à droite les tiens (choix de JONATHAN, 21/12), à la même taille et chacun à sa couleur. Victoire à 5. */
 export function ScienceColumn({ me, ai, onOpen }: { me: PlayerState; ai: PlayerState; onOpen: () => void }) {
   const count = (p: PlayerState, s: string) => p.symbols.filter((x) => x === s).length;
   const mine = new Set(me.symbols).size;
   const theirs = new Set(ai.symbols).size;
   return (
     <button className="scol" aria-label={`Science : toi ${mine}/${RULES.scienceVictory}, rival ${theirs}/${RULES.scienceVictory}`} onClick={onOpen}>
-      <span className="scol-head"><b className="sc-me" title="Toi">{mine}/{RULES.scienceVictory}</b><b className="sc-ai" title={ai.name}>{theirs}/{RULES.scienceVictory}</b></span>
+      <span className="scol-head"><b className="sc-ai" title={ai.name}>{theirs}/{RULES.scienceVictory}</b><b className="sc-me" title="Toi">{mine}/{RULES.scienceVictory}</b></span>
       <span className="scol-who sc-me" aria-hidden>Toi</span>
       <span className="scol-who sc-ai" aria-hidden>Rival</span>
       {SCIENCE_SYMBOLS.map((s) => (
         <span key={s} className="scol-row" title={SYMBOL_LABEL[s]}>
-          <span className={`symbol me ${me.symbols.includes(s) ? 'lit' : ''}`}>
-            <Ico name={s} fallback={SYMBOL_ICON[s]} />
-            {count(me, s) > 1 && <span className="dup">×{count(me, s)}</span>}
-          </span>
           <span className={`symbol rival ${ai.symbols.includes(s) ? 'lit' : ''}`}>
             <Ico name={s} fallback={SYMBOL_ICON[s]} />
             {count(ai, s) > 1 && <span className="dup">×{count(ai, s)}</span>}
+          </span>
+          <span className={`symbol me ${me.symbols.includes(s) ? 'lit' : ''}`}>
+            <Ico name={s} fallback={SYMBOL_ICON[s]} />
+            {count(me, s) > 1 && <span className="dup">×{count(me, s)}</span>}
           </span>
         </span>
       ))}
