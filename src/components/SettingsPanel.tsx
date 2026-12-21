@@ -1,6 +1,6 @@
-// Réglages : rythme du rival, bandeau de tour, marché par défaut, taille de l'interface, animations, tutoriel, nom de l'architecte.
+// Réglages : rythme du rival, bandeau de tour, marché par défaut, animations, tutoriel, nom de l'architecte.
 import { useState } from 'react';
-import { loadSettings, saveSettings, UI_SCALE_WORKS, UI_SCALES, uiScaleApplied, type Settings, type UiScale } from '../ui/settings';
+import { loadSettings, saveSettings, type Settings } from '../ui/settings';
 import { loadArchitect } from './Pregame';
 
 const MARKET_KEY = 'cm-marche';
@@ -21,14 +21,11 @@ function Choice<T extends string>({ label, value, options, onChange }: { label: 
 }
 
 /** Les lignes de réglages seules : posées dans la fenêtre des réglages, ou comme une feuille du menu de partie. */
-/** `canReload` : hors partie (accueil), on recharge la page si le navigateur n'applique pas la taille tout de suite.
- *  En partie, on ne recharge pas (la partie contre l'IA n'est pas gardée) : la taille viendra au prochain lancement. */
-export function SettingsRows({ canReload = false }: { canReload?: boolean }) {
+export function SettingsRows() {
   const [s, setS] = useState<Settings>(loadSettings);
   const [market, setMarket] = useState(localStorage.getItem(MARKET_KEY) === 'tiroir' ? 'tiroir' : 'fixe');
   const [name, setName] = useState(loadArchitect().name);
   const [tuto, setTuto] = useState(false);
-  const [scaleLater, setScaleLater] = useState(false);
   const set = (patch: Partial<Settings>) => {
     const next = { ...s, ...patch };
     setS(next);
@@ -47,21 +44,6 @@ export function SettingsRows({ canReload = false }: { canReload?: boolean }) {
         setMarket(v);
       }}
     />
-    {UI_SCALE_WORKS && <Choice
-      label="Taille de l'interface"
-      value={String(s.uiScale)}
-      options={UI_SCALES.map((k) => [String(k), `${Math.round(k * 100)} %`] as [string, string])}
-      onChange={(v) => {
-        const k = Number(v) as UiScale;
-        set({ uiScale: k });
-        setTimeout(() => {
-          if (uiScaleApplied(k)) return setScaleLater(false);
-          if (canReload) location.reload();
-          else setScaleLater(true);
-        }, 400);
-      }}
-    />}
-    {scaleLater && <p className="st-note">La nouvelle taille s'appliquera au prochain lancement du jeu.</p>}
     <Choice label="Animations" value={s.calm ? 'calme' : 'pleines'} options={[['pleines', 'Toutes'], ['calme', 'Réduites']]} onChange={(v) => set({ calm: v === 'calme' })} />
     <div className="st-row">
       <span className="st-label">Nom de l'architecte</span>
@@ -94,7 +76,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           <button className="st-back" onClick={onClose}>‹ Retour</button>
           <h1>Réglages</h1>
         </header>
-        <SettingsRows canReload />
+        <SettingsRows />
       </div>
     </div>
   );
