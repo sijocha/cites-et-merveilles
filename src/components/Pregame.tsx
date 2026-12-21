@@ -340,7 +340,6 @@ export function Pregame({ mode, joinCode = '', resume, onStart, onOnline, onHome
 /** Salon de l'hôte : le code court à dicter, le lien à partager ou copier, le QR code à scanner, et l'attente de l'ami. */
 export function Lobby({ code, biome, onHome }: { code: string; biome?: BiomeId; onHome: () => void }) {
   const [copied, setCopied] = useState<'lien' | 'code' | null>(null);
-  const arch = loadArchitect();
   const link = inviteLink(code);
   const text = `Viens bâtir ta merveille contre moi dans Cités & Merveilles ! Code ${code}`;
   const copy = async (what: 'lien' | 'code') => {
@@ -358,7 +357,6 @@ export function Lobby({ code, biome, onHome }: { code: string; biome?: BiomeId; 
       <div className="lb-board">
         <div className="lb-left">
           <h2>Ta partie est prête</h2>
-          <p className="lb-lead">Donne ce code à ton ami :</p>
           <button className="lb-code" onClick={() => copy('code')} aria-label={`Code ${code}, toucher pour copier`}>
             {code.split('').map((c, i) => <span key={i}>{c}</span>)}
           </button>
@@ -368,17 +366,12 @@ export function Lobby({ code, biome, onHome }: { code: string; biome?: BiomeId; 
             <button className="lb-copy" onClick={() => copy('lien')}>{copied === 'lien' ? 'Lien copié ✓' : 'Copier le lien'}</button>
           </div>
           <p className="lb-wait">
-            <span className="lb-me">
-              {portraitMini(arch.portrait) ? <img src={portraitMini(arch.portrait)} alt="" /> : <b>{arch.name.slice(0, 1)}</b>}
-            </span>
-            <span className="lb-vs">contre</span>
             <span className="lb-rival" aria-hidden>?</span>
             <span className="lb-wait-text">En attente de ton rival<span className="lb-dots" aria-hidden><i>.</i><i>.</i><i>.</i></span></span>
           </p>
         </div>
         <figure className="lb-qr">
           <QrCode text={link} />
-          <figcaption>À scanner avec le téléphone de ton ami</figcaption>
         </figure>
       </div>
       <small className="lb-foot">Tu peux fermer l'appli : la partie t'attend dans « Mes parties en ligne ».</small>
@@ -387,7 +380,7 @@ export function Lobby({ code, biome, onHome }: { code: string; biome?: BiomeId; 
   );
 }
 
-/** QR code dessiné à l'encre en SVG (un seul tracé), avec sa marge claire pour rester lisible par les appareils photo. */
+/** QR code dessiné à l'encre en SVG (un seul tracé), sans fond : le parchemin clair sert de marge pour les appareils photo. */
 function QrCode({ text }: { text: string }) {
   const qr = qrcode(0, 'M');
   qr.addData(text);
@@ -397,7 +390,6 @@ function QrCode({ text }: { text: string }) {
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
   return (
     <svg className="qr" viewBox={`0 0 ${n + 8} ${n + 8}`} role="img" aria-label="QR code du lien d'invitation" shapeRendering="crispEdges">
-      <rect width={n + 8} height={n + 8} fill="#f1e6cc" />
       <path d={d} fill="#2a1c10" />
     </svg>
   );

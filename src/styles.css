@@ -2800,3 +2800,17 @@ button:focus:not(:focus-visible) { outline: none; }
 .ol-box li:nth-child(even) .ol-forget { rotate: 2deg; }
 .ol-box .ol-forget svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; filter: drop-shadow(0 1px 1px #000c); }
 .ol-box .ol-forget:active { filter: brightness(1.15) drop-shadow(0 1px 1px #0009); translate: 0 1px; }
+
+/* 21/12 7h retours de JONATHAN. Salon : code sans plaques de bois, QR posé à l'encre sur le parchemin, attente du rival plus aérée. */
+.lb-left { justify-content: center; gap: 8px; }
+.lb-code { gap: 4px; }
+.lb-code span { width: auto; min-width: 34px; height: auto; border: none; border-image: none; font-size: 2.7rem; padding: 0 2px; overflow: visible; color: #f6ecd6; text-shadow: 0 2px 4px #000c, 0 0 16px #e8c37a66; }
+.lb-wait { margin: 14px 0 4px; gap: 12px; font-size: 0.95rem; }
+.lb-rival { width: 42px; height: 42px; font-size: 1.3rem; }
+.lb-qr { padding: 20px; width: 184px; }
+.lb-qr .qr { width: 144px; height: 144px; opacity: 0.88; }
+/* Accueil : icônes au centre de l'espace libre au-dessus du titre (ni dans un coin, ni collées au bord). Rubans de l'IA plus courts, partant de la droite. */
+.home2 .mode-icon, .home2 .mode.main .mode-icon { position: static; align-self: center; margin: auto 0; width: 50px; height: 50px; }
+.home2 .mode.main .mode-icon { width: 64px; height: 64px; }
+.home2 .mode.online strong { padding-right: 0; }
+.home2 .mode.main .flip { align-self: flex-end; width: calc(100% - 64px + 34px); }
