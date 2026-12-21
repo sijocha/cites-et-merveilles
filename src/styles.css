@@ -2593,6 +2593,12 @@ button:focus:not(:focus-visible) { outline: none; }
 .fan .mcard.fan-card.real:first-child { margin-left: 0; }
 .market-layout { bottom: calc(var(--bottom) + 168px) !important; }
 .wonder-view.stage .site-hint { max-width: none !important; }
+/* 21/12 : le tas de cartes (disposition du marché) monte et se décale à droite, dans le ciel au-dessus de l'éventail ;
+   sous l'éventail, deux boutons : « Masquer les cartes » et « Masquer le tas de cartes » (plus de « À toi : touche une carte »). */
+.stage-mode .market-layout { top: 64px; bottom: auto !important; height: 150px; left: calc(var(--side) + 330px); right: calc(var(--side-r) + 74px); }
+.fan-tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: calc(var(--bottom) + 2px); }
+.fan-drawer .fan-tabs > .fan-tab { margin-bottom: 0; font-size: 0.78rem; cursor: pointer; color: #f3e9d6; }
+.fan-drawer .fan-tabs > .fan-tab { border-image: var(--pl-longue) 30 fill / 8px stretch !important; filter: drop-shadow(0 3px 4px #0009); }
 /* 20/12 relecture des cartes : titres toujours complets (taille ajustée à la longueur), symbole centré dans le médaillon, filet à l'encre. */
 .cf-name { width: 49%; text-overflow: clip; overflow: visible; }
 .cf-glyph { display: flex; align-items: center; justify-content: center; letter-spacing: 0; gap: 0.1em; }
