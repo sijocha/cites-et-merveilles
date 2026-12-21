@@ -40,6 +40,9 @@ const apply = (s: Settings) => {
 };
 apply(loadSettings());
 
+/** L'échelle demandée est-elle vraiment appliquée ? (Certains navigateurs ne la prennent qu'au chargement.) */
+export const uiScaleApplied = (k: number) => !window.visualViewport || Math.abs(window.visualViewport.scale - k) < 0.03;
+
 export const saveSettings = (s: Settings) => {
   localStorage.setItem(KEY, JSON.stringify(s));
   apply(s);

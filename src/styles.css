@@ -2890,3 +2890,4 @@ button:focus:not(:focus-visible) { outline: none; }
 .home2 .mode > strong { font-size: 1.25rem; }
 .home2 .mode.main .flip { margin-top: 10px; }
 }
+.settings .st-note { margin: 2px 0 4px; font-size: 0.85rem; font-style: italic; color: #6b3a1e; text-align: right; }
