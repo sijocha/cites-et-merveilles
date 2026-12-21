@@ -2817,3 +2817,4 @@ button:focus:not(:focus-visible) { outline: none; }
 /* 21/12 7h JONATHAN : textes des cartes de l'accueil centrés. */
 .home2 .mode { text-align: center; align-items: center; }
 .home2 .mode > strong, .home2 .mode > span:not(.mode-icon) { align-self: stretch; }
+.home2 .mode.main .flip { align-self: center; width: calc(100% - 24px); margin-right: 0; margin-left: 0; }
