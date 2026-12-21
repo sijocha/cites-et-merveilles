@@ -2844,15 +2844,26 @@ button:focus:not(:focus-visible) { outline: none; }
 .stage-mode .hud-top { top: calc(8px * var(--k)); left: calc(var(--side) + var(--corner)); right: calc(var(--side-r) + var(--corner)); }
 .stage-mode .dock { left: calc(var(--side) + var(--corner)); bottom: calc(var(--bottom) + var(--corner) / 2); }
 .stage-mode .dock-journal { right: calc(var(--side-r) + var(--corner)); bottom: calc(var(--bottom) + var(--corner) / 2); }
-/* Science : rival à gauche, toi à droite (retour de JONATHAN 21/12), alvéoles plus grandes. */
-.stage-mode .scol { width: 76px; }
-.stage-mode .scol .symbol { width: 31px; height: 31px; font-size: 0.92rem; }
-.stage-mode .scol-row { gap: 3px; }
-.stage-mode .scol-head b { font-size: 0.8rem !important; }
-.stage-mode .scol-head { gap: 6px; }
-.scol-who { font-size: 0.68rem; }
-.scol-who.sc-ai { left: 3px; right: auto; }
-.scol-who.sc-me { right: 3px; left: auto; }
+/* Science (21/12, JONATHAN : une colonne pour deux n'allait pas) : deux colonnes peintes côte à côte, une par
+   joueur, rival à gauche (rouille), toi à droite (or), compte sur le chapiteau, nom sous le socle. */
+.stage-mode .scol2 { position: absolute; z-index: 3; right: var(--side-r); top: 84px; bottom: calc(var(--bottom) + 88px);
+  display: flex; gap: 10px; padding: 0; margin: 0; background: none; border: none; font: inherit; cursor: pointer; }
+.scol2 .sp { position: relative; width: 52px; display: flex; flex-direction: column; align-items: center; justify-content: space-around;
+  border: 0 solid transparent; border-width: 44px 9px 26px 9px; border-image: var(--colonne) 138 43 120 43 fill / 44px 9px 26px 9px stretch;
+  filter: drop-shadow(0 3px 5px #000a); padding: 4px 0; }
+.scol2 .sp-ai { --c: #e0825c; }
+.scol2 .sp-me { --c: #e6c98f; }
+.scol2 .sp-count { position: absolute; left: -9px; right: -9px; top: -33px; height: 22px; display: grid; place-items: center; line-height: 1;
+  font-family: 'IM Fell English SC', 'IM Fell English', serif; font-weight: 400; font-size: 0.92rem; color: var(--c); text-shadow: 0 1px 2px #000; }
+.scol2 .sp-who { position: absolute; left: -12px; right: -12px; bottom: -48px; text-align: center; font-family: 'IM Fell English SC', 'IM Fell English', serif;
+  font-size: 0.8rem; line-height: 1; letter-spacing: 0.04em; color: var(--c); text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+.scol2 .sp-cell { position: relative; width: 32px; height: 32px; display: grid; place-items: center; font-size: 0.95rem; color: var(--c);
+  background: var(--alveole) center / 100% 100% no-repeat; }
+.scol2 .sp-cell .ico { opacity: 0.3; width: 1.15em; height: 1.15em; }
+.scol2 .sp-cell.lit .ico { opacity: 1; filter: drop-shadow(0 0 3px currentColor); }
+.scol2 .sp-dup { position: absolute; right: -5px; bottom: -5px; font-size: 0.6rem; color: inherit; text-shadow: 0 1px 2px #000; }
+.scol2 .sp-disc { position: absolute; right: 0; bottom: -70px; font-size: 0.7rem; color: #e6c98f; text-shadow: 0 1px 2px #000; }
+.scol2:active .sp { filter: drop-shadow(0 3px 5px #000a) brightness(1.12); }
 /* Fiche de carte à la taille d'interface 75 % (21/12) : elle ne remplit plus tout l'écran agrandi. Hauteur et
    largeur plafonnées près du format de conception (844 × 390), la carte un peu plus petite, le parchemin des
    choix plus large pour que ses lignes respirent. */
